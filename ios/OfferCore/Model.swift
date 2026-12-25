@@ -41,6 +41,7 @@ public struct Offer: Equatable {
         if rating != nil { n += 1 }
         if pickup != nil { n += 1 }
         if drop != nil { n += 1 }
+        if platform != "other" { n += 1 }
         return n
     }
 }

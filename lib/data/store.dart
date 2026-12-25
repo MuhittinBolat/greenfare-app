@@ -12,7 +12,7 @@ class Store {
 
   static const offerColumns = [
     'id', 'ts', 'platform', 'product', 'kind', 'currency', 'fare', 'tip', 'pickupMin', 'pickupDist', 'tripMin', 'tripDist', 'totalMin', 'totalDist', 'unit', 'rating',
-    'multiStop', 'pickup', 'dropoff', 'cost', 'net', 'grossHour', 'grossDist', 'netHour', 'netDist', 'verdict', 'reasons', 'profile', 'source',
+    'multiStop', 'pickup', 'dropoff', 'cost', 'net', 'grossHour', 'grossDist', 'netHour', 'netDist', 'verdict', 'reasons', 'profile', 'source', 'text',
   ];
 
   static Future<Store> open([DatabaseFactory? factory, String? path]) async {
@@ -20,17 +20,20 @@ class Store {
     final db = await f.openDatabase(
       path ?? p.join(await getDatabasesPath(), 'greenfare.db'),
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onCreate: (db, _) async {
           await db.execute('''CREATE TABLE offers(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, platform TEXT NOT NULL, product TEXT, kind TEXT, currency TEXT NOT NULL,
             fare REAL NOT NULL, tip REAL, pickupMin REAL, pickupDist REAL, tripMin REAL, tripDist REAL, totalMin REAL, totalDist REAL, unit TEXT NOT NULL, rating REAL,
             multiStop INTEGER, pickup TEXT, dropoff TEXT, cost REAL, net REAL, grossHour REAL, grossDist REAL, netHour REAL, netDist REAL, verdict TEXT NOT NULL,
-            reasons TEXT, profile TEXT, source TEXT, status TEXT NOT NULL DEFAULT 'seen', earned REAL, shot TEXT)''');
+            reasons TEXT, profile TEXT, source TEXT, status TEXT NOT NULL DEFAULT 'seen', earned REAL, shot TEXT, text TEXT)''');
           await db.execute('CREATE INDEX offers_ts ON offers(ts)');
           await db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0, cost REAL)');
           await db.execute('CREATE TABLE entries(id TEXT PRIMARY KEY, kind TEXT NOT NULL, category TEXT NOT NULL, ts INTEGER NOT NULL, amount REAL NOT NULL, note TEXT)');
         },
-        onUpgrade: (db, from, _) async { if (from < 2) await db.execute('ALTER TABLE shifts ADD COLUMN cost REAL'); },
+        onUpgrade: (db, from, _) async {
+          if (from < 2) await db.execute('ALTER TABLE shifts ADD COLUMN cost REAL');
+          if (from < 3) await db.execute('ALTER TABLE offers ADD COLUMN text TEXT');
+        },
       ),
     );
     return Store(db);
@@ -87,6 +90,9 @@ class Store {
     final where = [if (from != null) 'ts >= ${from.millisecondsSinceEpoch}', if (to != null) 'ts < ${to.millisecondsSinceEpoch}'].join(' AND ');
     return (await db.query('offers', where: where.isEmpty ? null : where, orderBy: 'ts DESC', limit: limit)).map(Offer.new).toList();
   }
+
+  /// Geçmişte teklifi olan uygulamalar; süzgeçteki düğmeler dönem değişince kaybolmasın diye bütün kayıtlardan çıkarılır.
+  Future<List<String>> platforms() async => [for (final r in await db.rawQuery('SELECT platform FROM offers GROUP BY platform ORDER BY COUNT(*) DESC, platform')) '${r['platform']}'];
 
   /// Döneme bir ucundan giren vardiyalar da gelir; totals yalnız dönemin içindeki payı sayar.
   Future<List<Shift>> shifts({DateTime? from, DateTime? to}) async {

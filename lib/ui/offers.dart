@@ -26,6 +26,7 @@ class _OffersTabState extends State<OffersTab> {
   bool _taken = false;
   int _rev = -1, _show = 200, _load = 0;
   List<Offer> _all = [];
+  List<String> _apps = [];
   final Set<String> _sel = {};
   bool _selecting = false;
 
@@ -34,8 +35,8 @@ class _OffersTabState extends State<OffersTab> {
   DateTime? _start(Settings s) => _range == 'all' ? null : periodOf(switch (_range) { 'day' => Span.day, 'week' => Span.week, _ => Span.month }, DateTime.now(), startDay: s.weekStartDay, startHour: s.weekStartHour).from;
   Future<void> _read(AppState a, DateTime? from) async {
     final n = ++_load;
-    final r = await a.store.offers(from: from);
-    if (mounted && n == _load) setState(() => _all = r);
+    final (r, apps) = await (a.store.offers(from: from), a.store.platforms()).wait;
+    if (mounted && n == _load) setState(() { _all = r; _apps = apps; });
   }
 
   @override
@@ -43,11 +44,13 @@ class _OffersTabState extends State<OffersTab> {
     final a = context.watch<AppState>();
     final from = _start(a.s);
     if (_rev != a.revision || _from != from) { _rev = a.revision; _from = from; _read(a, from); }
-    final platforms = {for (final o in _all) o.platform}.toList()..sort();
-    if (_platform != null && !platforms.contains(_platform)) _platform = null;
+    // Seçili uygulamanın bu dönemde teklifi yoksa süzgeç kendiliğinden kalkmaz; liste boş görünür ve nedeni bellidir.
+    final platforms = [..._apps, if (_platform != null && !_apps.contains(_platform)) _platform!];
+    final filtered = _verdict != null || _platform != null || _taken;
     final list = _all.where((o) => (_verdict == null || o.verdict == _verdict) && (_platform == null || o.platform == _platform) && (!_taken || o.taken)).toList();
     final day = DateFormat.MMMEd(context.locale.toString());
     void filter(VoidCallback f) => setState(() { f(); _show = 200; _sel.clear(); });
+    void clear() => filter(() { _verdict = null; _platform = null; _taken = false; });
     final rows = <Object>[];
     String? last;
     for (final o in list.take(_show)) {
@@ -61,10 +64,14 @@ class _OffersTabState extends State<OffersTab> {
         segments: [for (final r in ['day', 'week', 'month', 'all']) ButtonSegment(value: r, label: Text('range.$r'.tr(), maxLines: 1))],
         selected: {_range}, onSelectionChanged: (v) => filter(() => _range = v.first),
       )),
+      // Uygulama ve karar ayrı satırlarda: tek satırda seçili düğme ekranın dışında kalıp listeyi gizlice daraltıyordu.
+      if (platforms.length > 1 || _platform != null) SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Row(children: [
+        ChoiceChip(label: Text('offers.allApps'.tr()), selected: _platform == null, onSelected: (_) => filter(() => _platform = null)),
+        for (final p in platforms) Padding(padding: const EdgeInsets.only(left: 8), child: ChoiceChip(label: Text(platformName(p)), selected: _platform == p, onSelected: (on) => filter(() => _platform = on ? p : null))),
+      ])),
       SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 4, 16, 4), child: Row(children: [
         FilterChip(avatar: const Icon(Icons.local_taxi, size: 18), label: Text('offers.takenOnly'.tr()), selected: _taken, onSelected: (v) => filter(() => _taken = v)),
         for (final v in verdicts) Padding(padding: const EdgeInsets.only(left: 8), child: FilterChip(avatar: Icon(Tone.icon(v), size: 18, color: Tone.verdict(v)), label: Text('v.$v'.tr()), selected: _verdict == v, onSelected: (on) => filter(() => _verdict = on ? v : null))),
-        if (platforms.length > 1) for (final p in platforms) Padding(padding: const EdgeInsets.only(left: 8), child: FilterChip(label: Text(platformName(p)), selected: _platform == p, onSelected: (on) => filter(() => _platform = on ? p : null))),
       ])),
       Padding(padding: const EdgeInsets.fromLTRB(20, 0, 8, 0), child: Row(children: [
         Expanded(child: Text(_selecting ? 'offers.selected'.tr(args: ['${_sel.length}']) : 'offers.count'.tr(args: ['${list.length}', '${list.where((o) => o.taken).length}']), style: context.t.bodyMedium?.copyWith(color: context.c.onSurfaceVariant))),
@@ -78,13 +85,17 @@ class _OffersTabState extends State<OffersTab> {
           }),
           IconButton(tooltip: 'common.cancel'.tr(), icon: const Icon(Icons.close), onPressed: () => setState(() { _selecting = false; _sel.clear(); })),
         ] else ...[
+          if (filtered && list.isNotEmpty) IconButton(tooltip: 'offers.clear'.tr(), icon: const Icon(Icons.filter_alt_off_outlined), onPressed: clear),
           IconButton(tooltip: 'offers.add'.tr(), icon: const Icon(Icons.add), onPressed: () => addTrip(context, a)),
           IconButton(tooltip: 'offers.select'.tr(), icon: const Icon(Icons.checklist), onPressed: list.isEmpty ? null : () => setState(() => _selecting = true)),
           Builder(builder: (c) => IconButton(tooltip: 'export.offers'.tr(), icon: const Icon(Icons.ios_share), onPressed: list.isEmpty ? null : () => shareOffers(c, list))),
         ],
       ])),
       Expanded(child: list.isEmpty
-          ? ListView(children: [Empty(Icons.list_alt, 'offers.empty'.tr(), 'offers.empty.b'.tr())])
+          ? ListView(children: [
+              Empty(Icons.list_alt, 'offers.empty'.tr(), 'offers.empty.b'.tr()),
+              if (filtered) Center(child: OutlinedButton.icon(onPressed: clear, icon: const Icon(Icons.filter_alt_off_outlined), label: Text('offers.clear'.tr()))),
+            ])
           : ListView.builder(
               padding: const EdgeInsets.only(bottom: 32), itemCount: rows.length + (list.length > _show ? 1 : 0),
               itemBuilder: (c, i) {
@@ -221,6 +232,10 @@ class _OfferPageState extends State<OfferPage> {
           if (o.multiStop) ListTile(leading: const Icon(Icons.alt_route), title: Text('r.stopsInfo'.tr())),
           for (final (icon, v) in [(Icons.trip_origin, o.pickup), (Icons.place, o.drop)]) if (v != null) ListTile(leading: Icon(icon), title: Text(v), trailing: const Icon(Icons.map_outlined), onTap: () => _map(v)),
         ]),
+        if ((o.row['text'] as String? ?? '').isNotEmpty) Card(clipBehavior: Clip.antiAlias, margin: const EdgeInsets.only(bottom: 16), child: ExpansionTile(
+          shape: const Border(), title: Text('offers.text'.tr()), subtitle: Text('offers.text.b'.tr()), childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16), expandedAlignment: Alignment.centerLeft,
+          children: [SelectableText(o.row['text'] as String, style: context.t.bodyMedium)],
+        )),
         if (_shot != null) Section(title: 'offers.shot'.tr(), children: [InkWell(
           onTap: () => context.go(Scaffold(backgroundColor: Colors.black, appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white), body: InteractiveViewer(maxScale: 6, child: Center(child: Image.file(_shot!))))),
           child: SizedBox(height: 260, child: Image.file(_shot!, fit: BoxFit.cover, alignment: Alignment.bottomCenter)),

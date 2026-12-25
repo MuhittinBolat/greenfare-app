@@ -8,7 +8,7 @@ Effective: on first release · Contact: *(support address to be added by the pub
 - **Trip and delivery offers on your screen.** During a shift you start yourself, GreenFare reads the offer shown by supported driver apps: fare, distance, time, rider rating and the pickup and drop-off text.
   - *Android:* through the Accessibility service, only in supported driver apps and only after you agree. If the text cannot be read, it takes a picture of that screen, reads it on the phone and discards it.
   - *Android, screen capture:* you can choose this instead of Accessibility. Android then shows GreenFare your whole screen, including other apps you open during the shift. Frames are read in memory on the phone and discarded; only offers are kept.
-  - *iPhone:* through a screen broadcast that you start. While it is on, your whole screen, including other apps you open, is read in memory on the iPhone and discarded. Only offers are kept.
+  - *iPhone:* through a screen broadcast that you start. While it is on, your whole screen, including other apps you open, is read in memory on the iPhone and discarded. Only offers are kept, with the text of the screen that showed the offer.
 - **Location, during a shift only,** to count the distance you drive. It stores the total distance, not your route. You can turn it off.
 - **What you type in:** car costs, targets, expenses and income.
 

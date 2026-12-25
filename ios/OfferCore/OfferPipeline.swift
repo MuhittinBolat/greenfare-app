@@ -16,12 +16,15 @@ public final class OfferPipeline {
     public var watching: Bool { tracker.needsMore(now: Int64(Date().timeIntervalSince1970 * 1000)) }
 
     /// Değişen bir şey varsa mesaj döner: type = offer | update | again | gone | accepted.
-    public func feed(_ lines: [TextLine], source: String, package: String? = nil, date: Date = Date()) -> [String: Any]? {
+    public func feed(_ screen: [TextLine], source: String, package: String? = nil, date: Date = Date()) -> [String: Any]? {
         let cal = Calendar(identifier: .gregorian)
         let c = cal.dateComponents([.hour, .minute, .weekday], from: date)
         let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
         let weekday = ((c.weekday ?? 1) + 5) % 7 + 1
         let now = Int64(date.timeIntervalSince1970 * 1000)
+        // Yüzen kart teklifin üstünde durabilir; üstündeki "Kötü" gibi sözler adrese karışmasın.
+        let own = Set(["good", "fair", "bad", "unsure"].compactMap { config.strings["v." + $0] })
+        let lines = screen.filter { !own.contains($0.text.trimmingCharacters(in: .whitespaces)) }
         var offer = parser.parse(lines, source: package, minuteOfDay: minute)
         if let o = offer, config.disabled.contains(o.platform) { offer = nil }
         if offer == nil, let open = tracker.currentOffer, parser.isStill(lines, open) { tracker.touch(now: now); return nil }
@@ -30,7 +33,7 @@ public final class OfferPipeline {
         case .new(let id), .update(let id):
             guard let o = tracker.currentOffer else { return nil }
             let e = OfferEvaluator.evaluate(o, config: config, weekday: weekday, minute: minute)
-            var m = OfferRecord.json(id: id, ts: now, offer: o, eval: e, miles: config.miles, source: source)
+            var m = OfferRecord.json(id: id, ts: now, offer: o, eval: e, miles: config.miles, source: source, text: lines.map(\.text).joined(separator: "\n"))
             if case .new = ev { m["type"] = "offer" } else { m["type"] = "update" }
             m["card"] = Phrases.card(o, e, config)
             // Kart açılırken eksik okunan teklifin kararı sonradan değişebilir; sürücü yalnız ilk sözü duymuş olmasın.
@@ -101,7 +104,7 @@ public enum Phrases {
         func cash(_ v: Double, _ digits: Int) -> String { money(v, o.currency, digits, dec) }
         func span(_ m: Double?, _ d: Double?) -> String? {
             let p = [m.map { "\(Int($0))" + (w["u.m"] ?? "m") }, d.map { String(format: "%.1f", $0 / k).replacingOccurrences(of: ".", with: dec) + u }].compactMap { $0 }
-            return p.isEmpty ? nil : p.joined(separator: " | ")
+            return p.isEmpty ? nil : p.joined(separator: "/")
         }
         let doubt = e.reasons.first == "doubt"
         let wanted = config.hud["metrics"] as? [String] ?? ["netHour", "netDist", "total"]

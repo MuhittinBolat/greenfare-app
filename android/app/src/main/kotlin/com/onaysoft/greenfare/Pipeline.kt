@@ -215,7 +215,7 @@ object Pipeline {
                 val changed = !isNew && evaluated?.second?.verdict != e.verdict
                 evaluated = Pair(o, e)
                 if (!practice) { lastOfferAt = now; reminded = false }
-                store.append(if (isNew) "offer" else "update", OfferEvaluator.record(ev.id, now, o, e, config.miles, source))
+                store.append(if (isNew) "offer" else "update", OfferEvaluator.record(ev.id, now, o, e, config.miles, source, lines.joinToString("\n") { it.text }))
                 showHud(o, e, config, now)
                 if (isNew || changed) { speaker.offer(e, config); if (config.hud.optBoolean("notify", false)) notifyOffer(o, e, config) }
                 if (isNew && !practice && config.raw.optBoolean("screenshots", false)) {

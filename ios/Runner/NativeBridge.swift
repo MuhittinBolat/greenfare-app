@@ -1,5 +1,4 @@
 import Flutter
-import ReplayKit
 import UIKit
 import UserNotifications
 
@@ -26,7 +25,7 @@ final class NativeBridge: NSObject, FlutterStreamHandler {
         case "shift": r(shift.shiftJSON)
         case "startShift": shift.start(); r(true)
         case "stopShift": shift.stop(); r(nil)
-        case "pickBroadcast": r(pickBroadcast())
+        case "pickBroadcast": r(shift.pickBroadcast())
         case "openHud": HudWindow.shared.open(); r(nil)
         case "practice": r(shift.runPractice(c.arguments as? [String] ?? []))
         case "deleteShots": shift.deleteShots(); r(nil)
@@ -56,15 +55,4 @@ final class NativeBridge: NSObject, FlutterStreamHandler {
     }
 
     /// Apple yayını yalnız kendi düğmesiyle başlatır; o düğmeye uygulama içinden basılır, son onayı sistem ekranında sürücü verir.
-    private func pickBroadcast() -> Bool {
-        guard let w = shift.window else { return false }
-        let p = RPSystemBroadcastPickerView(frame: CGRect(x: -100, y: -100, width: 44, height: 44))
-        p.preferredExtension = (Bundle.main.bundleIdentifier ?? "") + ".broadcast"
-        p.showsMicrophoneButton = false
-        w.addSubview(p)
-        let b = p.subviews.compactMap { $0 as? UIButton }.first
-        b?.sendActions(for: .touchUpInside)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { p.removeFromSuperview() }
-        return b != nil
-    }
 }

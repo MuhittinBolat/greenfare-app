@@ -108,7 +108,7 @@ class Hud(private val app: Context) {
         val u = if (config.miles) "mi" else "km"; val k = if (config.miles) OfferEvaluator.KM_PER_MILE else 1.0
         val w = config.strings; val h = w.optString("u.h", "h"); val dec = w.optString("u.dec", ".")
         fun money(v: Double, digits: Int) = Phrases.money(v, o.currency, digits, dec)
-        fun span(min: Double?, km: Double?) = listOfNotNull(min?.let { "${it.toInt()}${w.optString("u.m", "m")}" }, km?.let { String.format(Locale.US, "%.1f", it / k).replace(".", dec) + u }).joinToString(" | ")
+        fun span(min: Double?, km: Double?) = listOfNotNull(min?.let { "${it.toInt()}${w.optString("u.m", "m")}" }, km?.let { String.format(Locale.US, "%.1f", it / k).replace(".", dec) + u }).joinToString("/")
         val list = config.hud.optJSONArray("metrics")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: listOf("netHour", "netDist", "total")
         val doubt = e.reasons.firstOrNull() == "doubt"
         return list.mapNotNull { m ->

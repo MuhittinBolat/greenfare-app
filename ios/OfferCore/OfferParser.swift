@@ -56,6 +56,8 @@ public final class OfferParser {
         "\u{00A0}": " ", "\u{202F}": " ", "\u{2009}": " ", "\u{2007}": " ", "\u{FFFE}": "•", "\u{FFFD}": "•", "·": "•", "●": "•", "∙": "•", "‧": "•", "⋅": "•"]
     private static let rxDollar = try! NSRegularExpression(pattern: "Ş(?=\\s?\\d)")
     private static let rxMile = try! NSRegularExpression(pattern: "(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])", options: [.caseInsensitive])
+    /// Metre kesirli yazılmaz: "17.2 m", sonu okunamamış "17.2 mi"dir.
+    private static let rxCutMile = try! NSRegularExpression(pattern: "(?<![\\d.,$€£])(\\d{1,3}[.,]\\d{1,2})\\s*m(?![\\p{L}\\d])", options: [.caseInsensitive])
     private static let rxJunk = try! NSRegularExpression(pattern: "^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
     private static let rxSpace = try! NSRegularExpression(pattern: "\\s+")
 
@@ -64,7 +66,7 @@ public final class OfferParser {
         func rep(_ r: NSRegularExpression, _ w: String) {
             t = r.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: w)
         }
-        rep(rxDollar, "\\$"); rep(rxMile, "$1 mi"); rep(rxJunk, ""); rep(rxSpace, " ")
+        rep(rxDollar, "\\$"); rep(rxMile, "$1 mi"); rep(rxCutMile, "$1 mi"); rep(rxJunk, ""); rep(rxSpace, " ")
         return t.trimmingCharacters(in: .whitespaces)
     }
 
@@ -110,7 +112,8 @@ public final class OfferParser {
     private func findLeg(_ s: String) -> (Double, Double)? {
         if let m = groups(leg, s), let d = km(m.g[4], m.g[5]) { return (minutes(m.g[1], m.g[2], m.g[3]), d) }
         if let m = groups(legRev, s), let d = km(m.g[1], m.g[2]) { return (minutes(m.g[3], m.g[4], m.g[5]), d) }
-        return nil
+        // Empower ikinci yolu "+48 min • 14.3 mi" diye yazar.
+        return s.contains("+") ? findLeg(s.replacingOccurrences(of: "+", with: " ")) : nil
     }
 
     private func money(_ s: String) -> (value: Double, currency: String)? {
@@ -184,7 +187,7 @@ public final class OfferParser {
 
         // Uygulama ve ürün
         var tag: Tag?
-        let near = lines[max(0, start - 4)..<end]
+        let near = lines[(block.lowerBound < start ? 0 : max(0, start - 4))..<end]
         for l in near { if let t = products.first(where: { groups($0.re, l.text) != nil }) { tag = t; o.product = l.text; break } }
         let whole = near.map(\.text).joined(separator: "\n")
         let hint = hints.first { groups($0.re, whole) != nil }
@@ -242,8 +245,13 @@ public final class OfferParser {
         o.tipIncluded = has("tipIncluded", whole)
 
         // Adresler
+        /// Empower adresin başını yolun soluna yazar; metin tanıma ikisini tek satırda da ayrı satırlarda da verebilir.
+        func head(_ i: Int) -> String? {
+            if let m = groups(re["addressInline"]!, lines[i].text) { return m.g[1] }
+            return i >= 2 && has("stopHeader", lines[i - 2].text) && legs[i - 1] == nil ? lines[i - 1].text : nil
+        }
         func address(after i: Int, upTo e: Int) -> String? {
-            var parts: [String] = []
+            var parts = head(i).map { [$0] } ?? []
             for l in lines[min(i + 1, e)..<e] {
                 if has("meta", l.text) || has("action", l.text) || money(l.text) != nil || !l.text.contains(where: \.isLetter) {
                     if parts.isEmpty { continue } else { break }

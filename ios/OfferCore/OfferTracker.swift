@@ -38,7 +38,7 @@ public final class OfferTracker {
     public func touch(now: Int64) { current?.last = now }
 
     public func feed(_ offer: Offer?, onTrip: Bool, now: Int64) -> TrackerEvent? {
-        guard let o = offer else {
+        guard var o = offer else {
             if let c = current, now - c.last > Self.goneMs { retire(); if onTrip { lastCue = now }; return .gone(c.id) }
             if onTrip {
                 defer { lastCue = now }
@@ -70,6 +70,10 @@ public final class OfferTracker {
             if o.completeness > r.offer.completeness { r.offer = o }
             current = r
             return .again(r.id)
+        }
+        // Uygulama adı bu kez okunamadı ama az önce aynı yol başka bir ücretle gelmişti: teklif o uygulamanındır.
+        if o.platform == "other", o.totalMin != nil, let r = recent.first(where: { $0.offer.platform != "other" && $0.offer.totalMin == o.totalMin && $0.offer.totalKm == o.totalKm }) {
+            o.platform = r.offer.platform; o.product = r.offer.product; o.kind = r.offer.kind
         }
         let s = Seen(offer: o, id: makeId(), first: now, last: now, onTripBefore: now - lastCue < 60_000)
         current = s

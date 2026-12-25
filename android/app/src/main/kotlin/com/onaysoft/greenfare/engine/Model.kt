@@ -34,7 +34,7 @@ data class Offer(
 ) {
     val completeness: Int
         get() = (if (totalMin != null) 2 else 0) + (if (totalKm != null) 2 else 0) + (if (!partial) 1 else 0) +
-            (if (rating != null) 1 else 0) + (if (pickup != null) 1 else 0) + (if (drop != null) 1 else 0)
+            (if (rating != null) 1 else 0) + (if (pickup != null) 1 else 0) + (if (drop != null) 1 else 0) + (if (platform != "other") 1 else 0)
 }
 
 data class Rules(

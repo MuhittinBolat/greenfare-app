@@ -1045,5 +1045,173 @@
    19,
    19
   ]
+ },
+ {
+  "name": "Empower: ücret düğmede, adres ve yol aynı satırda",
+  "lines": [
+   "11:05",
+   "X Decline",
+   "+48 min",
+   "West Springfield",
+   "2 min",
+   "8",
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave, Springfield, 2 min • 0.5 mi",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St, West +48 min • 14.3 mi",
+   "Springfield, FL 30002",
+   "Accept $30.60"
+  ],
+  "expect": {
+   "platform": "empower",
+   "product": "Everyday Ride Request",
+   "kind": "ride",
+   "fare": 30.6,
+   "pickupMin": 2,
+   "pickupMi": 0.5,
+   "totalMin": 50,
+   "totalMi": 14.8,
+   "pickup": "100 Pine Ave, Springfield, FL 30001",
+   "drop": "200 Elm St, West Springfield, FL 30002"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Empower: adres ve yol ayrı okunmuş",
+  "lines": [
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave, Springfield,",
+   "2 min • 0.5 mi",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St, West",
+   "+48 min • 14.3 mi",
+   "Springfield, FL 30002",
+   "Accept $30.60"
+  ],
+  "expect": {
+   "platform": "empower",
+   "product": "Everyday Ride Request",
+   "kind": "ride",
+   "fare": 30.6,
+   "pickupMin": 2,
+   "pickupMi": 0.5,
+   "totalMin": 50,
+   "totalMi": 14.8,
+   "pickup": "100 Pine Ave, Springfield, FL 30001",
+   "drop": "200 Elm St, West Springfield, FL 30002"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": [
+   17,
+   9,
+   17,
+   14,
+   16,
+   10,
+   17,
+   14,
+   16,
+   19
+  ]
+ },
+ {
+  "name": "Empower: düğme ve ücret ayrı okunmuş",
+  "lines": [
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave, Springfield,",
+   "2 min • 0.5 mi",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St, West",
+   "+48 min • 14.3 mi",
+   "Springfield, FL 30002",
+   "Accept",
+   "$30.60"
+  ],
+  "expect": {
+   "platform": "empower",
+   "product": "Everyday Ride Request",
+   "kind": "ride",
+   "fare": 30.6,
+   "pickupMin": 2,
+   "pickupMi": 0.5,
+   "totalMin": 50,
+   "totalMi": 14.8,
+   "pickup": "100 Pine Ave, Springfield, FL 30001",
+   "drop": "200 Elm St, West Springfield, FL 30002"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Mil birimi yarım okunmuş: 17.2 m",
+  "lines": [
+   "UberX Priority",
+   "$12.40",
+   "14 min • 7.4 mi",
+   "Oak St",
+   "25 mins • 17.2 m",
+   "Oak Rd, Springfield",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 12.4,
+   "pickupMin": 14,
+   "totalMin": 39,
+   "totalMi": 24.6
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber ürün adı okunmamış, Exclusive yazıyor",
+  "lines": [
+   "Exclusive",
+   "$12.40",
+   "14 min • 7.4 mi",
+   "Oak St",
+   "25 mins • 17.2 mi",
+   "Oak Rd, Springfield",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 12.4,
+   "totalMin": 39,
+   "totalMi": 24.6
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Kabul düğmesinde tutar",
+  "lines": [
+   "$9.46",
+   "4 min • 1.3 mi",
+   "NE 2nd Ave",
+   "12 min • 5.6 mi",
+   "Biscayne Blvd",
+   "Accept $9.46"
+  ],
+  "expect": {
+   "fare": 9.46,
+   "totalMin": 16,
+   "totalMi": 6.9
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
  }
 ]

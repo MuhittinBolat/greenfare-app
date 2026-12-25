@@ -59,11 +59,18 @@ void main() {
 
   test('eski sürümün veritabanı açılır', () async {
     final path = '${Directory.systemTemp.createTempSync('gf').path}/old.db';
-    final old = await databaseFactoryFfiNoIsolate.openDatabase(path, options: OpenDatabaseOptions(version: 1, onCreate: (db, _) => db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0)')));
+    final old = await databaseFactoryFfiNoIsolate.openDatabase(path, options: OpenDatabaseOptions(version: 1, onCreate: (db, _) async {
+      await db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0)');
+      await db.execute('''CREATE TABLE offers(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, platform TEXT NOT NULL, product TEXT, kind TEXT, currency TEXT NOT NULL,
+        fare REAL NOT NULL, tip REAL, pickupMin REAL, pickupDist REAL, tripMin REAL, tripDist REAL, totalMin REAL, totalDist REAL, unit TEXT NOT NULL, rating REAL,
+        multiStop INTEGER, pickup TEXT, dropoff TEXT, cost REAL, net REAL, grossHour REAL, grossDist REAL, netHour REAL, netDist REAL, verdict TEXT NOT NULL,
+        reasons TEXT, profile TEXT, source TEXT, status TEXT NOT NULL DEFAULT 'seen', earned REAL, shot TEXT)''');
+    }));
     await old.insert('shifts', {'id': 'a', 'start': 1000, 'end': 5000, 'meters': 7});
     await old.close();
     final n = await Store.open(databaseFactoryFfiNoIsolate, path);
     expect((await n.shifts()).single.cost, null); expect((await n.shifts()).single.meters, 7);
+    await n.importInbox(box([{...msg('b'), 'text': r'$20 • 10 min'}])); expect((await n.offers()).single.row['text'], r'$20 • 10 min');
     await n.db.close();
     File(path).parent.deleteSync(recursive: true);
   });

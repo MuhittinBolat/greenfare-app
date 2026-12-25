@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import CoreLocation
+import ReplayKit
 import UIKit
 import UserNotifications
 
@@ -26,7 +27,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private var activity: Activity<ShiftAttributes>?
     private var timer: Timer?
     private var offers = 0
-    private var readerSeen = false, readerLost = false
+    private var readerSeen = false, readerLost = false, askAgain = false
     private var hideAt: Date?
     private var practiceRun = 0
     private var stoppedAt = Date.distantPast, movedAt = Date(), aliveAt = Date.distantPast, reminded = false
@@ -59,6 +60,25 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         if shift == nil { startIfReading(); return }
         if !HudWindow.shared.ready { HudWindow.shared.start(in: window, notice: notice) }
         applyLocation(); startActivity()
+        // iPhone kilitlenince ekran okumayı kendisi bitirir ve uygulamanın yeniden başlatmasına izin vermez; sürücüye yalnız "Yayını Başlat"a dokunmak kalsın.
+        if askAgain, !readerRunning {
+            askAgain = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if self.shift != nil, !self.readerRunning { self.pickBroadcast() } }
+        }
+    }
+
+    /// Apple'ın yayın penceresini açar. Düğme bulunamazsa false döner; o zaman Denetim Merkezi yolu anlatılır.
+    @discardableResult
+    func pickBroadcast() -> Bool {
+        guard let w = window else { return false }
+        let p = RPSystemBroadcastPickerView(frame: CGRect(x: -100, y: -100, width: 44, height: 44))
+        p.preferredExtension = (Bundle.main.bundleIdentifier ?? "") + ".broadcast"
+        p.showsMicrophoneButton = false
+        w.addSubview(p)
+        let b = p.subviews.compactMap { $0 as? UIButton }.first
+        b?.sendActions(for: .touchUpInside)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { p.removeFromSuperview() }
+        return b != nil
     }
 
     /// Yayın Denetim Merkezi'nden de açılabilir; vardiyasız okuma olmaz, vardiya da başlar.
@@ -67,8 +87,8 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     }
 
     private func s(_ k: String) -> String { config.strings[k] ?? "" }
-    /// Yüzen pencerede yalnız sorun yazılır; okuma sürerken pencere küçük bir şerittir.
-    private var notice: String { readerLost ? s("stoppedTitle") : "" }
+    /// Yüzen pencerede yalnız sorun yazılır; okuma sürerken yeşil bir nokta durur.
+    private var notice: String { readerLost ? s("stoppedVoice") : "" }
 
     func saveConfig(_ json: String) {
         let d = Data(json.utf8)
@@ -176,10 +196,11 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private func readerChanged(_ running: Bool) {
         guard shift != nil else { if running { startIfReading() }; return }
         if running {
+            askAgain = false
             if readerLost || !readerSeen { readerLost = false; HudWindow.shared.setNotice(""); updateActivity(nil); onChange?() }
             readerSeen = true
         } else if !readerLost {
-            readerLost = true; readerSeen = false; hideAt = nil
+            readerLost = true; askAgain = true; readerSeen = false; hideAt = nil
             HudWindow.shared.show(nil)
             HudWindow.shared.setNotice(notice)
             let c = UNMutableNotificationContent()

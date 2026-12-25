@@ -91,7 +91,7 @@ object OfferEvaluator {
     private fun r(v: Double?): Any = v?.let { Math.round(it * 100) / 100.0 } ?: JSONObject.NULL
 
     /** Uygulamanın geçmişe yazdığı kayıt. Mesafeler ayarlardaki birimdedir. Swift'tekiyle aynı alanlar. */
-    fun record(id: String, ts: Long, o: Offer, e: Evaluation, miles: Boolean, source: String): JSONObject {
+    fun record(id: String, ts: Long, o: Offer, e: Evaluation, miles: Boolean, source: String, text: String): JSONObject {
         val u = if (miles) KM_PER_MILE else 1.0
         return JSONObject()
             .put("id", id).put("ts", ts).put("platform", o.platform).put("product", o.product ?: JSONObject.NULL).put("kind", o.kind)
@@ -103,6 +103,6 @@ object OfferEvaluator {
             .put("pickup", o.pickup ?: JSONObject.NULL).put("drop", o.drop ?: JSONObject.NULL)
             .put("cost", r(e.cost)).put("net", r(e.net)).put("grossHour", r(e.grossHour)).put("grossDist", r(e.grossDist))
             .put("netHour", r(e.netHour)).put("netDist", r(e.netDist)).put("verdict", e.verdict)
-            .put("reasons", JSONArray(e.reasons)).put("profile", e.profile).put("source", source)
+            .put("reasons", JSONArray(e.reasons)).put("profile", e.profile).put("source", source).put("text", text.take(1500))
     }
 }

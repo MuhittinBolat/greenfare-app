@@ -77,7 +77,8 @@ class OfferParser(patterns: String) {
     private fun findLeg(s: String): Pair<Double, Double>? {
         find(leg, s)?.let { m -> km(m.group(4), m.group(5))?.let { return Pair(minutes(m.group(1), m.group(2), m.group(3)), it) } }
         find(legRev, s)?.let { m -> km(m.group(1), m.group(2))?.let { return Pair(minutes(m.group(3), m.group(4), m.group(5)), it) } }
-        return null
+        // Empower ikinci yolu "+48 min • 14.3 mi" diye yazar.
+        return if ('+' in s) findLeg(s.replace('+', ' ')) else null
     }
 
     private fun money(s: String): Pair<Double, String>? {
@@ -155,7 +156,7 @@ class OfferParser(patterns: String) {
 
         // Uygulama ve ürün
         var tag: Tag? = null
-        val near = lines.subList(max(0, f.line - 4), end)
+        val near = lines.subList(if (from < f.line) 0 else max(0, f.line - 4), end)
         for (l in near) {
             val t = products.firstOrNull { find(it.re, l.text) != null } ?: continue
             tag = t; o.product = l.text
@@ -223,8 +224,12 @@ class OfferParser(patterns: String) {
         o.tipIncluded = has("tipIncluded", whole)
 
         // Adresler
+        /** Empower adresin başını yolun soluna yazar; metin tanıma ikisini tek satırda da ayrı satırlarda da verebilir. */
+        fun head(i: Int): String? = find("addressInline", lines[i].text)?.group(1)
+            ?: if (i >= 2 && has("stopHeader", lines[i - 2].text) && legs[i - 1] == null) lines[i - 1].text else null
         fun address(i: Int, e: Int): String? {
-            val parts = ArrayList<String>()
+            val parts = arrayListOf<String>()
+            head(i)?.let { parts.add(it) }
             for (l in lines.subList(min(i + 1, e), e)) {
                 if (has("meta", l.text) || has("action", l.text) || money(l.text) != null || l.text.none { it.isLetter() }) {
                     if (parts.isEmpty()) continue else break
@@ -261,6 +266,8 @@ class OfferParser(patterns: String) {
         private const val OK = "ABCEHKMOPTXaceopx    •••••••"
         private val rxDollar = Pattern.compile("Ş(?=\\s?\\d)")
         private val rxMile = rx("(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])")
+        /** Metre kesirli yazılmaz: "17.2 m", sonu okunamamış "17.2 mi"dir. */
+        private val rxCutMile = rx("(?<![\\d.,$€£])(\\d{1,3}[.,]\\d{1,2})\\s*m(?![\\p{L}\\d])")
         private val rxJunk = Pattern.compile("^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
         private val rxSpace = Pattern.compile("\\s+")
 
@@ -269,6 +276,7 @@ class OfferParser(patterns: String) {
             for (c in s) { val i = ODD.indexOf(c); sb.append(if (i >= 0) OK[i] else c) }
             var t = rxDollar.matcher(sb).replaceAll("\\$")
             t = rxMile.matcher(t).replaceAll("$1 mi")
+            t = rxCutMile.matcher(t).replaceAll("$1 mi")
             t = rxJunk.matcher(t).replaceAll("")
             return rxSpace.matcher(t).replaceAll(" ").trim()
         }

@@ -75,6 +75,10 @@ class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toStri
             current = r
             return TrackerEvent.Again(r.id)
         }
+        // Uygulama adı bu kez okunamadı ama az önce aynı yol başka bir ücretle gelmişti: teklif o uygulamanındır.
+        if (o.platform == "other" && o.totalMin != null) recent.firstOrNull { it.offer.platform != "other" && it.offer.totalMin == o.totalMin && it.offer.totalKm == o.totalKm }?.let {
+            o.platform = it.offer.platform; o.product = it.offer.product; o.kind = it.offer.kind
+        }
         val s = Seen(o, makeId(), now, now, now - lastCue < 60_000)
         current = s
         return TrackerEvent.New(s.id)

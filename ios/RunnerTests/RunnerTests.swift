@@ -100,7 +100,7 @@ final class RunnerTests: XCTestCase {
                 (l as NSString).draw(at: CGPoint(x: 50, y: y), withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: l.hasPrefix("$") ? .bold : .regular), .foregroundColor: dark ? UIColor.white : UIColor.black])
                 y += size * 1.45
             }
-            card?.draw(in: CGRect(x: 430, y: 120, width: 420, height: 151))
+            card?.draw(in: CGRect(x: 430, y: 120, width: 420, height: 210))
         }
     }
     private func read(_ i: UIImage) -> [TextLine] { TextReader.read(VNImageRequestHandler(cgImage: i.cgImage!, orientation: .up)) ?? [] }
@@ -122,7 +122,10 @@ final class RunnerTests: XCTestCase {
         HudWindow.shared.show(m["card"] as? [String: Any])
         let card = HudWindow.shared.image()
         HudWindow.shared.show(nil)
-        let a = XCTAttachment(image: card); a.lifetime = .keepAlways; add(a)
+        HudWindow.shared.setNotice("GreenFare stopped"); let stopped = HudWindow.shared.image()
+        HudWindow.shared.setNotice(""); let waiting = HudWindow.shared.image()
+        XCTAssertEqual(Set([card.size.width / card.size.height, stopped.size.width / stopped.size.height, waiting.size.width / waiting.size.height]).count, 1, "biçim değişirse iPhone pencereyi yeniden boyutlandırır")
+        for i in [card, stopped, waiting] { let a = XCTAttachment(image: i); a.lifetime = .keepAlways; add(a) }
         let idle = read(screen(["You're online", "Finding trips"], card: card))
         try XCTSkipIf(idle.isEmpty, "Metin tanıma bu simülatörde yok")
         XCTAssertNil(OfferPipeline(patterns: patterns, config: c)!.feed(idle, source: "cast"), "yüzen kart teklif sanıldı: \(idle.map(\.text))")

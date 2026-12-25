@@ -108,7 +108,7 @@ class _CardPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = s.currency, u = s.unit;
     final m = 'unit.m'.tr(), n = moneyScale(c);
-    final v = {'netHour': rateHour(27 * n, c), 'netDist': rateDist(1.62 * n, c, u), 'grossHour': rateHour(33 * n, c), 'grossDist': rateDist(1.98 * n, c, u), 'net': '${'unit.net'.tr()} ${money(12.4 * n, c)}', 'total': '28$m | ${num1(7.6)}$u', 'pickup': '↗ 5$m | ${num1(1.4)}$u', 'rating': '★${NumberFormat('0.00').format(4.92)}'};
+    final v = {'netHour': rateHour(27 * n, c), 'netDist': rateDist(1.62 * n, c, u), 'grossHour': rateHour(33 * n, c), 'grossDist': rateDist(1.98 * n, c, u), 'net': '${'unit.net'.tr()} ${money(12.4 * n, c)}', 'total': '28$m/${num1(7.6)}$u', 'pickup': '↗ 5$m/${num1(1.4)}$u', 'rating': '★${NumberFormat('0.00').format(4.92)}'};
     final k = s.hudScale;
     return Semantics(label: 'card.preview'.tr(), child: Container(
       decoration: BoxDecoration(color: Tone.good, borderRadius: BorderRadius.circular(16 * k)), padding: EdgeInsets.symmetric(horizontal: 16 * k, vertical: 10 * k),

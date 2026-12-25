@@ -14,7 +14,7 @@ import 'package:greenfare/main.dart';
 import 'package:greenfare/ui/offers.dart';
 import 'package:greenfare/ui/profiles.dart';
 import 'package:greenfare/ui/setup.dart';
-import 'package:greenfare/ui/widgets.dart' show plain;
+import 'package:greenfare/ui/widgets.dart' show OfferTile, plain;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'store_test.dart' show msg;
@@ -218,6 +218,26 @@ void main() {
     expect(chip('Picky').selected, true); expect(chip('Balanced').selected, false);
     await t.tap(find.widgetWithText(ChoiceChip, 'Relaxed')); await settle(t);
     expect(a.s.autoProfile, false); expect(chip('Relaxed').selected, true);
+  });
+
+  testWidgets('teklif süzgeci: uygulama seçimi dönem değişince kaybolmaz, tek dokunuşla temizlenir', (t) async {
+    final a = await boot(t, 'en', ios: true, onboarded: true, scale: 1);
+    await t.runAsync(() async { // Lyft'in yalnız eski kaydı kalsın.
+      await a.store.db.update('offers', {'platform': 'uber'}, where: "platform = 'lyft'");
+      await a.store.db.update('offers', {'platform': 'lyft', 'ts': DateTime.now().subtract(const Duration(days: 40)).millisecondsSinceEpoch}, where: "id = 'o1'");
+      a.touch(); await Future.delayed(const Duration(milliseconds: 100));
+    });
+    await t.tap(find.byType(NavigationDestination).at(1)); await settle(t);
+    ChoiceChip chip(String n) => t.widget(find.widgetWithText(ChoiceChip, n));
+    int shown() => int.parse(t.widget<Text>(find.textContaining(RegExp(r'^\d+ offers?,'))).data!.split(' ').first);
+    await t.tap(find.text('All')); await settle(t);
+    expect(shown(), (await t.runAsync(() => a.store.offers()))!.length); expect(chip('All apps').selected, true);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Lyft')); await settle(t);
+    expect(shown(), 1); expect(find.byType(OfferTile), findsOneWidget);
+    await t.tap(find.text('Today')); await settle(t);
+    expect(shown(), 0, reason: 'bugün Lyft yok; başka uygulamanın teklifi gösterilmez'); expect(chip('Lyft').selected, true);
+    await t.tap(find.text('Clear filters')); await settle(t);
+    expect(shown(), greaterThan(0)); expect(chip('All apps').selected, true);
   });
 
   testWidgets('sayılar seçili dile göre yazılır', (t) async {

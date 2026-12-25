@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "action": "^(accept|accept (trip|ride|offer|order|orders|delivery|batch|request|block)|tap to accept|(swipe|slide) to accept|add to route|match|match (trip|ride)|confirm|aceptar|aceptar (viaje|pedido|oferta)|(toca|desliza) para aceptar|emparejar|confirmar|aceitar|aceitar (viagem|corrida|pedido|oferta)|(toque|deslize) para aceitar|selecionar|accepter|akzeptieren|annehmen|accetta|akceptuj|acceptă|acceptera|godta|kabul et|kabul etmek için (dokun|kaydır).*|eşleş|onayla)$",
+  "action": "^(accept|accept (trip|ride|offer|order|orders|delivery|batch|request|block)|tap to accept|(swipe|slide) to accept|add to route|match|match (trip|ride)|confirm|aceptar|aceptar (viaje|pedido|oferta)|(toca|desliza) para aceptar|emparejar|confirmar|aceitar|aceitar (viagem|corrida|pedido|oferta)|(toque|deslize) para aceitar|selecionar|accepter|akzeptieren|annehmen|accetta|akceptuj|acceptă|acceptera|godta|kabul et|kabul etmek için (dokun|kaydır).*|eşleş|onayla|accept\\s*[•:\\-]?\\s*\\$\\s?\\d{1,4}(?:[.,]\\d{2})?)$",
   "money": "(?<![\\d.,+\\-−\\p{L}])(US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|A\\$|R\\$|\\$|£|€|₺|₹|CHF|PLN|SEK|NOK|DKK|kr\\.?|R(?=\\d+[.,]\\d{2}(?!\\d)))\\s?(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)(?!\\d)",
   "moneySuffix": "(?<![\\d.,+\\-−$£€₺₹])(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)\\s?(€|₺|TL|MAD|zł|PLN|lei|kr|SEK|NOK|DKK|CHF)(?!\\p{L})",
-  "farePrefix": "^(total|fare|pay|offer|guaranteed|est\\.?|total fare|tarifa|valor|ücret|at least)?\\s*:?\\s*$",
+  "farePrefix": "^(accept|total|fare|pay|offer|guaranteed|est\\.?|total fare|tarifa|valor|ücret|at least)?\\s*:?\\s*$",
   "fareSuffixBad": "^\\s*(/|per\\b|por (hora|km|milla)|an? hour|hr\\b|surge|boost|bonus|incentive|toll|included|inclu[ií]d|extra|more\\b|off\\b|tip\\b|tips\\b|propina|(est\\.?|estimated|expected) tip|batch earnings|peak|promo|quest|today|this week|de gorjeta)",
   "duration": "(?<![\\d.,:+])(?:(\\d{1,2})\\s*(?:hours|hour|hrs|hr|horas|hora|heures|heure|saat|sa|h)(?![a-zçğıöşü])\\.?\\s*(?:(\\d{1,3})\\s*(?:minutes|minutos|minute|minuto|mins|min|dakika|dk|m)(?![a-zçğıöşü]))?|(\\d{1,3})\\s*(?:minutes|minutos|minute|minuto|mins|min|dakika|dk|m)(?![a-zçğıöşü]))\\.?",
   "distance": "(?<![\\d.,/$€£₺])(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(miles|mile|millas|milla|mil|mi|kilometers|kilometres|quilômetros|kilómetros|km|meters|metres|metros|feet|ft|m)(?![a-zçğıöşü])",
@@ -18,6 +18,8 @@
   "ratingLine": "^([3-5][.,]\\d{1,2})(?:\\s*\\(\\d+\\)|\\s*•.*|\\s+verified.*)?$",
   "unitOnly": "^(miles|mile|mi|km|minutes|minute|mins|min|hr|hrs|minutos)$",
   "numberOnly": "^\\d{1,4}(?:[.,]\\d{1,2})?$",
+  "stopHeader": "^(pick-?up|drop-?off)$",
+  "addressInline": "^(\\S+ .{4,}?)\\s+\\+?\\d{1,3}\\s*mins?\\s*•\\s*\\d+(?:[.,]\\d+)?\\s*mi$",
   "stopsMultiple": "multiple (stops|drop-?offs|deliveries)|m[úu]ltiples paradas|varias paradas|m[úu]ltiplas paradas|várias paradas|birden (fazla|çok) durak",
   "stopsCount": "(?<![\\d.,])(\\d{1,2})\\s*(?:stops?|paradas?|durak)\\b",
   "ordersCount": "(?:delivery|deliveries|entregas?|teslimat)\\s*\\((\\d{1,2})\\)|(?<![\\d.,])(\\d{1,2})\\s*(?:orders|deliveries|pedidos|sipariş)\\b",
@@ -33,6 +35,7 @@
     {"re": "^(delivery|deliveries|entrega|entregas|livraison|teslimat)(\\s*\\(\\d+\\))?$", "platform": "uber_eats", "kind": "delivery"},
     {"re": "^shop (&|and) (deliver|pay)", "platform": "uber_eats", "kind": "shop"},
     {"re": "^(lyft|lyft xl|extra comfort|black xl|wait & save|priority pickup|lyft standard)$", "platform": "lyft", "kind": "ride"},
+    {"re": "^(?!new\\b)(?:[\\w&+]+ ){1,3}ride request$", "platform": "empower", "kind": "ride"},
     {"re": "^99\\s?(pop|express|plus|moto|comfort|top|entrega|taxi)\\b", "platform": "99", "kind": "ride"},
     {"re": "^food delivery$", "platform": "grubhub", "kind": "delivery"}
   ],
@@ -42,6 +45,8 @@
     {"re": "delivery pay \\+ tip|grubhub", "platform": "grubhub", "kind": "delivery"},
     {"re": "est\\. rate for this ride|incl\\. .*bonus|\\blyft\\b", "platform": "lyft", "kind": "ride"},
     {"re": "incl\\. tips|deliver by|doordash|dasher|red card", "platform": "doordash", "kind": "delivery"},
+    {"re": "\\bexclusive\\b|pro perk|/active hr|avg\\.? wait time", "platform": "uber", "kind": "ride"},
+    {"re": "\\bempower\\b", "platform": "empower", "kind": "ride"},
     {"re": "\\bindrive\\b|offer your fare", "platform": "indrive", "kind": "ride"},
     {"re": "\\bbolt\\b", "platform": "bolt", "kind": "ride"}
   ],
