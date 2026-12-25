@@ -6,6 +6,7 @@ import 'data/models.dart';
 import 'data/native.dart';
 import 'data/store.dart';
 import 'logic/defaults.dart';
+import 'logic/stats.dart' show metersPerMile;
 
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final Store store;
@@ -20,31 +21,42 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Map<String, dynamic> health = {};
   Shift? shift;
   Map? practice;
+  List<String> practiceLines = [];
   StreamSubscription? _sub;
   Timer? _tick;
   bool _syncing = false, _again = false;
+  DateTime? _purged;
+  Future<void>? _loading;
 
   AppState(this.store, this.native, this.prefs);
 
   /// Dil hazır olunca bir kez çağrılır; dil değişince yalnız sözcükler yenilenir.
   Future<void> start(Locale locale) async {
-    if (_s == null) {
-      final raw = prefs.getString('settings');
-      Settings? loaded;
-      if (raw != null) { try { loaded = Settings.fromJson(jsonDecode(raw)); } catch (_) {} }
-      if (loaded == null || loaded.profiles.isEmpty || loaded.vehicles.isEmpty) {
-        loaded = defaultSettings(region: WidgetsBinding.instance.platformDispatcher.locale.countryCode ?? '');
-      }
-      _s = loaded;
-      WidgetsBinding.instance.addObserver(this);
-      _sub = native.changes.listen((_) => sync(), onError: (_) {});
-      _tick = Timer.periodic(const Duration(seconds: 5), (_) { if (shift != null) refresh(); });
-    }
+    await (_loading ??= _load());
     s.lang = locale.languageCode;
     await _save();
     await sync();
-    await store.purge(s.keepDays, DateTime.now());
     notifyListeners();
+  }
+
+  Future<void> _load() async {
+    final raw = prefs.getString('settings');
+    Settings? loaded;
+    if (raw != null) { try { loaded = Settings.fromJson(jsonDecode(raw)); } catch (_) {} }
+    if (loaded == null || loaded.profiles.isEmpty || loaded.vehicles.isEmpty) {
+      loaded = defaultSettings(region: WidgetsBinding.instance.platformDispatcher.locale.countryCode ?? '');
+    }
+    // Ayarlar telefon yedeğinden gelmişse okuma onayı ve sorulmuş izinler bu telefon için geçerli değildir.
+    try {
+      if ((await native.health())['fresh'] == true) {
+        loaded..consent = false..consentCapture = false;
+        for (final k in prefs.getKeys().where((k) => k.startsWith('asked.')).toList()) { await prefs.remove(k); }
+      }
+    } catch (_) {}
+    _s = loaded;
+    WidgetsBinding.instance.addObserver(this);
+    _sub = native.changes.listen((_) => sync(), onError: (_) {});
+    _tick = Timer.periodic(const Duration(seconds: 5), (_) { if (shift != null) refresh(); });
   }
 
   Future<void> _save() async {
@@ -73,11 +85,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       try {
         final text = await native.drain();
         if (text.isNotEmpty) {
-          final r = await store.importInbox(text);
+          final r = await store.importInbox(text, cost: s.costPerDist / (s.miles ? metersPerMile : 1000));
           await native.ack();
           if (r.practice != null) practice = r.practice;
           revision++;
         }
+        // Uygulama günlerce açık kalabilir; temizlik her gün bir kez yapılır.
+        final now = DateTime.now(), day = DateTime(now.year, now.month, now.day);
+        if (_purged != day) { _purged = day; await store.purge(s.keepDays, now); }
       } catch (e) { debugPrint('sync: $e'); }
       await refresh();
     } while (_again);
@@ -102,27 +117,26 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
   Future<void> stopShift() async { await native.stopShift(); await sync(); }
 
-  /// Örnek teklifi gerçek yoldan geçirir. Vardiya kapalıysa deneme süresince açılır, sonra kapanır.
-  Future<void> runPractice(bool good) async {
+  /// Örnek teklifi gerçek yoldan geçirir; vardiyaya ve geçmişe dokunmaz. Kart çıkmadıysa false döner.
+  Future<bool> runPractice(bool good) async {
     practice = null;
-    final own = shift == null;
-    if (own) await native.startShift();
-    await native.practice(practiceCard(good: good, miles: s.miles, currency: s.currency));
-    await Future.delayed(const Duration(milliseconds: 900));
-    await sync();
-    if (own) { await Future.delayed(const Duration(seconds: 6)); await stopShift(); }
+    practiceLines = practiceCard(good: good, s: s, rules: s.profileAt(DateTime.now()).rules);
+    notifyListeners();
+    try { if (!await native.practice(practiceLines)) return false; } catch (_) { return false; }
+    for (var i = 0; i < 8 && practice == null; i++) { await Future.delayed(const Duration(milliseconds: 400)); await sync(); }
+    return practice != null;
   }
 
   bool get isIOS => health['platform'] == 'ios';
   bool ok(String k) => health[k] == true;
 
   /// Teklif okuyan yol şu anda hazır mı?
-  bool get readerReady => isIOS ? ok('captureRunning') : (s.reader == 'capture' ? ok('captureRunning') && ok('overlay') : ok('accessibility') && ok('readerRunning'));
+  bool get readerReady => isIOS ? ok('captureRunning') : (s.reader == 'capture' ? ok('captureRunning') && ok('overlay') : s.consent && ok('accessibility') && ok('readerRunning'));
 
   /// Vardiyadan önce düzeltilmesi gereken izinler.
   List<String> get problems => [
-    if (!isIOS && health.isNotEmpty && s.reader == 'accessibility' && !ok('accessibility')) 'accessibility',
-    if (!isIOS && health.isNotEmpty && s.reader == 'accessibility' && ok('accessibility') && !ok('readerRunning')) 'restartReader',
+    if (!isIOS && health.isNotEmpty && s.reader == 'accessibility' && !(ok('accessibility') && s.consent)) 'accessibility',
+    if (!isIOS && health.isNotEmpty && s.reader == 'accessibility' && s.consent && ok('accessibility') && !ok('readerRunning')) 'restartReader',
     if (!isIOS && health.isNotEmpty && s.reader == 'capture' && !ok('overlay')) 'overlay',
     if (health.isNotEmpty && !ok('notifications')) 'notifications',
     if (health.isNotEmpty && s.mileage && !ok('location')) 'location',

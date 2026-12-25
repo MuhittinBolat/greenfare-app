@@ -13,4 +13,6 @@ struct ShiftAttributes: ActivityAttributes {
         var distance: String
     }
     var start: Date
+    /// Uygulama uyuduğu için güncellenemeyen eski kartın yerine yazılan söz.
+    var idle: String
 }

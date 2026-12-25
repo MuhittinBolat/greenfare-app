@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import '../data/models.dart';
+import '../logic/defaults.dart';
 import '../logic/stats.dart';
 import 'widgets.dart';
 
@@ -39,11 +40,11 @@ String offersCsv(List<Offer> list) => csv([
   for (final o in list) [_stamp.format(o.time), platformName(o.platform), o.product, o.verdict, o.taken ? 'yes' : 'no', o.currency, _r(o.fare), o.taken ? _r(o.income) : null, _r(o.tip), _r(o.cost), _r(o.net), o.totalMin, _r(o.totalDist), o.unit, o.pickupMin, _r(o.pickupDist), _r(o.netHour), _r(o.netDist), _r(o.grossHour), _r(o.grossDist), o.rating, o.multiStop ? 'yes' : 'no', o.pickup, o.drop, o.reasons.join(' | '), o.profile],
 ]);
 
-String mileageCsv(List<Shift> list, double override) => csv([
-  ['date', 'start', 'end', 'miles', 'kilometers', 'purpose', 'rate_usd_per_mile', 'deduction_usd'],
+String mileageCsv(List<Shift> list, double override, {bool irs = true}) => csv([
+  ['date', 'start', 'end', 'miles', 'kilometers', 'purpose', if (irs) ...['rate_usd_per_mile', 'deduction_usd']],
   for (final s in list) if (s.end != null) () {
     final mi = s.meters / metersPerMile, rate = override > 0 ? override : irsRate(s.start);
-    return <Object?>[DateFormat('yyyy-MM-dd', 'en').format(s.start), _stamp.format(s.start), _stamp.format(s.end!), _r(mi), _r(s.meters / 1000), 'Rideshare / delivery work', rate, _r(mi * rate)];
+    return <Object?>[DateFormat('yyyy-MM-dd', 'en').format(s.start), _stamp.format(s.start), _stamp.format(s.end!), _r(mi), _r(s.meters / 1000), 'Rideshare / delivery work', if (irs) ...[rate, _r(mi * rate)]];
   }(),
 ]);
 
@@ -53,7 +54,7 @@ String entriesCsv(List<Entry> list, String currency) => csv([
 ]);
 
 Future<void> shareOffers(BuildContext c, List<Offer> list) => _share(c, 'greenfare-offers-${_file.format(DateTime.now())}.csv', offersCsv(list));
-Future<void> shareMileage(BuildContext c, List<Shift> list, double rate) => _share(c, 'greenfare-mileage-${_file.format(DateTime.now())}.csv', mileageCsv(list, rate));
+Future<void> shareMileage(BuildContext c, List<Shift> list, double rate, bool irs) => _share(c, 'greenfare-mileage-${_file.format(DateTime.now())}.csv', mileageCsv(list, rate, irs: irs));
 Future<void> shareEntries(BuildContext c, List<Entry> list, String cur) => _share(c, 'greenfare-money-${_file.format(DateTime.now())}.csv', entriesCsv(list, cur));
 
 Future<Map<String, dynamic>> backupMap(AppState a) async => {'app': 'greenfare', 'version': 1, 'created': DateTime.now().toIso8601String(), 'settings': a.s.toJson(), 'data': await a.store.dump()};
@@ -75,7 +76,7 @@ Future<int?> restoreFrom(AppState a, String text) async {
   } catch (_) { return null; }
   final count = await a.store.restore(j['data'] as Map);
   // İzin onayı telefona aittir; yedekten gelmez.
-  n.consent = a.s.consent; n.onboarded = true;
+  n..consent = a.s.consent..consentCapture = a.s.consentCapture..onboarded = true;
   await a.replaceSettings(n);
   a.touch();
   return count;

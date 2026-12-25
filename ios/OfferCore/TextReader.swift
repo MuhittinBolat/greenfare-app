@@ -4,13 +4,14 @@ import Vision
 
 /// Apple'ın cihaz içi metin tanıması. Satırlar yukarıdan aşağı, aynı satırdakiler soldan sağa sıralanır.
 public enum TextReader {
-    public static func read(_ handler: VNImageRequestHandler, fast: Bool = false) -> [TextLine] {
+    /// Tanıma hata verirse nil döner; boş liste "ekranda yazı yok" demektir.
+    public static func read(_ handler: VNImageRequestHandler, fast: Bool = false) -> [TextLine]? {
         let r = VNRecognizeTextRequest()
         r.recognitionLevel = fast ? .fast : .accurate
         r.usesLanguageCorrection = false
         r.recognitionLanguages = ["en-US"]   // Latin harfli bütün diller aynı modeli kullanır; sözcük düzeltmesi zaten kapalı.
         r.minimumTextHeight = 0.008
-        guard (try? handler.perform([r])) != nil else { return [] }
+        guard (try? handler.perform([r])) != nil else { return nil }
         let items = (r.results ?? []).compactMap { o in o.topCandidates(1).first.map { ($0.string, o.boundingBox) } }
         return order(items)
     }
@@ -35,21 +36,24 @@ public enum TextReader {
 public struct FrameGate {
     public enum Verdict { case same, later, read }
     private var last: [UInt8] = []
-    private var readAt = 0.0
+    private var readAt = 0.0, bigAt = -10.0
     public init() {}
 
     public mutating func decide(_ b: CVPixelBuffer, now: Double, watching: Bool) -> Verdict { decide(FrameGate.sample(b), now: now, watching: watching) }
 
     public mutating func decide(_ px: [UInt8], now: Double, watching: Bool) -> Verdict {
+        var opened = false
         if last.count == px.count {
             var big = 0, small = 0
             for i in px.indices { let d = abs(Int(px[i]) - Int(last[i])); if d > 14 { big += 1 }; if d > 5 { small += 1 } }
             let b = Double(big) * 100 / Double(px.count), s = Double(small) * 100 / Double(px.count)
             let wait: Double
-            if b >= 20 { wait = 0 } else if watching && px != last { wait = 0.4 } else if s >= 0.4 { wait = 1 } else { return .same }
+            opened = b >= 20
+            // Dönen harita da ekranın çoğunu değiştirir: büyük değişiklik art arda geliyorsa aralık açılır.
+            if opened && now - bigAt >= 2 { wait = 0 } else if opened && !watching { wait = 0.7 } else if watching && px != last { wait = 0.4 } else if s >= 0.4 { wait = 1 } else { return .same }
             if now - readAt < wait { return .later }
         }
-        last = px; readAt = now
+        last = px; readAt = now; if opened { bigAt = now }
         return .read
     }
 

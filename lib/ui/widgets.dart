@@ -68,7 +68,7 @@ class NumberRow extends StatelessWidget {
         Expanded(child: Text(title, style: context.t.bodyLarge)),
         TextButton(
           onPressed: () async {
-            final v = await askNumber(context, title, value);
+            final v = await askNumber(context, title, value, max: max);
             if (v != null) onChanged(v.clamp(min, double.infinity));
           },
           child: Text(value == 0 && zero != null ? zero! : format(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -84,15 +84,32 @@ class NumberRow extends StatelessWidget {
   );
 }
 
-double? parseNumber(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
+/// "1,500" ve "1.500" bin beş yüzdür; "0.725" ve "12,5" ondalıktır. `max` küçükse (yakıt 3.459) üç hane de ondalık sayılır.
+double? parseNumber(String s, {double? max}) {
+  var t = s.trim().replaceAll(RegExp(r"[\s\u00A0\u202F'’]"), '');
+  final i = t.lastIndexOf(RegExp('[.,]'));
+  if (i >= 0) {
+    final head = t.substring(0, i), tail = t.substring(i + 1), mixed = head.contains(t[i] == '.' ? ',' : '.'), repeated = head.contains(t[i]);
+    final thousands = tail.length == 3 && !mixed && (repeated || (max == null || max >= 500) && (int.tryParse(head) ?? 0) > 0);
+    final clean = head.replaceAll(RegExp('[.,]'), '');
+    t = thousands ? '$clean$tail' : '$clean.$tail';
+  }
+  return double.tryParse(t);
+}
 
-Future<double?> askNumber(BuildContext context, String title, double value) {
-  final t = TextEditingController(text: value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value');
+/// Yazı kutusuna konan sayı: binlik ayırıcı yok, sondaki sıfırlar yok, ondalık ayırıcı seçili dilinki.
+String plain(double v, {int digits = 2}) {
+  final s = v.toStringAsFixed(digits);
+  return (s.contains('.') ? s.replaceAll(RegExp(r'\.?0+$'), '') : s).replaceAll('.', NumberFormat().symbols.DECIMAL_SEP);
+}
+
+Future<double?> askNumber(BuildContext context, String title, double value, {double? max}) {
+  final t = TextEditingController(text: plain(value, digits: max != null && max < 500 ? 3 : 2));
   t.selection = TextSelection(baseOffset: 0, extentOffset: t.text.length);
   return showDialog<double>(context: context, builder: (c) => AlertDialog(
     title: Text(title),
-    content: TextField(controller: t, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), onSubmitted: (v) => Navigator.pop(c, parseNumber(v))),
-    actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text('common.cancel'.tr())), FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(64, 44)), onPressed: () => Navigator.pop(c, parseNumber(t.text)), child: Text('common.ok'.tr()))],
+    content: TextField(controller: t, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), onSubmitted: (v) => Navigator.pop(c, parseNumber(v, max: max))),
+    actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text('common.cancel'.tr())), FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(64, 44)), onPressed: () => Navigator.pop(c, parseNumber(t.text, max: max)), child: Text('common.ok'.tr()))],
   ));
 }
 

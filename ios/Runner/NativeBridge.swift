@@ -32,7 +32,11 @@ final class NativeBridge: NSObject, FlutterStreamHandler {
         case "deleteShots": shift.deleteShots(); r(nil)
         case "resetHud": r(nil)
         case "request":
-            if c.arguments as? String == "location" { shift.requestLocation(); r(nil) }
+            if c.arguments as? String == "location" {
+                // Daha önce reddedilmiş ya da "Tam Konum" kapalıysa pencere bir daha açılmaz; ayara gidilir.
+                if shift.locationAsked, let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } else { shift.requestLocation() }
+                r(nil)
+            }
             else { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in DispatchQueue.main.async { r(nil) } } }
         case "open":
             if let u = URL(string: c.arguments as? String == "notifications" ? UIApplication.openNotificationSettingsURLString : UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -41,8 +45,8 @@ final class NativeBridge: NSObject, FlutterStreamHandler {
             UNUserNotificationCenter.current().getNotificationSettings { n in
                 DispatchQueue.main.async {
                     r(["platform": "ios", "sdk": UIDevice.current.systemVersion, "device": UIDevice.current.model,
-                       "captureRunning": self.shift.readerRunning, "notifications": n.authorizationStatus == .authorized,
-                       "location": self.shift.locationGranted, "hudSupported": HudWindow.supported, "hudShowing": HudWindow.shared.isShowing,
+                       "captureRunning": self.shift.readerRunning, "notifications": n.authorizationStatus == .authorized, "notificationsAsked": n.authorizationStatus != .notDetermined,
+                       "location": self.shift.locationGranted, "locationAsked": self.shift.locationAsked, "hudSupported": HudWindow.supported, "hudShowing": HudWindow.shared.isShowing,
                        "shift": self.shift.shift != nil, "lastOffer": Int(self.shift.lastOffer),
                        "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled] as [String: Any])
                 }

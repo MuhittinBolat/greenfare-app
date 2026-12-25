@@ -33,12 +33,16 @@ public enum OfferEvaluator {
         if let k = o.totalKm, let m = o.totalMin, k / m * 60 > 160 { doubt = true }
         if let h = e.grossHour, r.hourGood > 0, h > r.hourGood * 12 { doubt = true }
         if let g = e.grossDist, let d = dist, r.distGood > 0, d > 1, g > r.distGood * 12 { doubt = true }
-        if doubt { e.verdict = "unsure"; e.reasons = ["doubt"]; return e }
+        if doubt {
+            e.verdict = "unsure"; e.reasons = ["doubt"]
+            e.grossHour = nil; e.grossDist = nil; e.netHour = nil; e.netDist = nil   // Uçuk sayı kartta da geçmişte de görünmesin.
+            return e
+        }
 
         var hard: [String] = []
-        let text = o.cardText.lowercased()
+        let text = fold(o.cardText)
         if r.minFare > 0, gross < r.minFare { hard.append("lowFare") }
-        if let w = r.avoid.first(where: { !$0.isEmpty && containsWord(text, $0.lowercased()) }) { hard.append("avoid:" + w) }
+        if let w = r.avoid.first(where: { !$0.isEmpty && containsWord(text, fold($0)) }) { hard.append("avoid:" + w) }
         if r.maxPickupDist > 0, let k = o.pickupKm, k / unit > r.maxPickupDist { hard.append("farPickup") }
         if r.maxPickupMin > 0, let m = o.pickupMin, m > r.maxPickupMin { hard.append("longPickup") }
         if r.minRating > 0, let s = o.rating, s < r.minRating { hard.append("lowRating") }
@@ -60,9 +64,16 @@ public enum OfferEvaluator {
         else { e.verdict = ["bad", "fair", "good"][r.matchAll ? levels.min()! : levels.max()!] }
 
         e.reasons = hard + (e.verdict == "good" ? soft.filter { $0.hasPrefix("no") } : soft)
-        if let w = r.prefer.first(where: { !$0.isEmpty && containsWord(text, $0.lowercased()) }) { e.reasons.append("prefer:" + w) }
+        if let w = r.prefer.first(where: { !$0.isEmpty && containsWord(text, fold($0)) }) { e.reasons.append("prefer:" + w) }
         if o.multiStop, !e.reasons.contains("multiStop") { e.reasons.append("stopsInfo") }
         return e
+    }
+
+    /// Büyük/küçük harf, aksan ve Türkçe İ/ı farkını yok sayar: "KADIKÖY" ile "Kadıköy", "Málaga" ile "malaga" aynıdır.
+    static func fold(_ s: String) -> String {
+        var out = String.UnicodeScalarView()
+        for u in s.lowercased().decomposedStringWithCanonicalMapping.unicodeScalars where u.properties.generalCategory != .nonspacingMark { out.append(u == "ı" ? "i" : u) }
+        return String(out)
     }
 
     /// "Oak" kelimesi "Oakland" içinde sayılmaz.

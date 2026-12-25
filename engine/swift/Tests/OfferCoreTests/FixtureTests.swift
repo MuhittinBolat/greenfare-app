@@ -66,7 +66,7 @@ final class FixtureTests: XCTestCase {
             let t = OfferTracker()
             for s in c["steps"] as! [[String: Any]] {
                 let lines = (s["lines"] as! [String]).map { TextLine($0) }
-                let ev = t.feed(parser.parse(lines), onTrip: parser.isOnTrip(lines), now: (s["t"] as! NSNumber).int64Value)
+                let ev = t.feed(parser.parse(lines), onTrip: parser.isOnTrip(lines, source: s["source"] as? String), now: (s["t"] as! NSNumber).int64Value)
                 let n: String?
                 switch ev { case .new: n = "new"; case .update: n = "update"; case .again: n = "again"; case .gone: n = "gone"; case .accepted: n = "accepted"; case nil: n = nil }
                 XCTAssertEqual(n, s["event"] as? String, "\(c["name"]!) @\(s["t"]!)")
@@ -80,13 +80,60 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(g.decide(a, now: 10, watching: false), .read)
         XCTAssertEqual(g.decide(a, now: 20, watching: false), .same)
         XCTAssertEqual(g.decide(change(400, 90), now: 10.3, watching: false), .read, "kart açıldı: hemen")
-        XCTAssertEqual(g.decide(a, now: 10.6, watching: false), .read)
-        XCTAssertEqual(g.decide(change(100, 40), now: 11, watching: false), .later, "harita kaydı: saniyede bir")
-        XCTAssertEqual(g.decide(change(100, 40), now: 11.7, watching: false), .read)
-        XCTAssertEqual(g.decide(change(100, 48), now: 12.0, watching: true), .later)
-        XCTAssertEqual(g.decide(change(100, 48), now: 12.2, watching: true), .read, "teklif açıkken yazı değişti")
-        XCTAssertEqual(g.decide(change(101, 48), now: 13, watching: true), .read, "teklif açıkken en küçük değişiklik")
+        XCTAssertEqual(g.decide(a, now: 10.6, watching: false), .later, "dönen harita: art arda büyük değişiklik beklenir")
+        XCTAssertEqual(g.decide(a, now: 11.05, watching: false), .read)
+        XCTAssertEqual(g.decide(change(100, 40), now: 11.3, watching: false), .later, "harita kaydı: saniyede bir")
+        XCTAssertEqual(g.decide(change(100, 40), now: 12.1, watching: false), .read)
+        XCTAssertEqual(g.decide(change(100, 48), now: 12.4, watching: true), .later)
+        XCTAssertEqual(g.decide(change(100, 48), now: 12.6, watching: true), .read, "teklif açıkken yazı değişti")
+        XCTAssertEqual(g.decide(change(101, 48), now: 13.1, watching: true), .read, "teklif açıkken en küçük değişiklik")
         XCTAssertEqual(g.decide(change(102, 48), now: 20, watching: false), .same, "teklif yokken küçük kıpırtı")
+    }
+
+    /// Kararı değişen teklif işaretlenir (yeniden söylensin); "Kontrol et" kartında uçuk sayı yazmaz.
+    func testCardAndChange() throws {
+        let raw: [String: Any] = ["unit": "mi", "activeProfile": "b", "profiles": [["id": "b", "name": "B", "rules": ["hourGood": 25, "hourOk": 18, "distGood": 1, "distOk": 0.5]]],
+            "hud": ["metrics": ["netHour", "net", "total", "pickup"]], "strings": ["v.unsure": "Check", "r.doubt": "Check", "r.stopsInfo": "Several stops", "r.lowHour": "Low", "say.bad": "Skip"]]
+        let p = OfferPipeline(patterns: try Data(contentsOf: Self.engine.appendingPathComponent("shared/patterns.json")), config: Config(raw))!
+        let t0 = Date(timeIntervalSince1970: 1_790_000_000)
+        let half = ["UberX", "$20.00", "4 min (1.0 mi)", "Accept"].map { TextLine($0) }
+        let a = try XCTUnwrap(p.feed(half, source: "cast", date: t0))
+        XCTAssertEqual(a["verdict"] as? String, "unsure"); XCTAssertNil(a["changed"])
+        XCTAssertEqual((a["card"] as? [String: Any])?["values"] as? [String], [])
+        let full = ["UberX", "$20.00", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Airport Rd", "Accept"].map { TextLine($0) }
+        let b = try XCTUnwrap(p.feed(full, source: "cast", date: t0.addingTimeInterval(0.4)))
+        XCTAssertEqual(b["type"] as? String, "update"); XCTAssertEqual(b["verdict"] as? String, "good"); XCTAssertEqual(b["changed"] as? Bool, true)
+        XCTAssertEqual(a["id"] as? String, b["id"] as? String)
+        let q = OfferPipeline(patterns: try Data(contentsOf: Self.engine.appendingPathComponent("shared/patterns.json")), config: Config(raw))!
+        let stops = ["UberX", "$5.00", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Airport Rd", "Multiple stops", "Accept"].map { TextLine($0) }
+        let c = try XCTUnwrap(q.feed(stops, source: "cast", date: t0)?["card"] as? [String: Any])
+        XCTAssertEqual(c["reason"] as? String, "Low · Several stops"); XCTAssertEqual(c["speech"] as? String, "Skip, Low, Several stops")
+    }
+
+    /// Uygulamadaki örnek teklifler (Flutter üretir) kullanıcının hedefine göre gerçekten iyi ve kötü çıkmalı.
+    func testPractice() throws {
+        for c in try load("practice") {
+            let lines = c["lines"] as! [String]
+            guard let o = parser.parse(lines.map { TextLine($0) }) else { XCTFail("\(c["name"]!)"); continue }
+            let e = OfferEvaluator.evaluate(o, config: Config(c["config"] as! [String: Any]), weekday: 5, minute: 720)
+            XCTAssertEqual(e.verdict, c["verdict"] as! String, "\(c["name"]!) \(lines) \(e.reasons)")
+        }
+    }
+
+    /// Kart ücretin üstünü kapatsa da aynı yol ve kabul düğmesi duruyorsa teklif sürüyor sayılır.
+    func testStill() throws {
+        func l(_ s: String...) -> [TextLine] { s.map { TextLine($0) } }
+        let o = try XCTUnwrap(parser.parse(l("UberX", "$20.00", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Airport Rd", "Accept")))
+        XCTAssertTrue(parser.isStill(l("UberX", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Accept"), o))
+        XCTAssertFalse(parser.isStill(l("4 min (1.0 mi)", "Oak Ave"), o), "düğme yok")
+        XCTAssertFalse(parser.isStill(l("UberX", "7 min (2.0 mi)", "Elm St", "11 min (3.0 mi)", "Accept"), o), "başka teklif")
+    }
+
+    func testWords() {
+        for (a, b) in [("KADIKÖY İSTASYON", "kadıköy"), ("Kadıköy istasyonu Istasyon", "İSTASYON"), ("Calle Málaga", "malaga"), ("Łódź", "łódź")] {
+            XCTAssertTrue(OfferEvaluator.containsWord(OfferEvaluator.fold(a), OfferEvaluator.fold(b)), "\(a) · \(b)")
+        }
+        XCTAssertFalse(OfferEvaluator.containsWord(OfferEvaluator.fold("Oakland Ave"), OfferEvaluator.fold("Oak")))
     }
 
     func testMileage() {

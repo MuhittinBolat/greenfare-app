@@ -738,5 +738,187 @@
   "source": null,
   "minuteOfDay": 0,
   "heights": null
+ },
+ {
+  "name": "Günlük kazanç rozeti ücret sanılmaz (metin yolu)",
+  "lines": [
+   "$123.45",
+   "You're online",
+   "UberX",
+   "$12.50",
+   "5 mins (1.2 mi) away",
+   "NW 1st St",
+   "18 mins (7.4 mi) trip",
+   "Bay Rd",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 12.5,
+   "totalMin": 23
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Yolculukta tek yol okunduysa hesap eksiktir",
+  "lines": [
+   "UberX",
+   "$8.59",
+   "8 min (1.8 mi)",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 8.59,
+   "partial": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Teslimatta tek yol yeterlidir",
+  "lines": [
+   "Delivery",
+   "$8.59",
+   "18 min (3.8 mi) total",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 8.59,
+   "partial": false,
+   "totalMin": 18
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Kaydırarak kabul",
+  "lines": [
+   "UberX",
+   "$12.50",
+   "5 mins (1.2 mi) away",
+   "NW 1st St",
+   "18 mins (7.4 mi) trip",
+   "Bay Rd",
+   "Swipe to accept"
+  ],
+  "expect": {
+   "fare": 12.5,
+   "totalMin": 23
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hindistan rupisi",
+  "lines": [
+   "UberGo",
+   "₹185",
+   "5 min (1.2 km)",
+   "MG Road",
+   "18 min (7.4 km)",
+   "Ring Road",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 185,
+   "currency": "₹",
+   "totalKm": 8.6
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "İsveç kronu sonda",
+  "lines": [
+   "Comfort",
+   "125,50 kr",
+   "5 min (1.2 km)",
+   "Storgatan",
+   "18 min (7.4 km)",
+   "Kungsgatan",
+   "Acceptera"
+  ],
+  "expect": {
+   "fare": 125.5,
+   "currency": "kr"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "İsviçre frangı",
+  "lines": [
+   "UberX",
+   "CHF 24.80",
+   "5 min (1.2 km)",
+   "Bahnhofstrasse",
+   "18 min (7.4 km)",
+   "Seestrasse",
+   "Akzeptieren"
+  ],
+  "expect": {
+   "fare": 24.8,
+   "currency": "CHF"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Polonya zlotisi",
+  "lines": [
+   "Bolt",
+   "24,50 zł",
+   "5 min (1.2 km)",
+   "ul. Długa",
+   "18 min (7.4 km)",
+   "ul. Krótka",
+   "Akceptuj"
+  ],
+  "expect": {
+   "fare": 24.5,
+   "currency": "zł"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Güney Afrika randı",
+  "lines": [
+   "UberX",
+   "R125.00",
+   "5 min (1.2 km)",
+   "Main Rd",
+   "18 min (7.4 km)",
+   "Long St",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 125,
+   "currency": "R"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: \"R 12 de Outubro\" sokak adıdır",
+  "lines": [
+   "R 12 de Outubro",
+   "5 min (1.2 km)",
+   "Aceitar"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
  }
 ]

@@ -2,13 +2,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greenfare/data/models.dart';
+import 'package:greenfare/logic/defaults.dart';
 import 'package:greenfare/logic/stats.dart';
 import 'package:greenfare/ui/vehicles.dart';
+import 'package:greenfare/ui/widgets.dart';
 
 Offer offer({String id = 'o', required DateTime at, double fare = 20, double? net = 16, double? netHour = 30, double? netDist = 1.5, String status = 'accepted', String platform = 'uber', String verdict = 'good', double? dist = 10, String? pickup}) => Offer({
   'id': id, 'ts': at.millisecondsSinceEpoch, 'platform': platform, 'currency': r'$', 'fare': fare, 'net': net, 'netHour': netHour, 'grossHour': netHour, 'netDist': netDist, 'grossDist': netDist,
   'unit': 'mi', 'verdict': verdict, 'status': status, 'reasons': '[]', 'totalDist': dist, 'totalMin': 30.0, 'pickup': pickup,
 });
+
+/// Birim başına `cost` tutan araç; masrafın yarısı yakıt, yarısı bakım.
+Vehicle car(double cost, {double monthly = 0}) => Vehicle(id: 'c', name: 'c', kind: 'ev', economy: 1, energyPrice: cost / 2, upkeep: cost / 2, wear: 0, monthly: monthly, monthlyDist: 1000);
 
 void main() {
   test('iş haftası pazartesi 04.00, iş günü 04.00', () {
@@ -46,7 +51,7 @@ void main() {
       [offer(at: at), offer(id: 'b', at: at, fare: 30, status: 'seen')],
       [Shift('s', at, at.add(const Duration(hours: 2)), 40 * metersPerMile)],
       [Entry('1', 'expense', 'fuel', at, 50, ''), Entry('2', 'expense', 'toll', at, 3, ''), Entry('3', 'income', 'cashTip', at, 5, '')],
-      miles: true, costPerDist: 0.3, now: at,
+      miles: true, vehicle: car(.3), now: at,
     );
     expect(t.taken, 1); expect(t.seen, 2); expect(t.income, 25);
     expect(t.vehicleCost, closeTo(12, 1e-6)); expect(t.profit, closeTo(10, 1e-6)); expect(t.vehicleExpenses, 50);
@@ -55,14 +60,78 @@ void main() {
 
   test('konum kapalıyken alınan işin yolu kullanılır', () {
     final at = DateTime(2026, 12, 25, 12);
-    final t = totals([offer(at: at, dist: 10)], [], [], miles: false, costPerDist: .2, now: at);
+    final t = totals([offer(at: at, dist: 10)], [], [], miles: false, vehicle: car(.2), now: at);
     expect(t.distance, closeTo(16.09, .01));
     // Yol ölçülüyorsa teklifte yazan değil, gidilen yol sayılır.
     final live = Shift('s', at.subtract(const Duration(minutes: 5)), null, 800);
-    expect(totals([offer(at: at)], [live], [], miles: false, costPerDist: .2, now: at).distance, closeTo(.8, 1e-9));
+    expect(totals([offer(at: at)], [live], [], miles: false, vehicle: car(.2), now: at).distance, closeTo(.8, 1e-9));
     final off = Shift('s', live.start, null, 0);
-    expect(totals([offer(at: at)], [off], [], miles: true, costPerDist: .2, now: at).distance, 0);
-    expect(totals([offer(at: at)], [off], [], miles: true, costPerDist: .2, now: at, measuring: false).distance, 10);
+    expect(totals([offer(at: at)], [off], [], miles: true, vehicle: car(.2), now: at).distance, 0);
+    expect(totals([offer(at: at)], [off], [], miles: true, vehicle: car(.2), now: at, measuring: false).distance, 10);
+  });
+
+  test('sigorta ve taksit yalnız aylık gider girildiyse masrafın içindedir; yol yoksa yakıt düşülür', () {
+    final at = DateTime(2026, 12, 25, 12), e = [Entry('1', 'expense', 'insurance', at, 90, ''), Entry('2', 'expense', 'fuel', at, 40, ''), Entry('3', 'expense', 'wash', at, 10, '')];
+    final work = [Shift('s', at, at.add(const Duration(hours: 1)), 10 * metersPerMile)];
+    expect(totals([], work, e, miles: true, vehicle: car(.2), now: at).otherExpenses, 100);
+    expect(totals([], work, e, miles: true, vehicle: car(.2, monthly: 100), now: at).otherExpenses, 10);
+    expect(totals([], [], e, miles: true, vehicle: car(.2, monthly: 100), now: at, measuring: false).otherExpenses, 140);
+  });
+
+  test('gün sınırını aşan vardiya iki güne bölünür, toplam değişmez', () {
+    final start = DateTime(2026, 12, 25, 1), s = [Shift('s', start, start.add(const Duration(hours: 6)), 60 * metersPerMile)], now = DateTime(2026, 12, 26);
+    final a = periodOf(Span.day, start), b = shiftPeriod(Span.day, a, 1);
+    final x = totals([], s, [], miles: true, vehicle: car(.3), now: now, within: a), y = totals([], s, [], miles: true, vehicle: car(.3), now: now, within: b);
+    expect(x.online, const Duration(hours: 3)); expect(x.distance, closeTo(30, 1e-6)); expect(y.distance, closeTo(30, 1e-6));
+    expect(x.vehicleCost + y.vehicleCost, closeTo(totals([], s, [], miles: true, vehicle: car(.3), now: now).vehicleCost, 1e-6));
+    expect(totals([], s, [], miles: true, vehicle: car(.3), now: now, within: shiftPeriod(Span.day, b, 1)).online, Duration.zero);
+  });
+
+  test('yakıt fiyatı sonradan değişse de eski kâr aynı kalır', () {
+    final at = DateTime(2026, 12, 25, 12), s = [Shift('s', at, at.add(const Duration(hours: 1)), 10 * metersPerMile, .3 / metersPerMile)];
+    expect(totals([], s, [], miles: true, vehicle: car(.9), now: at).vehicleCost, closeTo(3, 1e-9));
+    final o = Offer({...offer(at: at).row, 'cost': 2.5});
+    expect(totals([o], [], [], miles: true, vehicle: car(.9), now: at).vehicleCost, 2.5);
+  });
+
+  test('elle yazılan sayı: binlik ve ondalık', () {
+    for (final (t, v) in [('1,500', 1500.0), ('1.500', 1500.0), ('1.234,50', 1234.5), ('1,234.50', 1234.5), ('12,5', 12.5), ('0.725', .725), ('0,725', .725), ('.5', .5), ('1 500', 1500.0), ('25', 25.0), ('1.234.567', 1234567.0)]) { expect(parseNumber(t), v, reason: t); }
+    expect(parseNumber('3.459', max: 7), 3.459); expect(parseNumber('1.500', max: 3000), 1500); expect(parseNumber('abc'), null); expect(parseNumber(''), null);
+  });
+
+  test('saate bağlı profil', () {
+    final s = Settings.fromJson({'autoProfile': true, 'activeProfile': 'a', 'profiles': [Profile('a', 'a', Rules()).toJson(), Profile('b', 'b', Rules(), Schedule([5], 1320, 180)).toJson(), Profile('c', 'c', Rules(), Schedule([7], 0, 0)).toJson()]});
+    expect(s.profileAt(DateTime(2026, 12, 25, 23)).id, 'b'); expect(s.profileAt(DateTime(2026, 12, 26, 2, 59)).id, 'b'); expect(s.profileAt(DateTime(2026, 12, 26, 3)).id, 'a');
+    expect(s.profileAt(DateTime(2026, 12, 27, 15)).id, 'c');
+    s.autoProfile = false; expect(s.profileAt(DateTime(2026, 12, 25, 23)).id, 'a');
+  });
+
+  test('para birimi değişince hedef ve masraf çevrilir, geri dönünce aynı kalır', () {
+    final s = defaultSettings(region: 'US'), before = jsonEncode(s.toJson());
+    changeCurrency(s, '₺');
+    expect(s.profiles[1].rules.hourGood, 375); expect(s.vehicle.energyPrice, closeTo(227.12, .01)); expect(s.goalDay, 3000);
+    changeCurrency(s, r'$');
+    expect(jsonEncode(s.toJson()), before);
+    expect(defaultSettings(region: 'TR').profile.rules.hourGood, 375); expect(defaultSettings(region: 'TR').vehicle.energyPrice, 60);
+    expect(defaultSettings(region: 'GB').vehicle.energyPrice, closeTo(5.3, .01)); expect(defaultSettings(region: 'MX').profile.rules.hourGood, 150);
+  });
+
+  /// Örnek teklifler her para birimi ve ayarda; kararı iki yerel motor aynı dosyadan denetler (engine/fixtures/practice.json).
+  test('örnek teklif dosyası güncel', () {
+    final cases = <Map<String, dynamic>>[];
+    void add(String name, Settings s) {
+      for (final good in [true, false]) { cases.add({'name': '$name · ${good ? 'iyi' : 'kötü'}', 'lines': practiceCard(good: good, s: s, rules: s.profile.rules), 'config': s.toNative({}, (p) => p.id), 'verdict': good ? 'good' : 'bad'}); }
+    }
+    for (final c in currencies) { for (final region in ['US', 'CA']) { final s = defaultSettings(region: region); changeCurrency(s, c); add('$c ${s.unit}', s); } }
+    Settings us(void Function(Settings s, Rules r) f) { final s = defaultSettings(region: 'US'); f(s, s.profile.rules); return s; }
+    add('seçici + gizli maliyet', us((s, r) => s..activeProfile = 'picky'..extraMin = 10..deadheadPct = 100..tipPct = 20));
+    add('dar sınırlar', us((s, r) => r..maxPickupMin = 2..maxPickupDist = .5..maxTotalMin = 15..minRating = 4.98..minFare = 25));
+    add('brüt, biri yeter', us((s, r) => r..net = false..matchAll = false));
+    add('yalnız mesafe', us((s, r) => r..useHour = false..distGood = 4..distOk = 3));
+    add('Uber hedefi ayrı', us((s, r) => r.platforms = {'uber': {'hourGood': 60, 'hourOk': 50, 'minFare': 9}}));
+    final text = '${const JsonEncoder.withIndent(' ').convert(cases)}\n', f = File('engine/fixtures/practice.json');
+    if (Platform.environment['UPDATE'] == '1') f.writeAsStringSync(text);
+    expect(f.readAsStringSync(), text, reason: 'UPDATE=1 flutter test test/logic_test.dart ile yenileyin');
   });
 
   test('araç maliyeti: benzinli, elektrikli, sabit gider', () {

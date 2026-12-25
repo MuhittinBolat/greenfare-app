@@ -8,11 +8,13 @@ import 'package:greenfare/app_state.dart';
 import 'package:greenfare/data/models.dart';
 import 'package:greenfare/data/native.dart';
 import 'package:greenfare/data/store.dart';
+import 'package:greenfare/logic/defaults.dart';
 import 'package:greenfare/logic/stats.dart';
 import 'package:greenfare/main.dart';
 import 'package:greenfare/ui/offers.dart';
 import 'package:greenfare/ui/profiles.dart';
 import 'package:greenfare/ui/setup.dart';
+import 'package:greenfare/ui/widgets.dart' show plain;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'store_test.dart' show msg;
@@ -28,6 +30,8 @@ void main() {
     await f.load();
   });
   final sent = <String>[];
+  var broadcast = true;
+  Map<String, dynamic> more = {};
   Map config = {};
   Map<String, dynamic> health(bool ios) => ios
       ? {'platform': 'ios', 'sdk': '27', 'device': 'iPhone', 'captureRunning': false, 'notifications': false, 'location': false, 'hudSupported': true, 'hudShowing': false, 'shift': true, 'lastOffer': 0, 'lowPower': true}
@@ -36,13 +40,13 @@ void main() {
   Future<AppState> boot(WidgetTester t, String lang, {required bool ios, required bool onboarded, double scale = 1.3}) async {
     t.view.physicalSize = const Size(360, 690); t.view.devicePixelRatio = 1; t.platformDispatcher.textScaleFactorTestValue = scale;
     t.platformDispatcher.localeTestValue = Locale(lang); t.platformDispatcher.localesTestValue = [Locale(lang)];
-    addTearDown(() { t.view.reset(); t.platformDispatcher.clearAllTestValues(); });
+    addTearDown(() { more = {}; broadcast = true; t.view.reset(); t.platformDispatcher.clearAllTestValues(); });
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('greenfare/native'), (c) async {
       sent.add(c.method);
       if (c.method == 'setConfig') config = jsonDecode(c.arguments);
       return switch (c.method) {
-        'health' => health(ios), 'drain' => '', 'shift' => jsonEncode({'id': 's', 'start': DateTime.now().millisecondsSinceEpoch - 3600000, 'meters': 20000}), 'startShift' || 'practice' || 'pickBroadcast' => true, _ => null,
+        'health' => {...health(ios), ...more}, 'drain' => '', 'shift' => jsonEncode({'id': 's', 'start': DateTime.now().millisecondsSinceEpoch - 3600000, 'meters': 20000}), 'startShift' || 'practice' => true, 'pickBroadcast' => broadcast, _ => null,
       };
     });
     m.setMockStreamHandler(const EventChannel('greenfare/events'), MockStreamHandler.inline(onListen: (_, _) {}));
@@ -144,6 +148,82 @@ void main() {
     await t.tap(go); await settle(t);
     await t.tap(find.text('I agree, open settings')); await settle(t);
     expect(sent, contains('open')); expect(a.s.consent, true);
+  });
+
+  Future<void> tab(WidgetTester t, int i) async { await t.tap(find.byType(NavigationDestination).at(i)); await settle(t); }
+
+  testWidgets('ekran yakalama: ayrı açıklama; okuma durunca vardiya içinden yeniden başlar', (t) async {
+    more = {'overlay': true, 'notifications': true, 'location': true};
+    final a = await boot(t, 'en', ios: false, onboarded: true, scale: 1);
+    await t.runAsync(() => a.update((s) => s.reader = 'capture')); await settle(t);
+    expect(config['consent'], false);
+    sent.clear();
+    await t.tap(find.text('Start screen reading')); await settle(t);
+    expect(find.textContaining('whole screen, including other apps'), findsOneWidget);
+    await t.tap(find.text('I agree')); await settle(t); await settle(t);
+    expect(sent, contains('startShift')); expect(a.s.consentCapture, true); expect(a.s.consent, false); expect(config['consent'], true);
+  });
+
+  testWidgets('erişilebilirlik açık ama onay yoksa okuma hazır sayılmaz', (t) async {
+    more = {'accessibility': true, 'readerRunning': true, 'notifications': true, 'location': true};
+    final a = await boot(t, 'en', ios: false, onboarded: true, scale: 1);
+    expect(a.readerReady, false); expect(a.problems, ['accessibility']);
+    await t.runAsync(() => a.update((s) => s.consent = true));
+    expect(a.readerReady, true); expect(a.problems, isEmpty);
+  });
+
+  testWidgets('telefon yedeğinden gelen onay geçersizdir', (t) async {
+    more = {'fresh': true};
+    final a = await boot(t, 'en', ios: false, onboarded: true, scale: 1);
+    await t.runAsync(() async {
+      await a.update((s) => s..consent = true..consentCapture = true); await a.prefs.setBool('asked.location', true);
+      final b = AppState(a.store, Native(), a.prefs);
+      await b.start(const Locale('en'));
+      expect(b.s.consent, false); expect(b.s.consentCapture, false); expect(b.s.onboarded, true); expect(b.prefs.getBool('asked.location'), null);
+      b.dispose();
+    });
+  });
+
+  testWidgets('iPhone: yayın düğmesi açılmazsa Denetim Merkezi anlatılır', (t) async {
+    broadcast = false;
+    await boot(t, 'en', ios: true, onboarded: true, scale: 1);
+    await t.tap(find.text('Start screen reading').first); await settle(t);
+    expect(find.textContaining('Control Center'), findsOneWidget);
+  });
+
+  testWidgets('iş elle eklenir; geçersiz tutar kutunun altında yazar', (t) async {
+    final a = await boot(t, 'en', ios: false, onboarded: true, scale: 1);
+    await tab(t, 1);
+    await t.tap(find.byTooltip('Add a trip')); await settle(t);
+    final f = find.byType(TextField);
+    await t.enterText(f.at(0), '0'); await t.tap(find.text('Save')); await settle(t);
+    expect(find.text('Enter an amount above zero.'), findsOneWidget);
+    await t.enterText(f.at(0), '31.50'); await t.enterText(f.at(1), '30'); await t.enterText(f.at(2), '9'); await t.tap(find.text('Save')); await settle(t);
+    final o = (await t.runAsync(() => a.store.offers()))!.firstWhere((o) => o.id.startsWith('h'));
+    expect(o.taken, true); expect(o.fare, 31.5); expect(o.verdict, 'good'); expect(o.cost, closeTo(9 * a.s.costPerDist, 1e-9)); expect(o.netHour, closeTo((31.5 - o.cost) * 2, 1e-9));
+    expect(find.text('Add a trip'), findsNothing);
+    await tab(t, 2);
+    await t.scrollUntilVisible(find.text('Add expense'), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable().last); await settle(t);
+    await t.tap(find.text('Add expense')); await settle(t);
+    await t.tap(find.text('Save')); await settle(t);
+    expect(find.text('Enter an amount above zero.'), findsOneWidget);
+  });
+
+  testWidgets('saate bağlı profil ana ekranda seçili görünür; başkası seçilince otomatik geçiş kapanır', (t) async {
+    more = {'accessibility': true, 'readerRunning': true, 'notifications': true, 'location': true};
+    final a = await boot(t, 'en', ios: false, onboarded: true, scale: 1);
+    await t.runAsync(() => a.update((s) { s.consent = true; s.autoProfile = true; s.activeProfile = 'balanced'; s.profiles.last.schedule = Schedule([1, 2, 3, 4, 5, 6, 7], 0, 0); })); await settle(t);
+    ChoiceChip chip(String n) => t.widget(find.widgetWithText(ChoiceChip, n));
+    expect(chip('Picky').selected, true); expect(chip('Balanced').selected, false);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Relaxed')); await settle(t);
+    expect(a.s.autoProfile, false); expect(chip('Relaxed').selected, true);
+  });
+
+  testWidgets('sayılar seçili dile göre yazılır', (t) async {
+    final a = await boot(t, 'tr', ios: false, onboarded: true, scale: 1);
+    expect(money(1234.5, r'$'), r'$1.234,50'); expect(percent(25), '%25'); expect(plain(25.5), '25,5'); expect(plain(1200), '1200');
+    await t.runAsync(() => t.element(find.byType(Shell)).setLocale(const Locale('es'))); await settle(t); await settle(t);
+    expect(money(1234.5, r'$'), r'$1,234.50'); expect(a.s.lang, 'es');
   });
 }
 

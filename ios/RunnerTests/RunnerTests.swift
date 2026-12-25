@@ -51,12 +51,16 @@ final class RunnerTests: XCTestCase {
         XCTAssertTrue(ShiftManager.shared.drain().isEmpty)
     }
 
-    func testPracticeNeedsShiftAndRuns() {
-        XCTAssertFalse(ShiftManager.shared.runPractice(good))
+    func testPracticeRunsWithoutShift() {
+        XCTAssertTrue(ShiftManager.shared.runPractice(good))
+        wait(0.4)
+        XCTAssertNil(ShiftManager.shared.shift, "deneme vardiya açmaz")
         ShiftManager.shared.start()
+        let id = ShiftManager.shared.shift?["id"] as? String
         XCTAssertTrue(ShiftManager.shared.runPractice(bad))
         wait(1)
-        let o = inbox().first { $0["type"] as? String == "offer" }
+        let o = inbox().last { $0["type"] as? String == "offer" }
+        XCTAssertEqual(ShiftManager.shared.shift?["id"] as? String, id, "deneme gerçek vardiyayı kapatmaz")
         XCTAssertEqual(o?["verdict"] as? String, "bad"); XCTAssertEqual(o?["source"] as? String, "practice")
     }
 
@@ -84,7 +88,7 @@ final class RunnerTests: XCTestCase {
             card?.draw(in: CGRect(x: 430, y: 120, width: 420, height: 151))
         }
     }
-    private func read(_ i: UIImage) -> [TextLine] { TextReader.read(VNImageRequestHandler(cgImage: i.cgImage!, orientation: .up)) }
+    private func read(_ i: UIImage) -> [TextLine] { TextReader.read(VNImageRequestHandler(cgImage: i.cgImage!, orientation: .up)) ?? [] }
 
     func testOfferIsReadFromPicture() throws {
         for dark in [false, true] {

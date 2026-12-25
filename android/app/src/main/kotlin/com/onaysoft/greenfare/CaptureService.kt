@@ -33,6 +33,7 @@ class CaptureService : Service() {
     private var lastAt = 0L
     private var pending: Image? = null
     private var scale = 1f
+    private var size = Pair(0, 0)
     private var lastLines: List<TextLine> = emptyList()
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -44,20 +45,37 @@ class CaptureService : Service() {
         val code = i?.getIntExtra("code", Activity.RESULT_CANCELED) ?: Activity.RESULT_CANCELED
         @Suppress("DEPRECATION") val data = i?.getParcelableExtra<Intent>("data")
         if (code != Activity.RESULT_OK || data == null) { stopSelf(); return START_NOT_STICKY }
-        val p = getSystemService(MediaProjectionManager::class.java).getMediaProjection(code, data)
-        if (p == null) { stopSelf(); return START_NOT_STICKY }
+        Pipeline.handler.post { begin(code, data) }
+        return START_NOT_STICKY
+    }
+
+    /** Kareler ve boyut bildirimi de aynı iş parçacığında gelir; kurulum bitmeden araya giremezler. */
+    private fun begin(code: Int, data: Intent) {
+        val p = try { getSystemService(MediaProjectionManager::class.java).getMediaProjection(code, data) } catch (_: Exception) { null }
+        if (p == null) { stopSelf(); return }
+        close()
         projection = p
         p.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { running = false; Pipeline.alertStopped(); stopSelf() }
+            override fun onStop() { if (projection !== p) return; running = false; Pipeline.alertStopped(); stopSelf() }
             override fun onCapturedContentResize(w: Int, h: Int) { resize(w, h) }
         }, Pipeline.handler)
         val (w, h) = screen()
         val r = makeReader(w, h)
-        display = p.createVirtualDisplay("greenfare", r.width, r.height, resources.displayMetrics.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, Pipeline.handler)
+        try {
+            display = p.createVirtualDisplay("greenfare", r.width, r.height, resources.displayMetrics.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, Pipeline.handler)
+        } catch (_: Exception) { stopSelf(); return }
+        getSystemService(DisplayManager::class.java).registerDisplayListener(rotation, Pipeline.handler)
         running = true
-        Pipeline.handler.postDelayed(poll, POLL_MS)
-        return START_NOT_STICKY
+        Pipeline.handler.removeCallbacks(poll); Pipeline.handler.postDelayed(poll, POLL_MS)
+        Pipeline.onChange?.invoke()
+    }
+
+    /** Android 14 öncesinde telefon yan çevrilince boyut bildirimi gelmez. */
+    private val rotation = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(id: Int) {}
+        override fun onDisplayRemoved(id: Int) {}
+        override fun onDisplayChanged(id: Int) { if (Build.VERSION.SDK_INT < 34) screen().let { (w, h) -> resize(w, h) } }
     }
 
     private fun screen(): Pair<Int, Int> {
@@ -68,9 +86,9 @@ class CaptureService : Service() {
         return Pair(m.widthPixels, m.heightPixels)
     }
 
-    /** Uzun kenar 1600 noktayı geçmez: yazı okunur kalır, bellek ve pil harcaması düşer. */
     private fun makeReader(w: Int, h: Int): ImageReader {
-        scale = minOf(1f, 1600f / maxOf(w, h))
+        size = Pair(w, h)
+        scale = minOf(1f, Ocr.MAX_SIDE / maxOf(w, h))
         val r = ImageReader.newInstance((w * scale).toInt(), (h * scale).toInt(), PixelFormat.RGBA_8888, 3)
         r.setOnImageAvailableListener({ onFrame(it) }, Pipeline.handler)
         pending?.close(); pending = null
@@ -79,9 +97,12 @@ class CaptureService : Service() {
     }
 
     private fun resize(w: Int, h: Int) {
-        if (w <= 0 || h <= 0) return
+        val d = display ?: return
+        if (w <= 0 || h <= 0 || size == Pair(w, h)) return
+        val old = reader; reader = null
         val r = makeReader(w, h)
-        display?.resize(r.width, r.height, resources.displayMetrics.densityDpi); display?.surface = r.surface
+        d.resize(r.width, r.height, resources.displayMetrics.densityDpi); d.surface = r.surface
+        old?.close()
         ocr.reset()
     }
 
@@ -102,6 +123,7 @@ class CaptureService : Service() {
         pending = null
         try {
             if (!Pipeline.active) return
+            if (Pipeline.ownScreen) { lastLines = emptyList(); ocr.reset(); return }   // Geçmişteki teklifler yeniden okunmasın.
             lastAt = SystemClock.uptimeMillis()
             val plane = img.planes[0]
             val stride = plane.rowStride / plane.pixelStride
@@ -112,7 +134,7 @@ class CaptureService : Service() {
             full.copyPixelsFromBuffer(if (buf.remaining() >= need) buf else ByteBuffer.allocate(need).put(buf).also { it.rewind() })
             val b = if (stride == img.width) full else Bitmap.createBitmap(full, 0, 0, img.width, img.height)
             when (ocr.gate(b, Pipeline.watching)) {
-                FrameGate.Verdict.READ -> ocr.read(b, scale, Pipeline.hudBounds()) { lastLines = it; Pipeline.onScreen(it, null, "image") { b } }
+                FrameGate.Verdict.READ -> ocr.read(b, scale, Pipeline.hudBounds()) { lastLines = it; Pipeline.onScreen(it, null, "image", shot = { b }) }
                 FrameGate.Verdict.LATER -> { pending = img; Pipeline.handler.postDelayed(retry, 200) }
                 FrameGate.Verdict.SAME -> {}
             }
@@ -128,11 +150,18 @@ class CaptureService : Service() {
         }
     }
 
+    private fun close() {
+        Pipeline.handler.removeCallbacks(poll); Pipeline.handler.removeCallbacks(retry)
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(rotation)
+        pending?.close(); pending = null
+        display?.release(); display = null
+        reader?.close(); reader = null
+        projection.also { projection = null }?.stop()
+    }
+
     override fun onDestroy() {
         running = false
-        Pipeline.handler.removeCallbacks(poll); Pipeline.handler.removeCallbacks(retry)
-        pending?.close(); pending = null
-        display?.release(); reader?.close(); projection?.stop()
+        Pipeline.handler.post { close() }
         super.onDestroy()
     }
 

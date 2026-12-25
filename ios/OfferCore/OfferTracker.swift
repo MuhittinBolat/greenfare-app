@@ -13,7 +13,7 @@ public enum TrackerEvent: Equatable {
 
 /// Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler.
 public final class OfferTracker {
-    struct Seen { var offer: Offer; let id: String; let first: Int64; var last: Int64; var onTripBefore: Bool; var accepted = false }
+    struct Seen { var offer: Offer; let id: String; let first: Int64; var last: Int64; var onTripBefore: Bool; var accepted = false; var newFare = 0.0 }
     private(set) var current: Seen?
     private var recent: [Seen] = []
     private var lastCue: Int64 = -1_000_000
@@ -34,6 +34,9 @@ public final class OfferTracker {
     }
     private func retire() { if let c = current { recent.insert(c, at: 0); recent = Array(recent.prefix(8)); current = nil } }
 
+    /// Teklif okunamadı ama hâlâ ekranda.
+    public func touch(now: Int64) { current?.last = now }
+
     public func feed(_ offer: Offer?, onTrip: Bool, now: Int64) -> TrackerEvent? {
         guard let o = offer else {
             if let c = current, now - c.last > Self.goneMs { retire(); if onTrip { lastCue = now }; return .gone(c.id) }
@@ -47,10 +50,14 @@ public final class OfferTracker {
             return nil
         }
         if var c = current {
-            let misread = now - c.first < 2500 && o.totalMin != nil && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
-            if same(c.offer, o) || misread {
+            // Süre ve mesafe birebir aynıysa aynı yolculuktur. Değişen ücret kart açılırken hemen, sonrasında iki kez üst üste okununca kabul edilir.
+            let trip = o.totalMin != nil && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            if same(c.offer, o) || trip {
                 c.last = now
-                let better = o.completeness > c.offer.completeness || (misread && abs(o.fare - c.offer.fare) >= 0.005)
+                let other = abs(o.fare - c.offer.fare) >= 0.005
+                let sure = now - c.first < 2500 || abs(o.fare - c.newFare) < 0.005
+                c.newFare = other ? o.fare : 0
+                let better = other ? sure : o.completeness > c.offer.completeness
                 if better { c.offer = o }
                 current = c
                 return better ? .update(c.id) : nil

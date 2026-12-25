@@ -59,7 +59,7 @@ class Hud(private val app: Context) {
         val scale = config.hud.optDouble("scale", 1.0).toFloat()
         val dp = app.resources.displayMetrics.density * scale
         val night = app.resources.configuration.uiMode and 0x30 == 0x20
-        val color = Color.parseColor(when (e.verdict) { "good" -> "#0B9F5B"; "fair" -> "#C26A00"; "bad" -> "#D9363E"; else -> "#6A5AE0" })
+        val color = color(e.verdict)
         val ink = if (night) Color.WHITE else Color.parseColor("#10202F")
         fun text(s: String, size: Float, c: Int, bold: Boolean = false) = TextView(ctx).apply {
             text = s; textSize = size * scale; setTextColor(c); maxLines = 1
@@ -70,8 +70,8 @@ class Hud(private val app: Context) {
             setPadding((14 * dp).toInt(), (6 * dp).toInt(), (14 * dp).toInt(), (6 * dp).toInt())
             background = GradientDrawable().apply { setColor(color); val r = 16 * dp; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
             addView(text(config.strings.optString("v.${e.verdict}", e.verdict), 20f, Color.WHITE, true))
-            val why = e.reasons.firstOrNull()
-            if (why != null && config.hud.optBoolean("reason", true)) addView(text("  " + Phrases.reason(why, config), 13f, Color.WHITE))
+            val why = Phrases.reasons(e, config)
+            if (why.isNotEmpty() && config.hud.optBoolean("reason", true)) addView(text("  " + why.joinToString(" · "), 13f, Color.WHITE))
         }
         val body = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -94,24 +94,29 @@ class Hud(private val app: Context) {
         }
     }
 
+    companion object {
+        fun color(verdict: String) = Color.parseColor(when (verdict) { "good" -> "#0B9F5B"; "fair" -> "#C26A00"; "bad" -> "#D9363E"; else -> "#6A5AE0" })
+
     /** Kullanıcının seçtiği sırayla sayılar; ilk ikisi büyük yazılır. Kesirli yazım metin tanımanın kartı teklif sanmasını önler. */
-    private fun metrics(o: Offer, e: Evaluation, config: Config): List<Pair<String, Boolean>> {
+    fun metrics(o: Offer, e: Evaluation, config: Config): List<Pair<String, Boolean>> {
         val u = if (config.miles) "mi" else "km"; val k = if (config.miles) OfferEvaluator.KM_PER_MILE else 1.0
         fun span(min: Double?, km: Double?) = listOfNotNull(min?.let { "${it.toInt()}m" }, km?.let { String.format(Locale.US, "%.1f%s", it / k, u) }).joinToString(" | ")
         val list = config.hud.optJSONArray("metrics")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: listOf("netHour", "netDist", "total")
+        val doubt = e.reasons.firstOrNull() == "doubt"
         return list.mapNotNull { m ->
             when (m) {
                 "netHour" -> e.netHour?.let { Phrases.money(it, o.currency, 0) + "/h" }
                 "netDist" -> e.netDist?.let { Phrases.money(it, o.currency, 2) + "/$u" }
                 "grossHour" -> e.grossHour?.let { Phrases.money(it, o.currency, 0) + "/h" }
                 "grossDist" -> e.grossDist?.let { Phrases.money(it, o.currency, 2) + "/$u" }
-                "net" -> "net " + Phrases.money(e.net, o.currency, 2)
-                "total" -> span(o.totalMin, o.totalKm).ifEmpty { null }
+                "net" -> if (doubt) null else "net " + Phrases.money(e.net, o.currency, 2)
+                "total" -> if (o.partial) null else span(o.totalMin, o.totalKm).ifEmpty { null }
                 "pickup" -> span(o.pickupMin, o.pickupKm).ifEmpty { null }?.let { "↗ $it" }
                 "rating" -> o.rating?.let { "★" + String.format(Locale.US, "%.2f", it) }
                 else -> null
             }
         }.mapIndexed { i, s -> Pair(s, i < 2) }
+    }
     }
 
     @SuppressLint("ClickableViewAccessibility")

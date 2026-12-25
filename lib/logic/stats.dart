@@ -5,6 +5,7 @@ enum Span { day, week, month, year }
 class Period {
   final DateTime from, to;
   const Period(this.from, this.to);
+  bool has(DateTime t) => !t.isBefore(from) && t.isBefore(to);
 }
 
 /// Sürücünün iş günü ve haftası gece yarısı değil, ayarlanan saatte başlar (Uber haftası pazartesi 04.00).
@@ -41,40 +42,71 @@ double irsRate(DateTime at) => irsRates.lastWhere((r) => !at.isBefore(r.$1), orE
 
 const metersPerMile = 1609.344;
 
+/// Araç masrafı tahmininin gerçekten içerdiği giderler; yalnız bunlar kârdan ikinci kez düşülmez.
+Set<String> coveredCategories(Vehicle v, bool miles) => {
+  if (v.energyPerDist(miles) > 0) ...['fuel', 'charging'],
+  if (v.upkeep > 0) 'maintenance',
+  if (v.fixedPerDist() > 0) ...['insurance', 'carPayment'],
+};
+
 class Totals {
   double fares = 0, extraIncome = 0, vehicleCost = 0, otherExpenses = 0, vehicleExpenses = 0, distance = 0, deduction = 0;
   Duration online = Duration.zero;
   int seen = 0, taken = 0;
+
+  /// Araç masrafı yoldan hesaplanıyor mu? Yol hiç ölçülmüyorsa yakıt gideri olduğu gibi düşülür.
+  bool drove = false;
   double get income => fares + extraIncome;
   double get profit => income - vehicleCost - otherExpenses;
   double? get perHour => online.inMinutes >= 15 ? profit / (online.inSeconds / 3600) : null;
   double? get perDist => distance >= 0.5 ? profit / distance : null;
 }
 
-Totals totals(List<Offer> offers, List<Shift> shifts, List<Entry> entries, {required bool miles, required double costPerDist, double mileRate = 0, required DateTime now, bool measuring = true}) {
-  final t = Totals();
+/// `within` verilirse dönemin dışına taşan vardiyanın yalnız içerideki payı sayılır.
+Totals totals(List<Offer> offers, List<Shift> shifts, List<Entry> entries, {required bool miles, required Vehicle vehicle, double mileRate = 0, required DateTime now, bool measuring = true, Period? within, bool? drove}) {
+  final t = Totals(), costPerDist = vehicle.costPerDist(miles), metersPer = miles ? metersPerMile : 1000.0;
   t.seen = offers.length;
-  var offered = 0.0;
   for (final o in offers.where((o) => o.taken)) {
     t.taken++;
     t.fares += o.income;
     // Yol ölçülmüşse gerçek yol sayılır; konum kapalı geçen vardiyada teklifte yazan mesafe kullanılır.
     if (shifts.any((s) => !o.time.isBefore(s.start) && !o.time.isAfter(s.end ?? now) && (s.meters >= 500 || s.end == null && measuring))) continue;
-    offered += (o.totalDist ?? 0) * (o.unit == 'mi' ? 1 : 1 / 1.609344) * (miles ? 1 : 1.609344);
-  }
-  for (final e in entries) {
-    if (e.kind == 'income') { t.extraIncome += e.amount; }
-    else if (vehicleCategories.contains(e.category)) { t.vehicleExpenses += e.amount; }
-    else { t.otherExpenses += e.amount; }
+    final d = (o.totalDist ?? 0) * (o.unit == 'mi' ? metersPerMile : 1000) / metersPer;
+    t.distance += d;
+    t.vehicleCost += o.hasCost ? o.cost : d * costPerDist;
   }
   for (final s in shifts) {
-    t.online += s.duration(now);
-    t.distance += s.meters / (miles ? metersPerMile : 1000);
-    t.deduction += s.meters / metersPerMile * (mileRate > 0 ? mileRate : irsRate(s.start));
+    final end = s.end ?? now;
+    var part = end.difference(s.start), share = 1.0;
+    if (within != null) {
+      final a = s.start.isBefore(within.from) ? within.from : s.start, b = end.isAfter(within.to) ? within.to : end;
+      final cut = b.isAfter(a) ? b.difference(a) : Duration.zero;
+      share = part.inMilliseconds > 0 ? cut.inMilliseconds / part.inMilliseconds : (within.has(s.start) ? 1 : 0);
+      part = cut;
+    }
+    final m = s.meters * share;
+    t.online += part;
+    t.distance += m / metersPer;
+    t.vehicleCost += m * (s.cost ?? costPerDist / metersPer);
+    t.deduction += m / metersPerMile * (mileRate > 0 ? mileRate : irsRate(s.start));
   }
-  t.distance += offered;
-  t.vehicleCost = t.distance * costPerDist;
+  t.drove = drove ?? (t.distance > 0 || measuring);
+  final covered = t.drove ? coveredCategories(vehicle, miles) : const <String>{};
+  for (final e in entries) {
+    if (e.kind == 'income') { t.extraIncome += e.amount; }
+    else if (covered.contains(e.category)) { t.vehicleExpenses += e.amount; }
+    else { t.otherExpenses += e.amount; }
+  }
   return t;
+}
+
+/// Elle eklenen iş de aynı hedeflerle ölçülür.
+String gradeOf(Rules r, {double? hour, double? dist}) {
+  int level(double v, double good, double ok) => v >= good ? 2 : v >= ok ? 1 : 0;
+  final l = [if (r.useHour && hour != null) level(hour, r.hourGood, r.hourOk), if (r.useDist && dist != null) level(dist, r.distGood, r.distOk)];
+  if (l.isEmpty) return 'unsure';
+  l.sort();
+  return const ['bad', 'fair', 'good'][r.matchAll ? l.first : l.last];
 }
 
 class Bucket {

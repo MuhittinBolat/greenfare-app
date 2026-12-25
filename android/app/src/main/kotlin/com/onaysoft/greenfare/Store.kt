@@ -16,7 +16,11 @@ class Store(context: Context) {
     private val work = File(dir, "inbox.work")
     private val shiftFile = File(dir, "shift.json")
     val shots = File(dir, "shots")
+    private val aliveFile = File(dir, "alive")
     private val lock = Any()
+
+    /** Uygulama bu telefonda ilk kez mi açılıyor? Bu dosyalar yedeğe girmez; yeni telefona dönen ayarda verilmiş izin onayı geçerli sayılmaz. */
+    @Volatile var fresh = !configFile.exists(); private set
 
     @Volatile var config: Config = Config(read(configFile))
         private set
@@ -30,7 +34,7 @@ class Store(context: Context) {
         if (!t.renameTo(f)) { f.delete(); t.renameTo(f) }
     }
 
-    fun saveConfig(json: String) { config = Config(JSONObject(json)); write(configFile, json) }
+    fun saveConfig(json: String) { config = Config(JSONObject(json)); write(configFile, json); fresh = false }
 
     fun append(type: String, o: JSONObject) = synchronized(lock) { inbox.appendText(o.put("type", type).toString() + "\n") }
 
@@ -40,6 +44,11 @@ class Store(context: Context) {
         if (work.exists()) work.readText() else ""
     }
     fun ack() = synchronized(lock) { work.delete() }
+
+    /** Vardiya açıkken uygulamanın çalıştığı son an; telefon kapanırsa vardiya burada biter. */
+    var alive: Long
+        get() = aliveFile.lastModified()
+        set(v) { try { if (!aliveFile.exists()) aliveFile.createNewFile(); aliveFile.setLastModified(v) } catch (_: Exception) {} }
 
     var shift: JSONObject?
         get() = synchronized(lock) { if (shiftFile.exists()) read(shiftFile).takeIf { it.has("start") } else null }

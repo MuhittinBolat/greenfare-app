@@ -26,38 +26,44 @@ private func symbol(_ v: String) -> String {
     }
 }
 
+/// Güncellenemeyen eski karar kilit ekranında kalıp yeni teklifin sanılmasın.
+private func shown(_ c: ActivityViewContext<ShiftAttributes>) -> ShiftAttributes.ContentState {
+    guard c.isStale else { return c.state }
+    return .init(verdict: "idle", word: c.attributes.idle, values: [], reason: "", offers: c.state.offers, distance: c.state.distance)
+}
+
 struct OfferActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShiftAttributes.self) { c in
             HStack(spacing: 14) {
-                Image(systemName: symbol(c.state.verdict)).font(.system(size: 40)).foregroundStyle(tint(c.state.verdict))
+                Image(systemName: symbol(shown(c).verdict)).font(.system(size: 40)).foregroundStyle(tint(shown(c).verdict))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(c.state.word).font(.title2.bold()).foregroundStyle(tint(c.state.verdict))
-                    if !c.state.reason.isEmpty { Text(c.state.reason).font(.subheadline).foregroundStyle(.secondary) }
+                    Text(shown(c).word).font(.title2.bold()).foregroundStyle(tint(shown(c).verdict))
+                    if !shown(c).reason.isEmpty { Text(shown(c).reason).font(.subheadline).foregroundStyle(.secondary) }
                 }
                 Spacer()
-                Values(state: c.state)
+                Values(state: shown(c))
             }
             .padding(16)
         } dynamicIsland: { c in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(c.state.word, systemImage: symbol(c.state.verdict)).font(.title3.bold()).foregroundStyle(tint(c.state.verdict))
+                    Label(shown(c).word, systemImage: symbol(shown(c).verdict)).font(.title3.bold()).foregroundStyle(tint(shown(c).verdict))
                 }
-                DynamicIslandExpandedRegion(.trailing) { Text(c.state.values.first ?? c.state.distance).font(.title3.bold()) }
+                DynamicIslandExpandedRegion(.trailing) { Text(shown(c).values.first ?? shown(c).distance).font(.title3.bold()) }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
-                        Text(c.state.reason).foregroundStyle(.secondary)
+                        Text(shown(c).reason).foregroundStyle(.secondary)
                         Spacer()
-                        Text(c.state.values.dropFirst().joined(separator: "   "))
+                        Text(shown(c).values.dropFirst().joined(separator: "   "))
                     }.font(.subheadline)
                 }
             } compactLeading: {
-                Image(systemName: symbol(c.state.verdict)).foregroundStyle(tint(c.state.verdict))
+                Image(systemName: symbol(shown(c).verdict)).foregroundStyle(tint(shown(c).verdict))
             } compactTrailing: {
-                Text(c.state.values.first ?? "\(c.state.offers)").font(.caption.bold()).foregroundStyle(tint(c.state.verdict))
+                Text(shown(c).values.first ?? "\(shown(c).offers)").font(.caption.bold()).foregroundStyle(tint(shown(c).verdict))
             } minimal: {
-                Image(systemName: symbol(c.state.verdict)).foregroundStyle(tint(c.state.verdict))
+                Image(systemName: symbol(shown(c).verdict)).foregroundStyle(tint(shown(c).verdict))
             }
         }
     }

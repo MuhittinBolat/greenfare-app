@@ -5,29 +5,44 @@ import '../app_state.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Erişilebilirlik izninden önce gösterilen açık bildirim. Google Play ayrı ekran ve açık onay ister.
+/// Okuma izninden önce gösterilen açık bildirim. Google Play ayrı ekran ve açık onay ister.
+/// Ekran yakalama bütün ekranı gördüğü için onun metni ve onayı ayrıdır.
 Future<bool> askConsent(BuildContext context) async {
-  final a = context.read<AppState>();
-  if (a.s.consent) return true;
+  final a = context.read<AppState>(), capture = a.s.reader == 'capture';
+  if (capture ? a.s.consentCapture : a.s.consent) return true;
+  final enabled = a.ok('accessibility');
+  String key(String k) => capture && const {'title', 'what.b', 'never.b', 'off.b'}.contains(k) ? 'consentC.$k' : 'consent.$k';
   final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (c) => Scaffold(
-    appBar: AppBar(title: Text('consent.title'.tr())),
+    appBar: AppBar(title: Text(key('title').tr())),
     body: SafeArea(child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.all(20), children: [
         Icon(Icons.visibility_outlined, size: 56, color: c.c.primary), const SizedBox(height: 16),
         for (final k in ['what', 'why', 'where', 'never', 'off']) Padding(padding: const EdgeInsets.only(bottom: 14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('consent.$k.t'.tr(), style: c.t.titleMedium?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 2),
-          Text('consent.$k.b'.tr(), style: c.t.bodyLarge),
+          Text(key('$k.t').tr(), style: c.t.titleMedium?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 2),
+          Text(key('$k.b').tr(), style: c.t.bodyLarge),
         ])),
       ])),
       Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text('consent.agree'.tr())),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text((capture || enabled ? 'consentC.agree' : 'consent.agree').tr())),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: () => Navigator.pop(c, false), child: Text('consent.decline'.tr())),
       ])),
     ])),
   )));
-  if (ok == true) await a.update((s) => s.consent = true);
+  if (ok == true) await a.update((s) => capture ? s.consentCapture = true : s.consent = true);
   return ok == true;
+}
+
+Future<void> _accessibility(BuildContext context, AppState a) async {
+  if (await askConsent(context) && !a.ok('accessibility')) await a.native.open('accessibility');
+}
+
+/// iPhone'da ekran okumayı başlatır. Apple'ın düğmesi açılmazsa Denetim Merkezi yolu anlatılır.
+Future<void> startBroadcast(BuildContext context, AppState a) async {
+  if (a.shift == null) await a.startShift();
+  var ok = false;
+  try { ok = await a.native.pickBroadcast(); } catch (_) {}
+  if (!ok && context.mounted) await showDialog<void>(context: context, builder: (c) => AlertDialog(title: Text('home.broadcast'.tr()), content: Text('home.broadcast.manual'.tr()), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text('common.ok'.tr()))]));
 }
 
 /// Bir iznin durumunu ve açma düğmesini gösteren satır.
@@ -50,8 +65,8 @@ List<Widget> setupRows(BuildContext context, AppState a) {
   final ios = a.isIOS;
   return [
     if (!ios && a.s.reader == 'accessibility') ...[
-      SetupRow('accessibility', ok: a.ok('accessibility'), onFix: () async { if (await askConsent(context)) await a.native.open('accessibility'); }),
-      if (a.ok('accessibility') && !a.ok('readerRunning')) SetupRow('restartReader', ok: false, onFix: () => a.native.open('accessibility')),
+      SetupRow('accessibility', ok: a.ok('accessibility') && a.s.consent, onFix: () => _accessibility(context, a)),
+      if (a.ok('accessibility') && a.s.consent && !a.ok('readerRunning')) SetupRow('restartReader', ok: false, onFix: () => a.native.open('accessibility')),
     ],
     if (!ios && a.s.reader == 'capture') SetupRow('overlay', ok: a.ok('overlay'), onFix: () => a.native.open('overlay')),
     SetupRow('notifications', ok: a.ok('notifications'), onFix: () => requestOrOpen(a, 'notifications')),
@@ -63,11 +78,17 @@ List<Widget> setupRows(BuildContext context, AppState a) {
 /// Sistem ikinci kez sormaz; ilk istek reddedildiyse ayar ekranı açılır.
 Future<void> requestOrOpen(AppState a, String what) async {
   final key = 'asked.$what';
-  if (a.prefs.getBool(key) ?? false) { await a.native.open(what); return; }
+  if (a.health['${what}Asked'] ?? a.prefs.getBool(key) ?? false) { await a.native.open(what); return; }
   await a.prefs.setBool(key, true);
   await a.native.request(what);
   await Future.delayed(const Duration(milliseconds: 600));
   await a.refresh();
+}
+
+/// Kart ve ses yerelde çalışır; sonuç gelmezse sürücü boşuna beklemesin.
+Future<void> tryPractice(BuildContext context, AppState a, bool good) async {
+  context.toast('practice.running'.tr());
+  if (!await a.runPractice(good) && context.mounted) context.toast('practice.failed'.tr());
 }
 
 class HealthPage extends StatelessWidget {
@@ -95,13 +116,13 @@ class HealthPage extends StatelessWidget {
       ]),
       Section(title: 'health.permissions'.tr(), children: setupRows(context, a)),
       if (ios) Section(title: 'health.iosSteps'.tr(), children: [
-        SetupRow('broadcast', ok: a.ok('captureRunning'), onFix: () => a.native.pickBroadcast()),
+        SetupRow('broadcast', ok: a.ok('captureRunning'), onFix: () => startBroadcast(context, a)),
         if (a.ok('hudSupported')) SetupRow('hud', ok: a.ok('hudShowing'), optional: true, onFix: () async { if (a.shift == null) { await a.startShift(); } else { await a.native.openHud(); } }),
         if (a.ok('lowPower')) ListTile(leading: const Icon(Icons.battery_saver, color: Tone.fair), title: Text('health.lowPower'.tr())),
       ]),
       Section(title: 'health.test'.tr(), note: 'health.test.b'.tr(), children: [
-        ListTile(leading: const Icon(Icons.thumb_up_alt_outlined), title: Text('practice.good'.tr()), onTap: () { context.toast('practice.running'.tr()); a.runPractice(true); }),
-        ListTile(leading: const Icon(Icons.thumb_down_alt_outlined), title: Text('practice.bad'.tr()), onTap: () { context.toast('practice.running'.tr()); a.runPractice(false); }),
+        ListTile(leading: const Icon(Icons.thumb_up_alt_outlined), title: Text('practice.good'.tr()), onTap: () => tryPractice(context, a, true)),
+        ListTile(leading: const Icon(Icons.thumb_down_alt_outlined), title: Text('practice.bad'.tr()), onTap: () => tryPractice(context, a, false)),
       ]),
       Section(title: 'health.status'.tr(), children: [
         info('running', (a.readerReady ? 'common.yes' : 'common.no').tr()),

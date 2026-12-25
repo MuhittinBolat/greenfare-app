@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 /// Açık fildişi zemin, canlı yeşil. Koyu görünüm yalnız telefon koyu temadaysa gelir.
 class Tone {
   static const good = Color(0xFF0B9F5B), fair = Color(0xFFC26A00), bad = Color(0xFFD9363E), unsure = Color(0xFF6A5AE0);
+
+  /// Vardiya kartının zeminleri: üstünde beyaz yazı açık ve koyu görünümde okunur.
+  static const cardOff = Color(0xFF1B6E8C), cardOn = Color(0xFF0A864D), cardWait = Color(0xFFB05A00);
   static Color verdict(String v) => switch (v) { 'good' => good, 'fair' => fair, 'bad' => bad, _ => unsure };
   static IconData icon(String v) => switch (v) { 'good' => Icons.check_circle, 'fair' => Icons.remove_circle, 'bad' => Icons.cancel, _ => Icons.help };
 }

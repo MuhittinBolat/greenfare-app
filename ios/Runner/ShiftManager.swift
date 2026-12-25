@@ -27,18 +27,42 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private var offers = 0
     private var readerSeen = false, readerLost = false
     private var hideAt: Date?
-    private var practice: OfferPipeline?
+    private var practiceRun = 0
+    private var stoppedAt = Date.distantPast, movedAt = Date(), aliveAt = Date.distantPast, reminded = false
+    private var locating = false
     var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first }
 
     func setUp() {
         location.delegate = self; voice.delegate = self
         if let d = try? Data(contentsOf: configURL), let c = Config(json: d) { config = c }
+        if !UserDefaults.standard.bool(forKey: "installed") { SharedStore.wipe(); UserDefaults.standard.set(true, forKey: "installed") }
+        else if let d = try? Data(contentsOf: configURL) { SharedStore.set("config", d) }   // Yedekten dönen telefonda anahtarlık boş gelir.
         if let d = try? Data(contentsOf: shiftURL) { shift = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] }
         Signal.observe(.message) { [weak self] in self?.drainMessages() }
         Signal.observe(.readerStarted) { [weak self] in self?.readerChanged(true) }
         Signal.observe(.readerFinished) { [weak self] in self?.readerChanged(false) }
+        let app = NotificationCenter.default
+        app.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.cameToFront() }
+        app.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in Signal.appFront.clear() }
         drainMessages()
-        if shift != nil { resume() }   // Uygulama vardiya ortasında kapatılmış: kaldığı yerden sürer.
+        guard shift != nil else { return }
+        // Kısa süre önce kapatılmışsa ya da yayın sürüyorsa kaldığı yerden sürer. Saatler geçtiyse vardiya son çalıştığı anda bitmiş sayılır.
+        let last = (try? shiftURL.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
+        if readerRunning || Date().timeIntervalSince(last) < 1800 { resume() } else { closeShift(last); endActivity() }
+    }
+
+    /// Öne gelince eksik kalan ne varsa tamamlanır: geç hazır olan pencere, sonradan verilen izin, süresi dolmuş canlı etkinlik.
+    private func cameToFront() {
+        Signal.appFront.beat()
+        drainMessages()
+        if shift == nil { startIfReading(); return }
+        if !HudWindow.shared.ready { HudWindow.shared.start(in: window, idle: s(readerLost ? "stoppedTitle" : "watching")) }
+        applyLocation(); startActivity()
+    }
+
+    /// Yayın Denetim Merkezi'nden de açılabilir; vardiyasız okuma olmaz, vardiya da başlar.
+    private func startIfReading() {
+        if shift == nil, readerRunning, Date().timeIntervalSince(stoppedAt) > 10, Date().timeIntervalSince(practiceEnd) > 0 { start(); onChange?() }
     }
 
     private func s(_ k: String) -> String { config.strings[k] ?? "" }
@@ -50,7 +74,10 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         try? d.write(to: configURL, options: .atomic)
         SharedStore.set("config", d)
         Signal.post(.config)
-        if shift != nil { HudWindow.shared.setIdle(s("watching")) }
+        guard shift != nil else { return }
+        HudWindow.shared.setIdle(s(readerLost ? "stoppedTitle" : "watching"))
+        applyLocation()
+        if (c.raw["liveActivity"] as? NSNumber)?.boolValue ?? true { startActivity() } else { endActivity() }
     }
 
     // MARK: Vardiya
@@ -66,15 +93,8 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private func resume() {
         readerSeen = readerRunning; readerLost = false
         meter = MileMeter(meters: (shift?["meters"] as? NSNumber)?.doubleValue ?? 0)
-        if (config.raw["mileage"] as? NSNumber)?.boolValue ?? true, [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus) {
-            location.desiredAccuracy = kCLLocationAccuracyBest
-            location.distanceFilter = 8
-            location.activityType = .automotiveNavigation
-            location.pausesLocationUpdatesAutomatically = false
-            location.allowsBackgroundLocationUpdates = true
-            location.showsBackgroundLocationIndicator = true
-            location.startUpdatingLocation()
-        }
+        movedAt = Date(); reminded = false
+        applyLocation()
         // Uygulama açılırken pencere henüz hazır olmayabilir.
         DispatchQueue.main.async { HudWindow.shared.start(in: self.window, idle: self.s("watching")) }
         startActivity()
@@ -83,20 +103,40 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         tick()
     }
 
-    func stop() {
-        timer?.invalidate(); timer = nil
+    /// Konum, vardiya içinde izin ya da ayar değişince de hemen açılır veya kapanır.
+    private func applyLocation() {
+        let want = shift != nil && (config.raw["mileage"] as? NSNumber)?.boolValue ?? true && [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus)
+        guard want != locating else { return }
+        locating = want
+        if want {
+            location.desiredAccuracy = kCLLocationAccuracyBest   // Mesafe süzgeci konmaz: park halindeyken güncelleme kesilirse iOS uygulamayı uyutabilir.
+            location.activityType = .automotiveNavigation
+            location.pausesLocationUpdatesAutomatically = false
+            location.allowsBackgroundLocationUpdates = true
+            location.showsBackgroundLocationIndicator = true
+            location.startUpdatingLocation()
+        } else { location.stopUpdatingLocation() }
+    }
+
+    func stop(at end: Date = Date()) {
+        timer?.invalidate(); timer = nil; stoppedAt = Date()
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["stopped"])
         Signal.appBeat.clear(); Signal.post(.stop)
-        location.stopUpdatingLocation()
-        HudWindow.shared.stop()
+        if locating { locating = false; location.stopUpdatingLocation() }
         voice.stopSpeaking(at: .immediate)
+        HudWindow.shared.stop()
+        shift?["meters"] = meter.meters
+        closeShift(end)
+        endActivity()
+        onChange?()
+    }
+
+    private func closeShift(_ end: Date) {
         if var x = shift {
-            x["meters"] = meter.meters; x["end"] = Int64(Date().timeIntervalSince1970 * 1000); x["type"] = "shift"
+            x["end"] = max(Int64(end.timeIntervalSince1970 * 1000), (x["start"] as? NSNumber)?.int64Value ?? 0); x["type"] = "shift"
             append(x)
         }
         shift = nil; try? FileManager.default.removeItem(at: shiftURL)
-        for a in Activity<ShiftAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-        activity = nil
-        onChange?()
     }
 
     private func saveShift() {
@@ -108,19 +148,36 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
 
     private func tick() {
         Signal.appBeat.beat()
+        if UIApplication.shared.applicationState == .active { Signal.appFront.beat() }
         drainMessages()
+        if Date().timeIntervalSince(aliveAt) > 60 { aliveAt = Date(); saveShift() }
+        if forgotten() { return }
         if readerRunning { readerChanged(true) } else if readerSeen { readerChanged(false) }
         if let h = hideAt, Date() > h { hideCard() }
     }
 
+    /// Saatlerdir ne teklif ne hareket var: önce sorulur, sürerse vardiya son hareket anında kapatılır.
+    private func forgotten() -> Bool {
+        let last = max(movedAt, Date(timeIntervalSince1970: lastOffer / 1000)), idle = Date().timeIntervalSince(last)
+        if idle > 6 * 3600 { stop(at: last); return true }
+        if idle > 3 * 3600, !reminded {
+            reminded = true
+            let c = UNMutableNotificationContent()
+            c.title = s("idleTitle"); c.body = s("idleBody"); c.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "idle", content: c, trigger: nil))
+        }
+        return false
+    }
+
     /// Yayın durduysa sürücü bunu hemen öğrenmeli, akşam boş geçmişe bakınca değil.
     private func readerChanged(_ running: Bool) {
-        guard shift != nil else { return }
+        guard shift != nil else { if running { startIfReading() }; return }
         if running {
             if readerLost || !readerSeen { readerLost = false; HudWindow.shared.setIdle(s("watching")); updateActivity(nil); onChange?() }
             readerSeen = true
         } else if !readerLost {
-            readerLost = true; readerSeen = false
+            readerLost = true; readerSeen = false; hideAt = nil
+            HudWindow.shared.show(nil)
             HudWindow.shared.setIdle(s("stoppedTitle"))
             let c = UNMutableNotificationContent()
             c.title = s("stoppedTitle"); c.body = s("stoppedBody"); c.sound = .default; c.interruptionLevel = .timeSensitive
@@ -139,11 +196,13 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         switch m["type"] as? String {
         case "offer", "update":
             append(m)
-            let isNew = m["type"] as? String == "offer"
-            if isNew { offers += 1; lastOffer = Date().timeIntervalSince1970 * 1000 }
+            let practice = m["source"] as? String == "practice", isNew = m["type"] as? String == "offer"
+            // Kart açılırken eksik okunan teklifin kararı sonradan değişebilir; sürücü yalnız ilk sözü duymuş olmasın.
+            let say = isNew || m["changed"] as? Bool == true
+            if isNew, !practice { offers += 1; reminded = false; lastOffer = Date().timeIntervalSince1970 * 1000 }
             // Uygulama kapalıyken birikmiş eski teklifler gösterilmez, yalnız kaydedilir.
             let age = Date().timeIntervalSince1970 * 1000 - ((m["ts"] as? NSNumber)?.doubleValue ?? 0)
-            if let card, age < 10_000, shift != nil { showCard(card, alert: isNew); if isNew { speak(card["speech"] as? String ?? "") } }
+            if let card, age < 10_000, shift != nil || practice { showCard(card, alert: say); if say { speak(card["speech"] as? String ?? "") } }
         case "again": if let card, shift != nil { showCard(card, alert: false) }
         case "gone": hideCard()
         case "accepted": append(m)
@@ -169,6 +228,8 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         try? fm.createDirectory(at: shotsURL, withIntermediateDirectories: true)
         let f = shotsURL.appendingPathComponent(id + ".jpg")
         guard (try? d.write(to: f)) != nil else { return }
+        var folder = shotsURL, skip = URLResourceValues(); skip.isExcludedFromBackup = true
+        try? folder.setResourceValues(skip)   // Teklif görüntüleri iCloud yedeğine girmez.
         let all = (try? fm.contentsOfDirectory(at: shotsURL, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         func date(_ u: URL) -> Date { (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
         let limit = (config.raw["maxShots"] as? NSNumber)?.intValue ?? 200
@@ -191,9 +252,16 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
 
     private func startActivity() {
         guard (config.raw["liveActivity"] as? NSNumber)?.boolValue ?? true, ActivityAuthorizationInfo().areActivitiesEnabled, let shift else { return }
-        if let old = Activity<ShiftAttributes>.activities.first { activity = old; updateActivity(nil); return }
+        // Biten (sürücü sildi ya da 8 saat doldu) ve kapanmakta olan etkinlik kullanılmaz, yenisi açılır.
+        if let a = activity, a.activityState == .active { return }
+        if let old = Activity<ShiftAttributes>.activities.first(where: { $0.activityState == .active && $0.attributes.start == Date(timeIntervalSince1970: ((shift["start"] as? NSNumber)?.doubleValue ?? 0) / 1000) }) { activity = old; updateActivity(nil); return }
         let start = Date(timeIntervalSince1970: ((shift["start"] as? NSNumber)?.doubleValue ?? 0) / 1000)
-        activity = try? Activity.request(attributes: ShiftAttributes(start: start), content: .init(state: state(nil), staleDate: nil))
+        activity = try? Activity.request(attributes: ShiftAttributes(start: start, idle: s("watching")), content: .init(state: state(nil), staleDate: nil))
+    }
+
+    private func endActivity() {
+        activity = nil
+        for a in Activity<ShiftAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
     }
 
     private func updateActivity(_ card: [String: Any]?, alert: Bool = false) {
@@ -201,41 +269,40 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         let st = state(card)
         // Uyarılı güncelleme Dynamic Island'ı büyütür; sesi biz söylediğimiz için uyarı yalnız yeni teklifte verilir.
         let a = alert ? AlertConfiguration(title: "\(st.word)", body: "\(st.values.joined(separator: "  "))", sound: .default) : nil
-        Task { await activity.update(.init(state: st, staleDate: nil), alertConfiguration: a) }
+        Task { await activity.update(.init(state: st, staleDate: card == nil ? nil : Date().addingTimeInterval(90)), alertConfiguration: a) }
     }
 
     // MARK: Ses
 
     func speak(_ text: String) {
         guard !text.isEmpty, (config.voice["enabled"] as? NSNumber)?.boolValue ?? true else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
-        try? session.setActive(true)
         voice.stopSpeaking(at: .immediate)
         let u = AVSpeechUtterance(string: text)
         u.voice = AVSpeechSynthesisVoice(language: ["tr": "tr-TR", "es": "es-US"][config.raw["lang"] as? String ?? ""] ?? "en-US")
         u.rate = AVSpeechUtteranceDefaultSpeechRate * Float((config.voice["rate"] as? NSNumber)?.doubleValue ?? 1)
-        voice.speak(u)
+        Sound.duck { [voice] in voice.speak(u) }
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        guard !s.isSpeaking else { return }
-        let session = AVAudioSession.sharedInstance()
-        if shift != nil { try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers]) }   // Müzik eski sesine döner.
-        else { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
+        if !s.isSpeaking { Sound.release(keep: shift != nil) }   // Müzik eski sesine döner.
     }
 
     // MARK: Yol
 
     func requestLocation() { location.requestWhenInUseAuthorization() }
-    var locationGranted: Bool { [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus) }
+    /// "Tam Konum" kapalıysa yol ölçülemez; izin verilmiş sayılmaz.
+    var locationGranted: Bool { [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus) && location.accuracyAuthorization == .fullAccuracy }
+    var locationAsked: Bool { location.authorizationStatus != .notDetermined }
 
     func locationManager(_ m: CLLocationManager, didUpdateLocations list: [CLLocation]) {
-        guard shift != nil else { return }
-        for l in list { meter.feed(l.coordinate.latitude, l.coordinate.longitude, accuracy: l.horizontalAccuracy, ts: Int64(l.timestamp.timeIntervalSince1970 * 1000)) }
+        guard let start = (shift?["start"] as? NSNumber)?.doubleValue else { return }
+        // Telefonun hatırladığı eski nokta vardiyadan önceyse yol sayılmaz.
+        let before = meter.meters
+        for l in list where l.timestamp.timeIntervalSince1970 * 1000 >= start { meter.feed(l.coordinate.latitude, l.coordinate.longitude, accuracy: l.horizontalAccuracy, ts: Int64(l.timestamp.timeIntervalSince1970 * 1000)) }
+        if meter.meters > before { movedAt = Date(); reminded = false }
         if Date().timeIntervalSince(savedAt) > 5 { savedAt = Date(); shift?["meters"] = meter.meters; saveShift() }
     }
     func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {}
-    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { onChange?() }
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { applyLocation(); onChange?() }
 
     // MARK: Kayıt kutusu (Flutter kendi veritabanına alana kadar)
 
@@ -261,15 +328,22 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         return (try? JSONSerialization.data(withJSONObject: x)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    // MARK: Deneme teklifi (gerçek yoldan geçer: ayrıştırma, karar, kart, ses)
+    // MARK: Deneme teklifi (gerçek yoldan geçer: ayrıştırma, karar, kart, ses; vardiya açmaz)
+
+    private var practiceEnd = Date.distantPast
 
     func runPractice(_ lines: [String]) -> Bool {
-        guard shift != nil, let url = Bundle.main.url(forResource: "patterns", withExtension: "json"), let p = try? Data(contentsOf: url) else { return false }
-        practice = OfferPipeline(patterns: p, config: config)
-        let t = lines.map { TextLine($0) }
-        for i in 0...16 {
+        guard let url = Bundle.main.url(forResource: "patterns", withExtension: "json"), let p = try? Data(contentsOf: url),
+              let pipeline = OfferPipeline(patterns: p, config: config) else { return false }
+        practiceRun += 1
+        let run = practiceRun, t = lines.map { TextLine($0) }
+        practiceEnd = Date().addingTimeInterval(9)
+        if shift == nil { HudWindow.shared.start(in: window, idle: s("watching")) }
+        for i in 0...17 {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.5) { [weak self] in
-                if let m = self?.practice?.feed(i < 12 ? t : [], source: "practice", package: "com.ubercab.driver") { self?.handle(m) }
+                guard let self, run == self.practiceRun else { return }   // Yeni deneme başladıysa eskisi susar.
+                if i == 17 { if self.shift == nil { HudWindow.shared.stop() }; return }
+                if let m = pipeline.feed(i < 12 ? t : [], source: "practice", package: "com.ubercab.driver") { self.handle(m) }
             }
         }
         return true

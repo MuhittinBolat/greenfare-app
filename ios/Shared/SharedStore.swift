@@ -35,6 +35,8 @@ enum SharedStore {
     }
 
     static func delete(_ account: String) { SecItemDelete(query(account) as CFDictionary) }
+    /// Anahtarlık, uygulama silinince de kalır; yeniden kurulumda eski kayıtlar temizlenir.
+    static func wipe() { SecItemDelete(query(nil) as CFDictionary) }
 
     static func accounts(prefix: String) -> [String] {
         var q = query(nil)
@@ -47,12 +49,17 @@ enum SharedStore {
     // Uzantıdan uygulamaya sıralı mesaj kuyruğu. Uygulama kapalıysa mesajlar burada bekler.
 
     private static var seq = 0
-    static func post(_ message: [String: Any]) {
-        guard let d = try? JSONSerialization.data(withJSONObject: message) else { return }
+    /// Dönen ad ile mesajın hâlâ bekleyip beklemediğine bakılabilir.
+    @discardableResult
+    static func post(_ message: [String: Any]) -> String? {
+        guard let d = try? JSONSerialization.data(withJSONObject: message) else { return nil }
         seq += 1
-        set(String(format: "msg.%013lld.%06d", Int64(Date().timeIntervalSince1970 * 1000), seq), d)
+        let account = String(format: "msg.%013lld.%06d", Int64(Date().timeIntervalSince1970 * 1000), seq)
+        set(account, d)
         Signal.post(.message)
+        return account
     }
+    static func exists(_ account: String) -> Bool { SecItemCopyMatching(query(account) as CFDictionary, nil) == errSecSuccess }
 
     static func takeMessages() -> [[String: Any]] {
         accounts(prefix: "msg.").compactMap { a in
@@ -64,7 +71,8 @@ enum SharedStore {
 
 /// Süreçler arası işaretler (Darwin bildirimleri). Son nabız zamanı bildirimin durum değerinde taşınır; diske yazılmaz.
 enum Signal: String {
-    case message, config, stop, readerBeat, appBeat, readerStarted, readerFinished
+    /// appFront: GreenFare'in kendi ekranı önde.
+    case message, config, stop, readerBeat, appBeat, appFront, readerStarted, readerFinished
     private var name: String { "com.onaysoft.greenfare." + rawValue }
     private static var tokens: [String: Int32] = [:]
     private static let lock = NSLock()

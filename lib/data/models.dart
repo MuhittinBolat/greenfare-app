@@ -76,7 +76,7 @@ class Vehicle {
 
 class Settings {
   String lang, unit, currency, reader, theme;
-  bool onboarded, consent, autoProfile, mileage, liveActivity, screenshots;
+  bool onboarded, consent, consentCapture, autoProfile, mileage, liveActivity, screenshots;
   String activeProfile, activeVehicle;
   List<Profile> profiles;
   List<Vehicle> vehicles;
@@ -89,7 +89,7 @@ class Settings {
 
   Settings.fromJson(Map j)
     : lang = j['lang'] ?? 'en', unit = j['unit'] ?? 'mi', currency = j['currency'] ?? r'$', reader = j['reader'] ?? 'accessibility', theme = j['theme'] ?? 'system',
-      onboarded = j['onboarded'] ?? false, consent = j['consent'] ?? false, autoProfile = j['autoProfile'] ?? false, mileage = j['mileage'] ?? true,
+      onboarded = j['onboarded'] ?? false, consent = j['consent'] ?? false, consentCapture = j['consentCapture'] ?? false, autoProfile = j['autoProfile'] ?? false, mileage = j['mileage'] ?? true,
       liveActivity = j['liveActivity'] ?? true, screenshots = j['screenshots'] ?? false,
       activeProfile = j['activeProfile'] ?? 'balanced', activeVehicle = j['activeVehicle'] ?? 'car',
       profiles = ((j['profiles'] as List?) ?? []).map((e) => Profile.fromJson(e)).toList(),
@@ -102,7 +102,7 @@ class Settings {
       voice = j['voice'] ?? true, voiceNumbers = j['voiceNumbers'] ?? true, voiceReason = j['voiceReason'] ?? true, voiceOnly = j['voiceOnly'] ?? 'all';
 
   Map<String, dynamic> toJson() => {
-    'lang': lang, 'unit': unit, 'currency': currency, 'reader': reader, 'theme': theme, 'onboarded': onboarded, 'consent': consent, 'autoProfile': autoProfile,
+    'lang': lang, 'unit': unit, 'currency': currency, 'reader': reader, 'theme': theme, 'onboarded': onboarded, 'consent': consent, 'consentCapture': consentCapture, 'autoProfile': autoProfile,
     'mileage': mileage, 'liveActivity': liveActivity, 'screenshots': screenshots, 'activeProfile': activeProfile, 'activeVehicle': activeVehicle,
     'profiles': [for (final p in profiles) p.toJson()], 'vehicles': [for (final v in vehicles) v.toJson()],
     'extraMin': extraMin, 'deadheadPct': deadheadPct, 'tipPct': tipPct, 'goalDay': goalDay, 'goalWeek': goalWeek, 'mileRate': mileRate,
@@ -117,9 +117,22 @@ class Settings {
   Vehicle get vehicle => vehicles.firstWhere((v) => v.id == activeVehicle, orElse: () => vehicles.first);
   double get costPerDist => vehicle.costPerDist(miles);
 
+  /// O an geçerli profil: saate bağlı olanın süresi geldiyse o, değilse seçili olan. Yerel motordaki Config.profile ile aynı kural.
+  Profile profileAt(DateTime t) {
+    if (autoProfile) {
+      final m = t.hour * 60 + t.minute, d = t.weekday, prev = d == 1 ? 7 : d - 1;
+      for (final p in profiles) {
+        final s = p.schedule;
+        if (s == null) continue;
+        if (s.from < s.to ? s.days.contains(d) && m >= s.from && m < s.to : s.days.contains(d) && m >= s.from || s.days.contains(prev) && m < s.to) return p;
+      }
+    }
+    return profile;
+  }
+
   /// Yerel motorun okuduğu ayar. `strings`: kart, bildirim ve seste geçen sözcükler, seçili dilde.
   Map<String, dynamic> toNative(Map<String, String> strings, String Function(Profile) label) => {
-    'unit': unit, 'lang': lang, 'reader': reader,
+    'unit': unit, 'lang': lang, 'reader': reader, 'consent': reader == 'capture' ? consentCapture : consent,
     'costs': {'perDist': costPerDist, 'extraMin': extraMin, 'deadheadPct': deadheadPct, 'tipPct': tipPct},
     'profiles': [for (final p in profiles) {...p.toJson(), 'name': label(p)}], 'activeProfile': activeProfile, 'autoProfile': autoProfile,
     'disabledPlatforms': disabledPlatforms,
@@ -149,6 +162,7 @@ class Offer {
   bool get multiStop => row['multiStop'] == 1;
   String? get pickup => row['pickup'];
   String? get drop => row['dropoff'];
+  bool get hasCost => row['cost'] != null;
   double get cost => _d(row['cost']);
   double get net => _d(row['net']);
   double? get grossHour => _dn(row['grossHour']);
@@ -172,8 +186,11 @@ class Shift {
   final DateTime start;
   final DateTime? end;
   final double meters;
-  Shift(this.id, this.start, this.end, this.meters);
-  factory Shift.fromRow(Map r) => Shift(r['id'], DateTime.fromMillisecondsSinceEpoch(r['start']), r['end'] == null ? null : DateTime.fromMillisecondsSinceEpoch(r['end']), _d(r['meters']));
+
+  /// O günkü araç masrafı, metre başına. Yakıt fiyatı ya da araç sonradan değişince eski kâr değişmez.
+  final double? cost;
+  Shift(this.id, this.start, this.end, this.meters, [this.cost]);
+  factory Shift.fromRow(Map r) => Shift(r['id'], DateTime.fromMillisecondsSinceEpoch(r['start']), r['end'] == null ? null : DateTime.fromMillisecondsSinceEpoch(r['end']), _d(r['meters']), _dn(r['cost']));
   Duration duration(DateTime now) => (end ?? now).difference(start);
 }
 
@@ -189,11 +206,7 @@ class Entry {
 
 const expenseCategories = ['fuel', 'charging', 'maintenance', 'insurance', 'carPayment', 'toll', 'parking', 'wash', 'phone', 'food', 'other'];
 
-/// Mil başına maliyet tahmininin zaten içerdiği giderler; kârdan ikinci kez düşülmez.
-const vehicleCategories = {'fuel', 'charging', 'maintenance', 'insurance', 'carPayment'};
-
 const platformNames = {
   'uber': 'Uber', 'uber_eats': 'Uber Eats', 'lyft': 'Lyft', 'doordash': 'DoorDash', 'grubhub': 'Grubhub', 'instacart': 'Instacart', 'spark': 'Spark',
   'amazon_flex': 'Amazon Flex', 'roadie': 'Roadie', 'empower': 'Empower', 'bolt': 'Bolt', 'hopp': 'Hopp', 'freenow': 'Freenow', 'indrive': 'inDrive', 'didi': 'DiDi', '99': '99',
 };
-String platformName(String p) => platformNames[p] ?? p;

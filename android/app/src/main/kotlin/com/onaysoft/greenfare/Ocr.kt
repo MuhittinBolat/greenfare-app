@@ -27,10 +27,10 @@ class Ocr {
     }
     fun reset() = gate.reset()
 
-    /** `scale`: görüntünün ekrana oranı. `skip`: kendi kartımızın ekrandaki yeri. */
-    fun read(b: Bitmap, scale: Float, skip: Rect?, done: (List<TextLine>) -> Unit) {
+    /** `scale`: görüntünün ekrana oranı. `skip`: kendi kartımızın ekrandaki yeri. `from`: görüntü ekranın bir parçasıysa sol üst köşesi. */
+    fun read(b: Bitmap, scale: Float, skip: Rect?, from: Rect? = null, done: (List<TextLine>) -> Unit) {
         busy = true
-        val mask = skip?.let { Rect((it.left * scale).toInt() - 4, (it.top * scale).toInt() - 4, (it.right * scale).toInt() + 4, (it.bottom * scale).toInt() + 4) }
+        val mask = skip?.let { r -> Rect(r).apply { if (from != null) offset(-from.left, -from.top) } }?.let { Rect((it.left * scale).toInt() - 4, (it.top * scale).toInt() - 4, (it.right * scale).toInt() + 4, (it.bottom * scale).toInt() + 4) }
         client.process(InputImage.fromBitmap(b, 0))
             .addOnSuccessListener(Pipeline.executor) { t ->
                 val lines = t.textBlocks.flatMap { it.lines }.filter { l -> l.boundingBox.let { r -> r != null && (mask == null || !Rect.intersects(mask, r)) } }
@@ -40,6 +40,9 @@ class Ocr {
     }
 
     companion object {
+        /** Uzun kenar bunu geçmez: yazı okunur kalır, bellek ve pil harcaması düşer. */
+        const val MAX_SIDE = 1600f
+
         /** Yukarıdan aşağı, aynı satırdakiler soldan sağa. */
         fun order(items: List<Pair<String, Rect>>): List<TextLine> {
             val sorted = items.sortedBy { it.second.centerY() }

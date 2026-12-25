@@ -44,13 +44,19 @@ public final class OfferParser {
         return tail.count == 3 ? Double(head + tail) : Double(head + "." + tail)
     }
 
+    /// "zł", "kr", "lei" küçük harfle, "US$" ve "CHF" büyük harfle yazılır.
+    static func symbol(_ s: String) -> String {
+        let l = s.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return ["zł", "kr", "lei"].contains(l) ? l : s.uppercased()
+    }
+
     private static let lookalikes: [Character: Character] = [
         "А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "К": "K", "М": "M", "О": "O", "Р": "P", "Т": "T", "Х": "X",
         "а": "a", "с": "c", "е": "e", "о": "o", "р": "p", "х": "x",
         "\u{00A0}": " ", "\u{202F}": " ", "\u{2009}": " ", "\u{2007}": " ", "·": "•", "●": "•", "∙": "•", "‧": "•", "⋅": "•"]
     private static let rxDollar = try! NSRegularExpression(pattern: "Ş(?=\\s?\\d)")
     private static let rxMile = try! NSRegularExpression(pattern: "(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])", options: [.caseInsensitive])
-    private static let rxJunk = try! NSRegularExpression(pattern: "^[^\\p{L}\\p{N}$£€₺+\\-−★⭐☆*(]+")
+    private static let rxJunk = try! NSRegularExpression(pattern: "^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
     private static let rxSpace = try! NSRegularExpression(pattern: "\\s+")
 
     static func normalize(_ s: String) -> String {
@@ -112,7 +118,7 @@ public final class OfferParser {
             let ns = s as NSString
             let before = ns.substring(to: r.location), after = ns.substring(from: r.location + r.length)
             guard has("farePrefix", before), !has("fareSuffixBad", after), let n = num, let v = Self.number(n), v > 0 else { return nil }
-            return (v, (cur ?? "$").uppercased())
+            return (v, Self.symbol(cur ?? "$"))
         }
         if let m = groups(re["money"]!, s) { return check(m.range, m.g[2], m.g[1]) }
         if let m = groups(re["moneySuffix"]!, s) { return check(m.range, m.g[1], m.g[2]) }
@@ -121,7 +127,21 @@ public final class OfferParser {
 
     // MARK: Ana iş
 
-    public func isOnTrip(_ lines: [TextLine]) -> Bool { lines.contains { has("onTrip", Self.normalize($0.text)) } }
+    /// Ücret okunamadı ama aynı teklifin yolu ve kabul düğmesi hâlâ ekranda mı? (Ör. yüzen kart ücretin üstünde duruyor.)
+    public func isStill(_ raw: [TextLine], _ o: Offer) -> Bool {
+        let lines = merge(raw.map { TextLine(Self.normalize($0.text), height: $0.height) })
+        guard lines.contains(where: { has("action", $0.text) }) else { return false }
+        return lines.contains { l in
+            guard let (m, d) = findLeg(l.text) else { return false }
+            return [(o.pickupMin, o.pickupKm), (o.tripMin, o.tripKm), (o.totalMin, o.totalKm)].contains { a, b in a == m && b.map { abs($0 - d) < 0.01 } ?? false }
+        }
+    }
+
+    /// Sürücü yolda mı? Ekranın sahibi bilinmiyorsa "Yol tarifi" gibi her uygulamada geçen sözler sayılmaz.
+    public func isOnTrip(_ lines: [TextLine], source: String? = nil) -> Bool {
+        let known = source.map { packages[$0] != nil } ?? false
+        return lines.contains { let s = Self.normalize($0.text); return has("onTrip", s) || (known && has("onTripApp", s)) }
+    }
 
     /// `source`: Android'de ön plandaki uygulamanın paket adı; bilinmiyorsa nil. `minuteOfDay`: "Deliver by 6:45 PM" için.
     public func parse(_ raw: [TextLine], source: String? = nil, minuteOfDay: Int = 0) -> Offer? {
@@ -146,7 +166,11 @@ public final class OfferParser {
         }
         var pick = fares.firstIndex { f in legs[f.0...].contains { $0 != nil } } ?? 0
         let tallest = fares.map(\.3).max() ?? 0
-        if tallest > 0, fares[pick].3 < tallest * 0.95 { pick = fares.firstIndex { $0.3 >= tallest * 0.95 } ?? pick }
+        if tallest > 0 {
+            if fares[pick].3 < tallest * 0.95 { pick = fares.firstIndex { $0.3 >= tallest * 0.95 } ?? pick }
+        } else if let firstLeg = legs.firstIndex(where: { $0 != nil }), let near = fares.lastIndex(where: { $0.0 <= firstLeg }), near > pick {
+            pick = near   // Yazı boyu bilinmiyorsa ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir.
+        }
         let (start, fare, currency, _) = fares[pick]
         let end = blockEnd(pick)
         var block = start..<end
@@ -182,7 +206,8 @@ public final class OfferParser {
             o.tripMin = rest.reduce(0) { $0 + $1.min }; o.tripKm = rest.reduce(0) { $0 + $1.km }
             o.totalMin = o.pickupMin! + o.tripMin!; o.totalKm = o.pickupKm! + o.tripKm!
         } else if let l = cardLegs.first {
-            if l.role == "pickup" { o.pickupMin = l.min; o.pickupKm = l.km; o.partial = true }
+            if l.role == "pickup" { o.pickupMin = l.min; o.pickupKm = l.km }
+            o.partial = l.role == "pickup" || o.kind == "ride"   // Yolculuk kartında iki yol yazar; biri okunamadıysa hesap eksiktir.
             o.totalMin = l.min; o.totalKm = l.km
         } else {
             for l in lines[block] where !has("legIgnore", l.text) {

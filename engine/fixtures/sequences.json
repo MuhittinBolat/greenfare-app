@@ -405,5 +405,216 @@
     "event": null
    }
   ]
+ },
+ {
+  "name": "Reddedip haritayı açmak kabul sayılmaz",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 4000,
+    "lines": [
+     "Main St",
+     "Directions"
+    ],
+    "event": null
+   },
+   {
+    "t": 5000,
+    "lines": [
+     "Slide to answer"
+    ],
+    "event": null
+   },
+   {
+    "t": 6000,
+    "lines": [
+     "Buscando viajes"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Sürücü uygulamasında \"Navigate\" kabuldür",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": "new",
+    "source": "com.ubercab.driver"
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "Navigate"
+    ],
+    "event": "gone",
+    "source": "com.ubercab.driver"
+   },
+   {
+    "t": 1900,
+    "lines": [
+     "Navigate"
+    ],
+    "event": "accepted",
+    "source": "com.ubercab.driver"
+   }
+  ]
+ },
+ {
+  "name": "Türkçe yolculuk ekranı kabuldür",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "Yolculuğu başlat"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 1900,
+    "lines": [
+     "Yolculuğu başlat"
+    ],
+    "event": "accepted"
+   }
+  ]
+ },
+ {
+  "name": "Sonradan yanlış okunan ücret yeni teklif açmaz",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$12.50",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 1000,
+    "lines": [
+     "UberX",
+     "$12.50",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 2000,
+    "lines": [
+     "UberX",
+     "$12.50",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 3000,
+    "lines": [
+     "UberX",
+     "$12.60",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 3500,
+    "lines": [
+     "UberX",
+     "$12.50",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 4000,
+    "lines": [
+     "UberX",
+     "$12.60",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 4500,
+    "lines": [
+     "UberX",
+     "$12.60",
+     "5 min (1.0 mi)",
+     "Oak Ave",
+     "20 min (9.0 mi)",
+     "Airport Rd",
+     "Accept"
+    ],
+    "event": "update"
+   }
+  ]
  }
 ]

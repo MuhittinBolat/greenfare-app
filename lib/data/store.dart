@@ -20,16 +20,17 @@ class Store {
     final db = await f.openDatabase(
       path ?? p.join(await getDatabasesPath(), 'greenfare.db'),
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onCreate: (db, _) async {
           await db.execute('''CREATE TABLE offers(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, platform TEXT NOT NULL, product TEXT, kind TEXT, currency TEXT NOT NULL,
             fare REAL NOT NULL, tip REAL, pickupMin REAL, pickupDist REAL, tripMin REAL, tripDist REAL, totalMin REAL, totalDist REAL, unit TEXT NOT NULL, rating REAL,
             multiStop INTEGER, pickup TEXT, dropoff TEXT, cost REAL, net REAL, grossHour REAL, grossDist REAL, netHour REAL, netDist REAL, verdict TEXT NOT NULL,
             reasons TEXT, profile TEXT, source TEXT, status TEXT NOT NULL DEFAULT 'seen', earned REAL, shot TEXT)''');
           await db.execute('CREATE INDEX offers_ts ON offers(ts)');
-          await db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0)');
+          await db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0, cost REAL)');
           await db.execute('CREATE TABLE entries(id TEXT PRIMARY KEY, kind TEXT NOT NULL, category TEXT NOT NULL, ts INTEGER NOT NULL, amount REAL NOT NULL, note TEXT)');
         },
+        onUpgrade: (db, from, _) async { if (from < 2) await db.execute('ALTER TABLE shifts ADD COLUMN cost REAL'); },
       ),
     );
     return Store(db);
@@ -46,7 +47,8 @@ class Store {
   };
 
   /// Yerel tarafın biriktirdiği kayıtları işler. Aynı kutu iki kez gelse de sonuç değişmez. Deneme teklifleri geçmişe yazılmaz; döndürülür.
-  Future<({int added, Map? practice})> importInbox(String text) async {
+  /// `cost`: bugünkü araç masrafı, metre başına; biten vardiyayla birlikte saklanır.
+  Future<({int added, Map? practice})> importInbox(String text, {double? cost}) async {
     var added = 0;
     Map? practice;
     final trials = <String>{};
@@ -57,22 +59,25 @@ class Store {
         try { m = jsonDecode(line) as Map; } catch (_) { continue; } // Yazılırken yarım kalmış satır
         if (m['source'] == 'practice') { practice = m; trials.add('${m['id']}'); continue; }
         if (trials.contains(m['id'])) continue;
-        switch (m['type']) {
-          case 'offer':
-            final n = await t.insert('offers', _offerRow(m), conflictAlgorithm: ConflictAlgorithm.ignore);
-            if (n > 0) added++;
-          case 'update':
-            final row = _offerRow(m)..remove('id')..remove('ts');
-            await t.update('offers', row, where: 'id = ?', whereArgs: [m['id']]);
-          case 'accepted':
-            await t.update('offers', {'status': 'auto'}, where: "id = ? AND status = 'seen'", whereArgs: [m['id']]);
-          case 'shot':
-            await t.update('offers', {'shot': m['path']}, where: 'id = ?', whereArgs: [m['id']]);
-          case 'shift':
-            // Bir dakikadan kısa, yol gidilmemiş vardiya deneme ya da yanlış basıştır.
-            if ((m['end'] ?? 0) - m['start'] < 60000 && (m['meters'] ?? 0) < 100) continue;
-            await t.insert('shifts', {'id': m['id'], 'start': m['start'], 'end': m['end'], 'meters': m['meters'] ?? 0}, conflictAlgorithm: ConflictAlgorithm.replace);
-        }
+        // Bozuk tek kayıt bütün kutuyu durdurmasın.
+        try {
+          switch (m['type']) {
+            case 'offer':
+              final n = await t.insert('offers', _offerRow(m), conflictAlgorithm: ConflictAlgorithm.ignore);
+              if (n > 0) added++;
+            case 'update':
+              final row = _offerRow(m)..remove('id')..remove('ts');
+              await t.update('offers', row, where: 'id = ?', whereArgs: [m['id']]);
+            case 'accepted':
+              await t.update('offers', {'status': 'auto'}, where: "id = ? AND status = 'seen'", whereArgs: [m['id']]);
+            case 'shot':
+              await t.update('offers', {'shot': m['path']}, where: 'id = ?', whereArgs: [m['id']]);
+            case 'shift':
+              // Bir dakikadan kısa, yol gidilmemiş vardiya deneme ya da yanlış basıştır.
+              if ((m['end'] ?? 0) - m['start'] < 60000 && (m['meters'] ?? 0) < 100) continue;
+              await t.insert('shifts', {'id': m['id'], 'start': m['start'], 'end': m['end'], 'meters': m['meters'] ?? 0, 'cost': cost}, conflictAlgorithm: ConflictAlgorithm.replace);
+          }
+        } catch (_) {}
       }
     });
     return (added: added, practice: practice);
@@ -82,8 +87,10 @@ class Store {
     final where = [if (from != null) 'ts >= ${from.millisecondsSinceEpoch}', if (to != null) 'ts < ${to.millisecondsSinceEpoch}'].join(' AND ');
     return (await db.query('offers', where: where.isEmpty ? null : where, orderBy: 'ts DESC', limit: limit)).map(Offer.new).toList();
   }
+
+  /// Döneme bir ucundan giren vardiyalar da gelir; totals yalnız dönemin içindeki payı sayar.
   Future<List<Shift>> shifts({DateTime? from, DateTime? to}) async {
-    final where = [if (from != null) 'start >= ${from.millisecondsSinceEpoch}', if (to != null) 'start < ${to.millisecondsSinceEpoch}'].join(' AND ');
+    final where = [if (from != null) '(end IS NULL OR end > ${from.millisecondsSinceEpoch})', if (to != null) 'start < ${to.millisecondsSinceEpoch}'].join(' AND ');
     return (await db.query('shifts', where: where.isEmpty ? null : where, orderBy: 'start DESC')).map(Shift.fromRow).toList();
   }
   Future<List<Entry>> entries({DateTime? from, DateTime? to}) async {
@@ -91,11 +98,12 @@ class Store {
     return (await db.query('entries', where: where.isEmpty ? null : where, orderBy: 'ts DESC')).map(Entry.fromRow).toList();
   }
 
+  Future<void> addOffer(Map<String, Object?> row) => db.insert('offers', row);
   Future<void> setStatus(String id, String status) => db.update('offers', {'status': status}, where: 'id = ?', whereArgs: [id]);
   Future<void> setEarned(String id, double? v) => db.update('offers', {'earned': v, 'status': 'accepted'}, where: 'id = ?', whereArgs: [id]);
   Future<void> saveEntry(Entry e) => db.insert('entries', e.toRow(), conflictAlgorithm: ConflictAlgorithm.replace);
   Future<void> deleteEntry(String id) => db.delete('entries', where: 'id = ?', whereArgs: [id]);
-  Future<void> saveShift(Shift s) => db.insert('shifts', {'id': s.id, 'start': s.start.millisecondsSinceEpoch, 'end': s.end?.millisecondsSinceEpoch, 'meters': s.meters}, conflictAlgorithm: ConflictAlgorithm.replace);
+  Future<void> saveShift(Shift s) => db.insert('shifts', {'id': s.id, 'start': s.start.millisecondsSinceEpoch, 'end': s.end?.millisecondsSinceEpoch, 'meters': s.meters, 'cost': s.cost}, conflictAlgorithm: ConflictAlgorithm.replace);
   Future<void> deleteShift(String id) => db.delete('shifts', where: 'id = ?', whereArgs: [id]);
 
   Future<void> deleteOffers(Iterable<Offer> list) async {
@@ -126,15 +134,14 @@ class Store {
 
   Future<Map<String, dynamic>> dump() async => {'offers': await db.query('offers'), 'shifts': await db.query('shifts'), 'entries': await db.query('entries')};
 
-  /// Yedeği geri yükler: aynı kayıtların üstüne yazar, telefondaki diğer kayıtlara dokunmaz.
+  /// Yedekteki eksik kayıtları ekler. Telefonda zaten olan kayıt daha yenidir; üstüne yazılmaz. Dönen sayı eklenenlerdir.
   Future<int> restore(Map data) async {
     var n = 0;
     await db.transaction((t) async {
       for (final table in ['offers', 'shifts', 'entries']) {
         final cols = (await t.rawQuery('PRAGMA table_info($table)')).map((c) => c['name']).toSet();
         for (final r in (data[table] as List? ?? [])) {
-          await t.insert(table, {for (final e in (r as Map).entries) if (cols.contains(e.key)) '${e.key}': e.value}, conflictAlgorithm: ConflictAlgorithm.replace);
-          n++;
+          if (await t.insert(table, {for (final e in (r as Map).entries) if (cols.contains(e.key)) '${e.key}': e.value}, conflictAlgorithm: ConflictAlgorithm.ignore) > 0) n++;
         }
       }
     });

@@ -6,6 +6,7 @@ public final class OfferPipeline {
     private var tracker = OfferTracker()
     public var config: Config
     private var evaluated: [String: Any]?
+    private var spoken = ""
 
     public init?(patterns: Data, config: Config) {
         guard let p = OfferParser(patterns: patterns) else { return nil }
@@ -23,7 +24,8 @@ public final class OfferPipeline {
         let now = Int64(date.timeIntervalSince1970 * 1000)
         var offer = parser.parse(lines, source: package, minuteOfDay: minute)
         if let o = offer, config.disabled.contains(o.platform) { offer = nil }
-        guard let ev = tracker.feed(offer, onTrip: offer == nil && parser.isOnTrip(lines), now: now) else { return nil }
+        if offer == nil, let open = tracker.currentOffer, parser.isStill(lines, open) { tracker.touch(now: now); return nil }
+        guard let ev = tracker.feed(offer, onTrip: offer == nil && parser.isOnTrip(lines, source: package), now: now) else { return nil }
         switch ev {
         case .new(let id), .update(let id):
             guard let o = tracker.currentOffer else { return nil }
@@ -31,11 +33,14 @@ public final class OfferPipeline {
             var m = OfferRecord.json(id: id, ts: now, offer: o, eval: e, miles: config.miles, source: source)
             if case .new = ev { m["type"] = "offer" } else { m["type"] = "update" }
             m["card"] = Phrases.card(o, e, config)
+            // Kart açılırken eksik okunan teklifin kararı sonradan değişebilir; sürücü yalnız ilk sözü duymuş olmasın.
+            if case .update = ev, e.verdict != spoken { m["changed"] = true }
+            spoken = e.verdict
             evaluated = m
             return m
         case .again:
             guard var m = evaluated else { return nil }
-            m["type"] = "again"
+            m["type"] = "again"; m["changed"] = nil
             return m
         case .gone(let id): return ["type": "gone", "id": id]
         case .accepted(let id): return ["type": "accepted", "id": id]
@@ -54,6 +59,13 @@ public enum Phrases {
         return (config.strings["r." + parts[0]] ?? "").replacingOccurrences(of: "{w}", with: parts.count > 1 ? parts[1] : "")
     }
 
+    /// Kartta ve seste söylenen nedenler: kararı belirleyen ilk neden ve varsa birden çok durak uyarısı.
+    static func reasons(_ e: Evaluation, _ config: Config) -> [String] {
+        var codes = e.reasons.first.map { e.verdict == "good" && $0.hasPrefix("no") ? [] : [$0] } ?? []
+        if e.reasons.contains("stopsInfo"), !codes.contains("stopsInfo") { codes.append("stopsInfo") }
+        return codes.map { reason($0, config) }.filter { !$0.isEmpty }
+    }
+
     static func usesNet(_ e: Evaluation, _ config: Config) -> Bool {
         let all = config.raw["profiles"] as? [[String: Any]] ?? []
         let rules = all.first { $0["name"] as? String == e.profile }?["rules"] as? [String: Any]
@@ -66,7 +78,7 @@ public enum Phrases {
         if e.verdict != "unsure", on("numbers"), let h = usesNet(e, config) ? e.netHour : e.grossHour {
             parts.append((config.strings["say.hour"] ?? "").replacingOccurrences(of: "{n}", with: String(Int(h.rounded()))))
         }
-        if e.verdict != "good", e.verdict != "unsure", on("reason"), let r = e.reasons.first { parts.append(reason(r, config)) }
+        if e.verdict != "unsure", on("reason") { parts += reasons(e, config) }
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
@@ -87,6 +99,7 @@ public enum Phrases {
             let p = [m.map { "\(Int($0))m" }, d.map { String(format: "%.1f", $0 / k) + u }].compactMap { $0 }
             return p.isEmpty ? nil : p.joined(separator: " | ")
         }
+        let doubt = e.reasons.first == "doubt"
         let wanted = config.hud["metrics"] as? [String] ?? ["netHour", "netDist", "total"]
         let values: [String] = wanted.compactMap { m in
             switch m {
@@ -94,8 +107,8 @@ public enum Phrases {
             case "netDist": return e.netDist.map { money($0, o.currency, 2) + "/" + u }
             case "grossHour": return e.grossHour.map { money($0, o.currency, 0) + "/h" }
             case "grossDist": return e.grossDist.map { money($0, o.currency, 2) + "/" + u }
-            case "net": return "net " + money(e.net, o.currency, 2)
-            case "total": return span(o.totalMin, o.totalKm)
+            case "net": return doubt ? nil : "net " + money(e.net, o.currency, 2)
+            case "total": return o.partial ? nil : span(o.totalMin, o.totalKm)
             case "pickup": return span(o.pickupMin, o.pickupKm).map { "↗ " + $0 }
             case "rating": return o.rating.map { "★" + String(format: "%.2f", $0) }
             default: return nil
@@ -103,7 +116,7 @@ public enum Phrases {
         }
         let showReason = (config.hud["reason"] as? NSNumber)?.boolValue ?? true
         return ["verdict": e.verdict, "word": config.strings["v." + e.verdict] ?? e.verdict, "values": values,
-                "reason": showReason ? e.reasons.first.map { reason($0, config) } ?? "" : "",
+                "reason": showReason ? reasons(e, config).joined(separator: " · ") : "",
                 "speech": shouldSpeak(e, config) ? speech(e, config) : ""]
     }
 }

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_state.dart';
 import 'data/native.dart';
 import 'data/store.dart';
+import 'logic/defaults.dart';
 import 'ui/earnings.dart';
 import 'ui/home.dart';
 import 'ui/offers.dart';
@@ -55,6 +56,7 @@ class _GateState extends State<_Gate> {
     final l = Localizations.localeOf(context);
     if (_lang == l.languageCode) return;
     _lang = l.languageCode;
+    setNumberLocale(l.languageCode, WidgetsBinding.instance.platformDispatcher.locale.countryCode ?? '');
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) context.read<AppState>().start(l); });
   }
   @override

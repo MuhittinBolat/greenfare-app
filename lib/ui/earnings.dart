@@ -17,7 +17,8 @@ class EarningsTab extends StatefulWidget {
 
 class _EarningsTabState extends State<EarningsTab> {
   Span _span = Span.week;
-  Period? _p;
+  DateTime? _at; // Bakılan geçmiş dönemden bir an; boşsa içinde bulunulan dönem. Gün dönünce ekran da ilerler.
+  Period? _loaded;
   int _rev = -1, _load = 0;
   List<Offer> _offers = [], _recent = [];
   List<Shift> _shifts = [];
@@ -30,7 +31,7 @@ class _EarningsTabState extends State<EarningsTab> {
   }
 
   String _title(BuildContext c, Period p) {
-    final l = c.locale.toString(), last = p.to.subtract(const Duration(hours: 25));
+    final l = c.locale.toString(), last = DateTime(p.to.year, p.to.month, p.to.day - 1);
     return switch (_span) {
       Span.day => DateFormat.MMMEd(l).format(p.from),
       Span.week => '${DateFormat.MMMd(l).format(p.from)} – ${DateFormat.MMMd(l).format(last)}',
@@ -40,13 +41,12 @@ class _EarningsTabState extends State<EarningsTab> {
   }
 
   /// Seçili dönemi parçalara bölüp her parçanın kârını verir; gün görünümünde tek toplam yeter.
-  List<({String label, double value, String text})> _bars(BuildContext c, Settings s, Period p, DateTime now) {
+  List<({String label, double value, String text})> _bars(BuildContext c, Settings s, Period p, DateTime now, List<Shift> shifts, bool drove, bool measuring) {
     if (_span == Span.day) return [];
     final sub = _span == Span.year ? Span.month : Span.day, l = c.locale.toString();
     final out = <({String label, double value, String text})>[];
     for (var q = periodOf(sub, p.from, startDay: s.weekStartDay, startHour: s.weekStartHour); q.from.isBefore(p.to); q = shiftPeriod(sub, q, 1, startDay: s.weekStartDay, startHour: s.weekStartHour)) {
-      bool inside(DateTime t) => !t.isBefore(q.from) && t.isBefore(q.to);
-      final v = totals(_offers.where((o) => inside(o.time)).toList(), _shifts.where((x) => inside(x.start)).toList(), _entries.where((e) => inside(e.time)).toList(), miles: s.miles, costPerDist: s.costPerDist, now: now).profit;
+      final v = totals(_offers.where((o) => q.has(o.time)).toList(), shifts, _entries.where((e) => q.has(e.time)).toList(), miles: s.miles, vehicle: s.vehicle, now: now, measuring: measuring, within: q, drove: drove).profit;
       out.add((label: switch (_span) { Span.week => DateFormat.E(l).format(q.from), Span.year => DateFormat.MMM(l).format(q.from), _ => '${q.from.day}' }, value: v, text: money(v, s.currency)));
     }
     return out;
@@ -55,13 +55,15 @@ class _EarningsTabState extends State<EarningsTab> {
   @override
   Widget build(BuildContext context) {
     final a = context.watch<AppState>(), s = a.s, now = DateTime.now();
-    final p = _p ??= periodOf(_span, now, startDay: s.weekStartDay, startHour: s.weekStartHour);
-    if (_rev != a.revision) { _rev = a.revision; _read(a, p); }
-    void move(Period q) { setState(() => _p = q); _read(a, q); }
-    final current = !now.isBefore(p.from) && now.isBefore(p.to);
+    final p = periodOf(_span, _at ?? now, startDay: s.weekStartDay, startHour: s.weekStartHour);
+    if (_rev != a.revision || _loaded?.from != p.from || _loaded?.to != p.to) { _rev = a.revision; _loaded = p; _read(a, p); }
+    void move(Period q) => setState(() => _at = q.has(now) ? null : q.from.add(const Duration(hours: 12)));
+    final current = p.has(now), measuring = current && s.mileage && a.ok('location');
     final shifts = [if (a.shift != null && current) a.shift!, ..._shifts];
-    final t = totals(_offers, shifts, _entries, miles: s.miles, costPerDist: s.costPerDist, mileRate: s.mileRate, now: now, measuring: s.mileage && a.ok('location'));
-    final bars = _bars(context, s, p, now);
+    final t = totals(_offers, shifts, _entries, miles: s.miles, vehicle: s.vehicle, mileRate: s.mileRate, now: now, measuring: measuring, within: p);
+    final bars = _bars(context, s, p, now, shifts, t.drove, measuring);
+    final irs = s.currency == r'$' && s.miles; // ABD mil indirimi
+    final mine = _shifts.where((x) => !x.start.isBefore(p.from)).toList(); // Dönem sınırını aşan vardiya iki dosyaya birden yazılmasın.
     final cur = s.currency, goal = _span == Span.week ? s.goalWeek : 0.0;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
       SegmentedButton<Span>(showSelectedIcon: false, style: const ButtonStyle(visualDensity: VisualDensity.compact),
@@ -98,9 +100,9 @@ class _EarningsTabState extends State<EarningsTab> {
           Expanded(child: TextButton.icon(onPressed: () => editEntry(context, a, null, kind: 'income'), icon: const Icon(Icons.add_circle_outline), label: Text('earn.addIncome'.tr()))),
         ]),
       ]),
-      Section(title: 'tax.title'.tr(), trailing: _shifts.isEmpty ? null : Builder(builder: (c) => IconButton(tooltip: 'export.mileage'.tr(), icon: const Icon(Icons.ios_share), onPressed: () => shareMileage(c, _shifts, s.mileRate))),
-        note: ['tax.note'.tr(), if (s.mileRate <= 0 && p.from.year > irsLatestYear) 'tax.old'.tr(args: ['$irsLatestYear'])].join(' '), children: [
-        if (cur == r'$') Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+      Section(title: 'tax.title'.tr(), trailing: mine.isEmpty ? null : Builder(builder: (c) => IconButton(tooltip: 'export.mileage'.tr(), icon: const Icon(Icons.ios_share), onPressed: () => shareMileage(c, mine, s.mileRate, irs))),
+        note: [(irs ? 'tax.note' : 'tax.note.other').tr(), if (irs && s.mileRate <= 0 && p.from.year > irsLatestYear) 'tax.old'.tr(args: ['$irsLatestYear'])].join(' '), children: [
+        if (irs) Padding(padding: const EdgeInsets.all(16), child: Row(children: [
           Expanded(child: Text('tax.deduction'.tr(), style: context.t.bodyLarge)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(money(t.deduction, cur), style: context.t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
@@ -158,12 +160,13 @@ Future<void> editEntry(BuildContext context, AppState a, Entry? e, {String kind 
   final k = e?.kind ?? kind, cats = k == 'income' ? incomeCategories : expenseCategories;
   var cat = e?.category ?? cats.first;
   var time = e?.time ?? DateTime.now();
-  final amount = TextEditingController(text: e == null ? '' : e.amount.toStringAsFixed(2)), note = TextEditingController(text: e?.note ?? '');
+  String? bad;
+  final amount = TextEditingController(text: e == null ? '' : plain(e.amount)), note = TextEditingController(text: e?.note ?? '');
   await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true, builder: (c) => StatefulBuilder(builder: (c, set) => Padding(
     padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
     child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text((k == 'income' ? 'earn.addIncome' : 'earn.addExpense').tr(), style: c.t.titleLarge?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 12),
-      TextField(controller: amount, autofocus: e == null, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'earn.amount'.tr(), prefixText: '${a.s.currency} ')), const SizedBox(height: 12),
+      TextField(controller: amount, autofocus: e == null, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'earn.amount'.tr(), prefixText: '${a.s.currency} ', errorText: bad), onChanged: (_) { if (bad != null) set(() => bad = null); }), const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 4, children: [for (final x in cats) ChoiceChip(label: Text((k == 'income' ? 'inc.$x' : 'exp.$x').tr()), selected: x == cat, onSelected: (_) => set(() => cat = x))]), const SizedBox(height: 12),
       TextField(controller: note, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: 'earn.noteField'.tr())),
       ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(DateFormat.yMMMd(c.locale.toString()).format(time)), onTap: () async {
@@ -172,7 +175,7 @@ Future<void> editEntry(BuildContext context, AppState a, Entry? e, {String kind 
       }),
       FilledButton(onPressed: () async {
         final v = parseNumber(amount.text);
-        if (v == null || v <= 0) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('earn.badAmount'.tr()))); return; }
+        if (v == null || v <= 0) { set(() => bad = 'earn.badAmount'.tr()); return; }
         await a.store.saveEntry(Entry(e?.id ?? 'e${DateTime.now().microsecondsSinceEpoch}', k, cat, time, v, note.text.trim()));
         if (c.mounted) Navigator.pop(c);
         a.touch();
@@ -186,7 +189,8 @@ Future<void> editEntry(BuildContext context, AppState a, Entry? e, {String kind 
 Future<void> editShift(BuildContext context, AppState a, Shift? x) async {
   final miles = a.s.miles, k = miles ? metersPerMile : 1000.0;
   var start = x?.start ?? DateTime.now().subtract(const Duration(hours: 4)), end = x?.end ?? DateTime.now();
-  final dist = TextEditingController(text: x == null ? '' : (x.meters / k).toStringAsFixed(1));
+  String? bad;
+  final dist = TextEditingController(text: x == null ? '' : plain(x.meters / k, digits: 1));
   await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true, builder: (c) => StatefulBuilder(builder: (c, set) {
     Future<DateTime?> pick(DateTime at) async {
       final d = await showDatePicker(context: c, initialDate: at, firstDate: DateTime(2020), lastDate: DateTime.now());
@@ -197,13 +201,13 @@ Future<void> editShift(BuildContext context, AppState a, Shift? x) async {
     final f = DateFormat.yMMMd(c.locale.toString()).add_Hm();
     return Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text('tax.shift'.tr(), style: c.t.titleLarge?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 12),
-      TextField(controller: dist, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'earn.distance'.tr(), suffixText: a.s.unit)),
+      TextField(controller: dist, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'earn.distance'.tr(), suffixText: a.s.unit, errorText: bad, errorMaxLines: 3)),
       ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.from'.tr()), trailing: Text(f.format(start)), onTap: () async { final v = await pick(start); if (v != null) set(() => start = v); }),
       ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.to'.tr()), trailing: Text(f.format(end)), onTap: () async { final v = await pick(end); if (v != null) set(() => end = v); }),
       FilledButton(onPressed: () async {
         final v = parseNumber(dist.text);
-        if (v == null || v < 0 || !end.isAfter(start)) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('tax.bad'.tr()))); return; }
-        await a.store.saveShift(Shift(x?.id ?? 'm${DateTime.now().microsecondsSinceEpoch}', start, end, v * k));
+        if (v == null || v < 0 || !end.isAfter(start)) { set(() => bad = 'tax.bad'.tr()); return; }
+        await a.store.saveShift(Shift(x?.id ?? 'm${DateTime.now().microsecondsSinceEpoch}', start, end, v * k, x == null ? a.s.costPerDist / k : x.cost));
         if (c.mounted) Navigator.pop(c);
         a.touch();
       }, child: Text('common.save'.tr())),

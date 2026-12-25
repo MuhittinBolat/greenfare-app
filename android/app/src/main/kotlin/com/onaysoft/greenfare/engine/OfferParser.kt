@@ -84,14 +84,31 @@ class OfferParser(patterns: String) {
         fun check(m: Matcher, num: String?, cur: String?): Pair<Double, String>? {
             if (!has("farePrefix", s.substring(0, m.start())) || has("fareSuffixBad", s.substring(m.end()))) return null
             val v = num?.let { number(it) } ?: return null
-            return if (v > 0) Pair(v, (cur ?: "$").uppercase()) else null
+            return if (v > 0) Pair(v, symbol(cur ?: "$")) else null
         }
         find("money", s)?.let { return check(it, it.group(2), it.group(1)) }
         find("moneySuffix", s)?.let { return check(it, it.group(1), it.group(2)) }
         return null
     }
 
-    fun isOnTrip(lines: List<TextLine>) = lines.any { has("onTrip", normalize(it.text)) }
+    /** Ücret okunamadı ama aynı teklifin yolu ve kabul düğmesi hâlâ ekranda mı? (Ör. kendi kartımız ücretin üstüne sürüklenmiş.) */
+    fun isStill(raw: List<TextLine>, o: Offer): Boolean {
+        val lines = merge(raw.map { TextLine(normalize(it.text), it.height) })
+        if (lines.none { has("action", it.text) }) return false
+        return lines.any { l ->
+            val (m, d) = findLeg(l.text) ?: return@any false
+            listOf(o.pickupMin to o.pickupKm, o.tripMin to o.tripKm, o.totalMin to o.totalKm).any { (a, b) -> a == m && b != null && kotlin.math.abs(b - d) < 0.01 }
+        }
+    }
+
+    /** Teklif çıkmadı ama ekranda teklife benzer bir parça var: metin yolu eksik kalmış olabilir. */
+    fun looksHalf(raw: List<TextLine>): Boolean = raw.any { val s = normalize(it.text); has("action", s) || (!has("legIgnore", s) && findLeg(s) != null) }
+
+    /** Sürücü yolda mı? Ekranın sahibi bilinmiyorsa "Yol tarifi" gibi her uygulamada geçen sözler sayılmaz. */
+    fun isOnTrip(lines: List<TextLine>, source: String? = null): Boolean {
+        val known = source != null && source in packages
+        return lines.any { val s = normalize(it.text); has("onTrip", s) || (known && has("onTripApp", s)) }
+    }
 
     /** `source`: ön plandaki uygulamanın paket adı; bilinmiyorsa null. `minuteOfDay`: "Deliver by 6:45 PM" için. */
     fun parse(raw: List<TextLine>, source: String? = null, minuteOfDay: Int = 0): Offer? {
@@ -118,7 +135,13 @@ class OfferParser(patterns: String) {
         }
         var pick = max(0, fares.indexOfFirst { anyLeg(it.line, lines.size) })
         val tallest = fares.maxOf { it.height }
-        if (tallest > 0 && fares[pick].height < tallest * 0.95) pick = fares.indexOfFirst { it.height >= tallest * 0.95 }
+        if (tallest > 0) {
+            if (fares[pick].height < tallest * 0.95) pick = fares.indexOfFirst { it.height >= tallest * 0.95 }
+        } else {
+            // Yazı boyu bilinmiyorsa ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir.
+            val firstLeg = legs.indexOfFirst { it != null }
+            if (firstLeg >= 0) fares.indexOfLast { it.line <= firstLeg }.let { if (it > pick) pick = it }
+        }
         val f = fares[pick]
         val end = blockEnd(pick)
         var from = f.line; var to = end
@@ -162,7 +185,8 @@ class OfferParser(patterns: String) {
             o.totalMin = o.pickupMin!! + o.tripMin!!; o.totalKm = o.pickupKm!! + o.tripKm!!
         } else if (cardLegs.size == 1) {
             val l = cardLegs[0]
-            if (l.role == "pickup") { o.pickupMin = l.min; o.pickupKm = l.km; o.partial = true }
+            if (l.role == "pickup") { o.pickupMin = l.min; o.pickupKm = l.km }
+            o.partial = l.role == "pickup" || o.kind == "ride"   // Yolculuk kartında iki yol yazar; biri okunamadıysa hesap eksiktir.
             o.totalMin = l.min; o.totalKm = l.km
         } else {
             for (l in block) {
@@ -230,11 +254,14 @@ class OfferParser(patterns: String) {
             return (if (tail.length == 3) head + tail else "$head.$tail").toDoubleOrNull()
         }
 
+        /** "zł", "kr", "lei" küçük harfle, "US$" ve "CHF" büyük harfle yazılır. */
+        internal fun symbol(s: String): String = s.lowercase().trimEnd('.').let { if (it in setOf("zł", "kr", "lei")) it else s.uppercase() }
+
         private const val ODD = "АВСЕНКМОРТХасеорх\u00A0\u202F\u2009\u2007·●∙‧⋅"
         private const val OK = "ABCEHKMOPTXaceopx    •••••"
         private val rxDollar = Pattern.compile("Ş(?=\\s?\\d)")
         private val rxMile = rx("(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])")
-        private val rxJunk = Pattern.compile("^[^\\p{L}\\p{N}$£€₺+\\-−★⭐☆*(]+")
+        private val rxJunk = Pattern.compile("^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
         private val rxSpace = Pattern.compile("\\s+")
 
         internal fun normalize(s: String): String {

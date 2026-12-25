@@ -97,7 +97,7 @@ class Config(val raw: JSONObject) {
                 val from = s.optInt("from", -1); val to = s.optInt("to", -1)
                 if (from < 0 || to < 0) continue
                 val prev = if (weekday == 1) 7 else weekday - 1
-                val hit = if (from <= to) weekday in d && minute >= from && minute < to
+                val hit = if (from < to) weekday in d && minute >= from && minute < to
                 else (weekday in d && minute >= from) || (prev in d && minute < to)
                 if (hit) return out(p)
             }

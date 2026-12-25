@@ -51,7 +51,7 @@ class ProfilePage extends StatelessWidget {
     void set(void Function() f) => a.update((_) => f());
     String hour(double v) => rateHour(v, cur);
     String dist(double v) => rateDist(v, cur, u);
-    final off = 'common.off'.tr();
+    final off = 'common.off'.tr(), k = moneyScale(cur), big = k >= 5;
     return Page(title: p.label, actions: [
       IconButton(tooltip: 'common.rename'.tr(), icon: const Icon(Icons.edit_outlined), onPressed: () async { final n = await askText(context, 'prof.name'.tr(), value: p.label); if (n != null && n.isNotEmpty) set(() => p.name = n); }),
       if (s.profiles.length > 1) IconButton(tooltip: 'common.delete'.tr(), icon: const Icon(Icons.delete_outline), onPressed: () async {
@@ -62,17 +62,17 @@ class ProfilePage extends StatelessWidget {
     ], children: [
       Section(title: 'rule.money'.tr(), note: (r.net ? 'rule.net.b' : 'rule.gross.b').tr(), children: [
         SwitchRow(title: 'rule.useHour'.tr(), value: r.useHour, onChanged: (v) => set(() { r.useHour = v; if (!v) r.useDist = true; })),
-        if (r.useHour) NumberRow(title: 'rule.hourGood'.tr(), value: r.hourGood, min: 5, max: 80, step: 1, format: hour, onChanged: (v) => set(() { r.hourGood = v; if (r.hourOk > v) r.hourOk = v; })),
-        if (r.useHour) NumberRow(title: 'rule.hourOk'.tr(), value: r.hourOk, min: 0, max: 80, step: 1, format: hour, onChanged: (v) => set(() { r.hourOk = v; if (r.hourGood < v) r.hourGood = v; })),
+        if (r.useHour) NumberRow(title: 'rule.hourGood'.tr(), value: r.hourGood, min: 1, max: 80 * k, step: big ? 5 : 1, format: hour, onChanged: (v) => set(() { r.hourGood = v; if (r.hourOk > v) r.hourOk = v; })),
+        if (r.useHour) NumberRow(title: 'rule.hourOk'.tr(), value: r.hourOk, min: 0, max: 80 * k, step: big ? 5 : 1, format: hour, onChanged: (v) => set(() { r.hourOk = v; if (r.hourGood < v) r.hourGood = v; })),
         SwitchRow(title: 'rule.useDist'.tr(args: [u]), value: r.useDist, onChanged: (v) => set(() { r.useDist = v; if (!v) r.useHour = true; })),
-        if (r.useDist) NumberRow(title: 'rule.distGood'.tr(), value: r.distGood, min: .1, max: 5, step: .05, format: dist, onChanged: (v) => set(() { r.distGood = v; if (r.distOk > v) r.distOk = v; })),
-        if (r.useDist) NumberRow(title: 'rule.distOk'.tr(), value: r.distOk, min: 0, max: 5, step: .05, format: dist, onChanged: (v) => set(() { r.distOk = v; if (r.distGood < v) r.distGood = v; })),
+        if (r.useDist) NumberRow(title: 'rule.distGood'.tr(), value: r.distGood, min: .1, max: 5 * k, step: big ? .5 : .05, format: dist, onChanged: (v) => set(() { r.distGood = v; if (r.distOk > v) r.distOk = v; })),
+        if (r.useDist) NumberRow(title: 'rule.distOk'.tr(), value: r.distOk, min: 0, max: 5 * k, step: big ? .5 : .05, format: dist, onChanged: (v) => set(() { r.distOk = v; if (r.distGood < v) r.distGood = v; })),
         if (r.useHour && r.useDist) ChoiceRow<bool>(title: 'rule.match'.tr(), help: 'rule.match.b'.tr(), value: r.matchAll, options: {true: 'rule.all'.tr(), false: 'rule.any'.tr()}, onChanged: (v) => set(() => r.matchAll = v)),
         ChoiceRow<bool>(title: 'rule.compare'.tr(), value: r.net, options: {true: 'rule.net'.tr(), false: 'rule.gross'.tr()}, onChanged: (v) => set(() => r.net = v)),
         ListTile(leading: const Icon(Icons.auto_awesome), title: Text('rule.suggest'.tr()), subtitle: Text('rule.suggest.b'.tr()), onTap: () => _suggest(context, a, p)),
       ]),
       Section(title: 'rule.limits'.tr(), note: 'rule.limits.b'.tr(), children: [
-        NumberRow(title: 'rule.minFare'.tr(), value: r.minFare, min: 0, max: 30, step: .5, zero: off, format: (v) => money(v, cur), onChanged: (v) => set(() => r.minFare = v)),
+        NumberRow(title: 'rule.minFare'.tr(), value: r.minFare, min: 0, max: 30 * k, step: big ? 5 : .5, zero: off, format: (v) => money(v, cur), onChanged: (v) => set(() => r.minFare = v)),
         NumberRow(title: 'rule.maxPickupDist'.tr(), value: r.maxPickupDist, min: 0, max: mi ? 20 : 30, step: .5, zero: off, format: (v) => '${num1(v)} $u', onChanged: (v) => set(() => r.maxPickupDist = v)),
         NumberRow(title: 'rule.maxPickupMin'.tr(), value: r.maxPickupMin, min: 0, max: 40, step: 1, zero: off, format: (v) => '${num1(v)} ${'unit.min'.tr()}', onChanged: (v) => set(() => r.maxPickupMin = v)),
         NumberRow(title: 'rule.maxTotalMin'.tr(), value: r.maxTotalMin, min: 0, max: 180, step: 5, zero: off, format: (v) => '${num1(v)} ${'unit.min'.tr()}', onChanged: (v) => set(() => r.maxTotalMin = v)),
@@ -148,6 +148,7 @@ class _PlatformPage extends StatelessWidget {
     final r = s.profiles.where((p) => p.id == id).firstOrNull?.rules;
     final m = r?.platforms[platform];
     if (r == null || m == null) return const Scaffold();
+    final scale = moneyScale(s.currency), big = scale >= 5;
     double v(String k) => m[k] ?? r.toJson()[k] as double;
     void set(String k, double x) => a.update((_) {
       m[k] = x;
@@ -158,9 +159,9 @@ class _PlatformPage extends StatelessWidget {
     });
     return Page(title: platformName(platform), actions: [IconButton(tooltip: 'common.delete'.tr(), icon: const Icon(Icons.delete_outline), onPressed: () { Navigator.pop(context); a.update((_) => r.platforms.remove(platform)); })], children: [
       Section(children: [
-        if (r.useHour) for (final k in ['hourGood', 'hourOk']) NumberRow(title: 'rule.$k'.tr(), value: v(k), min: 0, max: 80, step: 1, format: (x) => rateHour(x, s.currency), onChanged: (x) => set(k, x)),
-        if (r.useDist) for (final k in ['distGood', 'distOk']) NumberRow(title: 'rule.$k'.tr(), value: v(k), min: 0, max: 5, step: .05, format: (x) => rateDist(x, s.currency, s.unit), onChanged: (x) => set(k, x)),
-        NumberRow(title: 'rule.minFare'.tr(), value: v('minFare'), min: 0, max: 30, step: .5, zero: 'common.off'.tr(), format: (x) => money(x, s.currency), onChanged: (x) => set('minFare', x)),
+        if (r.useHour) for (final k in ['hourGood', 'hourOk']) NumberRow(title: 'rule.$k'.tr(), value: v(k), min: 0, max: 80 * scale, step: big ? 5 : 1, format: (x) => rateHour(x, s.currency), onChanged: (x) => set(k, x)),
+        if (r.useDist) for (final k in ['distGood', 'distOk']) NumberRow(title: 'rule.$k'.tr(), value: v(k), min: 0, max: 5 * scale, step: big ? .5 : .05, format: (x) => rateDist(x, s.currency, s.unit), onChanged: (x) => set(k, x)),
+        NumberRow(title: 'rule.minFare'.tr(), value: v('minFare'), min: 0, max: 30 * scale, step: big ? 5 : .5, zero: 'common.off'.tr(), format: (x) => money(x, s.currency), onChanged: (x) => set('minFare', x)),
       ]),
     ]);
   }

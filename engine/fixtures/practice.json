@@ -1,0 +1,6214 @@
+[
+ {
+  "name": "$ mi · iyi",
+  "lines": [
+   "UberX",
+   "$22.33",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "$ mi · kötü",
+  "lines": [
+   "UberX",
+   "$6.50",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "$ km · iyi",
+  "lines": [
+   "UberX",
+   "$23.87",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2444,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "$ km · kötü",
+  "lines": [
+   "UberX",
+   "$7.14",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2444,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "€ mi · iyi",
+  "lines": [
+   "UberX",
+   "€23.72",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.41000000000000003,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "€ mi · kötü",
+  "lines": [
+   "UberX",
+   "€7.26",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.41000000000000003,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "€ km · iyi",
+  "lines": [
+   "UberX",
+   "€24.04",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.25279999999999997,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "€ km · kötü",
+  "lines": [
+   "UberX",
+   "€7.23",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.25279999999999997,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "£ mi · iyi",
+  "lines": [
+   "UberX",
+   "£23.22",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.36928571428571433,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "£ mi · kötü",
+  "lines": [
+   "UberX",
+   "£6.98",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.36928571428571433,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "£ km · iyi",
+  "lines": [
+   "UberX",
+   "£23.54",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2276,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "£ km · kötü",
+  "lines": [
+   "UberX",
+   "£6.96",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2276,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 0.75,
+      "distOk": 0.5,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 0.95,
+      "distOk": 0.6,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 1.25,
+      "distOk": 0.85,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "₺ mi · iyi",
+  "lines": [
+   "UberX",
+   "₺413.73",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 10.811428571428571,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 300.0,
+      "hourOk": 210.0,
+      "distGood": 18.0,
+      "distOk": 12.0,
+      "minFare": 60.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 375.0,
+      "hourOk": 270.0,
+      "distGood": 22.5,
+      "distOk": 15.0,
+      "minFare": 75.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 480.0,
+      "hourOk": 360.0,
+      "distGood": 30.0,
+      "distOk": 21.0,
+      "minFare": 120.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "₺ mi · kötü",
+  "lines": [
+   "UberX",
+   "₺140.15",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 10.811428571428571,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 300.0,
+      "hourOk": 210.0,
+      "distGood": 18.0,
+      "distOk": 12.0,
+      "minFare": 60.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 375.0,
+      "hourOk": 270.0,
+      "distGood": 22.5,
+      "distOk": 15.0,
+      "minFare": 75.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 480.0,
+      "hourOk": 360.0,
+      "distGood": 30.0,
+      "distOk": 21.0,
+      "minFare": 120.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "₺ km · iyi",
+  "lines": [
+   "UberX",
+   "₺423.55",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 6.69,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 300.0,
+      "hourOk": 210.0,
+      "distGood": 11.5,
+      "distOk": 7.5,
+      "minFare": 60.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 375.0,
+      "hourOk": 270.0,
+      "distGood": 14.5,
+      "distOk": 9.0,
+      "minFare": 75.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 480.0,
+      "hourOk": 360.0,
+      "distGood": 19.0,
+      "distOk": 13.0,
+      "minFare": 120.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "₺ km · kötü",
+  "lines": [
+   "UberX",
+   "₺139.85",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 6.69,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 300.0,
+      "hourOk": 210.0,
+      "distGood": 11.5,
+      "distOk": 7.5,
+      "minFare": 60.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 375.0,
+      "hourOk": 270.0,
+      "distGood": 14.5,
+      "distOk": 9.0,
+      "minFare": 75.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 480.0,
+      "hourOk": 360.0,
+      "distGood": 19.0,
+      "distOk": 13.0,
+      "minFare": 120.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "R$ mi · iyi",
+  "lines": [
+   "UberX",
+   "R$43.82",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 1.1282142857142856,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 22.5,
+      "distGood": 1.9,
+      "distOk": 1.3,
+      "minFare": 6.4,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 40.0,
+      "hourOk": 29.0,
+      "distGood": 2.4,
+      "distOk": 1.6,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 51.0,
+      "hourOk": 38.5,
+      "distGood": 3.2,
+      "distOk": 2.25,
+      "minFare": 13.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "R$ mi · kötü",
+  "lines": [
+   "UberX",
+   "R$14.83",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 1.1282142857142856,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 22.5,
+      "distGood": 1.9,
+      "distOk": 1.3,
+      "minFare": 6.4,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 40.0,
+      "hourOk": 29.0,
+      "distGood": 2.4,
+      "distOk": 1.6,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 51.0,
+      "hourOk": 38.5,
+      "distGood": 3.2,
+      "distOk": 2.25,
+      "minFare": 13.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "R$ km · iyi",
+  "lines": [
+   "UberX",
+   "R$43.99",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.7008,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 22.5,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 6.4,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 40.0,
+      "hourOk": 29.0,
+      "distGood": 1.5,
+      "distOk": 0.96,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 51.0,
+      "hourOk": 38.5,
+      "distGood": 2.0,
+      "distOk": 1.35,
+      "minFare": 13.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "R$ km · kötü",
+  "lines": [
+   "UberX",
+   "R$14.83",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.7008,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 22.5,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 6.4,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 40.0,
+      "hourOk": 29.0,
+      "distGood": 1.5,
+      "distOk": 0.96,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 51.0,
+      "hourOk": 38.5,
+      "distGood": 2.0,
+      "distOk": 1.35,
+      "minFare": 13.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "zł mi · iyi",
+  "lines": [
+   "UberX",
+   "56.03 zł",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 1.2110714285714286,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 44.0,
+      "hourOk": 31.0,
+      "distGood": 2.65,
+      "distOk": 1.75,
+      "minFare": 8.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 55.0,
+      "hourOk": 39.5,
+      "distGood": 3.3,
+      "distOk": 2.2,
+      "minFare": 11.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 70.5,
+      "hourOk": 53.0,
+      "distGood": 4.4,
+      "distOk": 3.1,
+      "minFare": 17.5,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "zł mi · kötü",
+  "lines": [
+   "UberX",
+   "18.01 zł",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 1.2110714285714286,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 44.0,
+      "hourOk": 31.0,
+      "distGood": 2.65,
+      "distOk": 1.75,
+      "minFare": 8.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 55.0,
+      "hourOk": 39.5,
+      "distGood": 3.3,
+      "distOk": 2.2,
+      "minFare": 11.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 70.5,
+      "hourOk": 53.0,
+      "distGood": 4.4,
+      "distOk": 3.1,
+      "minFare": 17.5,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "zł km · iyi",
+  "lines": [
+   "UberX",
+   "56.85 zł",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.744,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 44.0,
+      "hourOk": 31.0,
+      "distGood": 1.65,
+      "distOk": 1.1,
+      "minFare": 8.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 55.0,
+      "hourOk": 39.5,
+      "distGood": 2.1,
+      "distOk": 1.3,
+      "minFare": 11.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 70.5,
+      "hourOk": 53.0,
+      "distGood": 2.75,
+      "distOk": 1.85,
+      "minFare": 17.5,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "zł km · kötü",
+  "lines": [
+   "UberX",
+   "17.92 zł",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.744,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 44.0,
+      "hourOk": 31.0,
+      "distGood": 1.65,
+      "distOk": 1.1,
+      "minFare": 8.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 55.0,
+      "hourOk": 39.5,
+      "distGood": 2.1,
+      "distOk": 1.3,
+      "minFare": 11.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 70.5,
+      "hourOk": 53.0,
+      "distGood": 2.75,
+      "distOk": 1.85,
+      "minFare": 17.5,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "kr mi · iyi",
+  "lines": [
+   "UberX",
+   "214.66 kr",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 3.7832142857142856,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 11.0,
+      "distOk": 7.2,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 13.5,
+      "distOk": 9.0,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 18.0,
+      "distOk": 12.5,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "kr mi · kötü",
+  "lines": [
+   "UberX",
+   "65.42 kr",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 3.7832142857142856,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 11.0,
+      "distOk": 7.2,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 13.5,
+      "distOk": 9.0,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 18.0,
+      "distOk": 12.5,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "kr km · iyi",
+  "lines": [
+   "UberX",
+   "217.55 kr",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 2.334,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 6.75,
+      "distOk": 4.5,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 8.55,
+      "distOk": 5.4,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 11.5,
+      "distOk": 7.65,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "kr km · kötü",
+  "lines": [
+   "UberX",
+   "65.24 kr",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 2.334,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 6.75,
+      "distOk": 4.5,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 8.55,
+      "distOk": 5.4,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 11.5,
+      "distOk": 7.65,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "CHF mi · iyi",
+  "lines": [
+   "UberX",
+   "28.02 CHF",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.4564285714285714,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 24.0,
+      "hourOk": 17.0,
+      "distGood": 1.45,
+      "distOk": 0.96,
+      "minFare": 4.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 30.0,
+      "hourOk": 21.5,
+      "distGood": 1.8,
+      "distOk": 1.2,
+      "minFare": 6.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 38.5,
+      "hourOk": 29.0,
+      "distGood": 2.4,
+      "distOk": 1.7,
+      "minFare": 9.6,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "CHF mi · kötü",
+  "lines": [
+   "UberX",
+   "8.44 CHF",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.4564285714285714,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 24.0,
+      "hourOk": 17.0,
+      "distGood": 1.45,
+      "distOk": 0.96,
+      "minFare": 4.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 30.0,
+      "hourOk": 21.5,
+      "distGood": 1.8,
+      "distOk": 1.2,
+      "minFare": 6.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 38.5,
+      "hourOk": 29.0,
+      "distGood": 2.4,
+      "distOk": 1.7,
+      "minFare": 9.6,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "CHF km · iyi",
+  "lines": [
+   "UberX",
+   "28.52 CHF",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.277,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 24.0,
+      "hourOk": 17.0,
+      "distGood": 0.9,
+      "distOk": 0.6,
+      "minFare": 4.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 30.0,
+      "hourOk": 21.5,
+      "distGood": 1.15,
+      "distOk": 0.72,
+      "minFare": 6.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 38.5,
+      "hourOk": 29.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 9.6,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "CHF km · kötü",
+  "lines": [
+   "UberX",
+   "8.37 CHF",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.277,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 24.0,
+      "hourOk": 17.0,
+      "distGood": 0.9,
+      "distOk": 0.6,
+      "minFare": 4.8,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 30.0,
+      "hourOk": 21.5,
+      "distGood": 1.15,
+      "distOk": 0.72,
+      "minFare": 6.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 38.5,
+      "hourOk": 29.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 9.6,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "₹ mi · iyi",
+  "lines": [
+   "UberX",
+   "₹355.70",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 15.139285714285716,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 11.0,
+      "distOk": 7.2,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 13.5,
+      "distOk": 9.0,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 18.0,
+      "distOk": 12.5,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "₹ mi · kötü",
+  "lines": [
+   "UberX",
+   "₹141.74",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 15.139285714285716,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 11.0,
+      "distOk": 7.2,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 13.5,
+      "distOk": 9.0,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 18.0,
+      "distOk": 12.5,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "₹ km · iyi",
+  "lines": [
+   "UberX",
+   "₹358.59",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 9.39,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 6.75,
+      "distOk": 4.5,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 8.55,
+      "distOk": 5.4,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 11.5,
+      "distOk": 7.65,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "₹ km · kötü",
+  "lines": [
+   "UberX",
+   "₹141.55",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 9.39,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 180.0,
+      "hourOk": 125.0,
+      "distGood": 6.75,
+      "distOk": 4.5,
+      "minFare": 36.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 225.0,
+      "hourOk": 160.0,
+      "distGood": 8.55,
+      "distOk": 5.4,
+      "minFare": 45.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 290.0,
+      "hourOk": 215.0,
+      "distGood": 11.5,
+      "distOk": 7.65,
+      "minFare": 72.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "R mi · iyi",
+  "lines": [
+   "UberX",
+   "R162.13",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 4.054285714285714,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 120.0,
+      "hourOk": 84.0,
+      "distGood": 7.2,
+      "distOk": 4.8,
+      "minFare": 24.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 150.0,
+      "hourOk": 110.0,
+      "distGood": 9.0,
+      "distOk": 6.0,
+      "minFare": 30.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 190.0,
+      "hourOk": 145.0,
+      "distGood": 12.0,
+      "distOk": 8.4,
+      "minFare": 48.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "R mi · kötü",
+  "lines": [
+   "UberX",
+   "R54.74",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 4.054285714285714,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 120.0,
+      "hourOk": 84.0,
+      "distGood": 7.2,
+      "distOk": 4.8,
+      "minFare": 24.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 150.0,
+      "hourOk": 110.0,
+      "distGood": 9.0,
+      "distOk": 6.0,
+      "minFare": 30.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 190.0,
+      "hourOk": 145.0,
+      "distGood": 12.0,
+      "distOk": 8.4,
+      "minFare": 48.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "R km · iyi",
+  "lines": [
+   "UberX",
+   "R164.06",
+   "★ 4.95",
+   "4 min (1.9 km) away",
+   "Main St, Springfield",
+   "24 min (15.4 km) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 2.508,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 120.0,
+      "hourOk": 84.0,
+      "distGood": 4.5,
+      "distOk": 3.0,
+      "minFare": 24.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 150.0,
+      "hourOk": 110.0,
+      "distGood": 5.7,
+      "distOk": 3.6,
+      "minFare": 30.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 190.0,
+      "hourOk": 145.0,
+      "distGood": 7.5,
+      "distOk": 5.1,
+      "minFare": 48.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "R km · kötü",
+  "lines": [
+   "UberX",
+   "R54.62",
+   "★ 4.71",
+   "14 min (10.3 km) away",
+   "Oak Ave, Springfield",
+   "11 min (7.7 km) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 2.508,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 120.0,
+      "hourOk": 84.0,
+      "distGood": 4.5,
+      "distOk": 3.0,
+      "minFare": 24.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 150.0,
+      "hourOk": 110.0,
+      "distGood": 5.7,
+      "distOk": 3.6,
+      "minFare": 30.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 190.0,
+      "hourOk": 145.0,
+      "distGood": 7.5,
+      "distOk": 5.1,
+      "minFare": 48.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "seçici + gizli maliyet · iyi",
+  "lines": [
+   "UberX",
+   "$44.92",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 10.0,
+    "deadheadPct": 100.0,
+    "tipPct": 20.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "picky",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "seçici + gizli maliyet · kötü",
+  "lines": [
+   "UberX",
+   "$11.58",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 10.0,
+    "deadheadPct": 100.0,
+    "tipPct": 20.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "picky",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "dar sınırlar · iyi",
+  "lines": [
+   "UberX",
+   "$28.75",
+   "★ 4.98",
+   "2 min (0.5 mi) away",
+   "Main St, Springfield",
+   "13 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 25.0,
+      "maxPickupDist": 0.5,
+      "maxPickupMin": 2.0,
+      "maxTotalMin": 15.0,
+      "minRating": 4.98,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "dar sınırlar · kötü",
+  "lines": [
+   "UberX",
+   "$6.50",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 25.0,
+      "maxPickupDist": 0.5,
+      "maxPickupMin": 2.0,
+      "maxTotalMin": 15.0,
+      "minRating": 4.98,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "brüt, biri yeter · iyi",
+  "lines": [
+   "UberX",
+   "$18.63",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": false,
+      "matchAll": false,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "brüt, biri yeter · kötü",
+  "lines": [
+   "UberX",
+   "$4.50",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": false,
+      "matchAll": false,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "yalnız mesafe · iyi",
+  "lines": [
+   "UberX",
+   "$53.38",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 4.0,
+      "distOk": 3.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": false,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "yalnız mesafe · kötü",
+  "lines": [
+   "UberX",
+   "$22.16",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 4.0,
+      "distOk": 3.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": false,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ },
+ {
+  "name": "Uber hedefi ayrı · iyi",
+  "lines": [
+   "UberX",
+   "$35.90",
+   "★ 4.95",
+   "4 min (1.2 mi) away",
+   "Main St, Springfield",
+   "24 min (9.6 mi) trip",
+   "Airport Rd, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {
+       "uber": {
+        "hourGood": 60.0,
+        "hourOk": 50.0,
+        "minFare": 9.0
+       }
+      }
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "good"
+ },
+ {
+  "name": "Uber hedefi ayrı · kötü",
+  "lines": [
+   "UberX",
+   "$8.72",
+   "★ 4.71",
+   "14 min (6.4 mi) away",
+   "Oak Ave, Springfield",
+   "11 min (4.8 mi) trip",
+   "Lake Dr, Springfield",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "lang": "en",
+   "reader": "accessibility",
+   "consent": false,
+   "costs": {
+    "perDist": 0.2978571428571428,
+    "extraMin": 0.0,
+    "deadheadPct": 0.0,
+    "tipPct": 0.0
+   },
+   "profiles": [
+    {
+     "id": "relaxed",
+     "name": "relaxed",
+     "rules": {
+      "hourGood": 20.0,
+      "hourOk": 14.0,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 4.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    },
+    {
+     "id": "balanced",
+     "name": "balanced",
+     "rules": {
+      "hourGood": 25.0,
+      "hourOk": 18.0,
+      "distGood": 1.5,
+      "distOk": 1.0,
+      "minFare": 5.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {
+       "uber": {
+        "hourGood": 60.0,
+        "hourOk": 50.0,
+        "minFare": 9.0
+       }
+      }
+     }
+    },
+    {
+     "id": "picky",
+     "name": "picky",
+     "rules": {
+      "hourGood": 32.0,
+      "hourOk": 24.0,
+      "distGood": 2.0,
+      "distOk": 1.4,
+      "minFare": 8.0,
+      "maxPickupDist": 0.0,
+      "maxPickupMin": 0.0,
+      "maxTotalMin": 0.0,
+      "minRating": 0.0,
+      "useHour": true,
+      "useDist": true,
+      "net": true,
+      "matchAll": true,
+      "rejectMultiStop": false,
+      "avoid": [],
+      "prefer": [],
+      "platforms": {}
+     }
+    }
+   ],
+   "activeProfile": "balanced",
+   "autoProfile": false,
+   "disabledPlatforms": [],
+   "hud": {
+    "metrics": [
+     "netHour",
+     "netDist",
+     "total"
+    ],
+    "scale": 1.0,
+    "seconds": 0,
+    "reason": true,
+    "map": true,
+    "notify": false
+   },
+   "voice": {
+    "enabled": true,
+    "numbers": true,
+    "reason": true,
+    "only": "all",
+    "rate": 1.0
+   },
+   "mileage": true,
+   "liveActivity": true,
+   "screenshots": false,
+   "maxShots": 200,
+   "strings": {}
+  },
+  "verdict": "bad"
+ }
+]

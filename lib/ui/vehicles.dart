@@ -30,7 +30,7 @@ void changeUnit(Settings s, String unit) {
   for (final v in s.vehicles) {
     // Benzinli: mpg ↔ L/100 km, galon ↔ litre. Elektrikli: mi/kWh ↔ kWh/100 km, kWh fiyatı aynı.
     if (v.economy > 0) v.economy = ((v.kind == 'ev' ? 62.1371 : 235.215) / v.economy * 10).round() / 10;
-    if (v.kind == 'gas') v.energyPrice = ((toKm ? v.energyPrice / 3.785412 : v.energyPrice * 3.785412) * 100).round() / 100;
+    if (v.kind == 'gas') v.energyPrice = ((toKm ? v.energyPrice / litersPerGallon : v.energyPrice * litersPerGallon) * 100).round() / 100;
     v.upkeep = per(v.upkeep); v.wear = per(v.wear); v.monthlyDist = (dist(v.monthlyDist) / 10).round() * 10;
   }
   s.unit = unit;
@@ -49,7 +49,7 @@ class CurrencyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.watch<AppState>();
-    return ChoiceRow<String>(title: 'set.currency'.tr(), help: 'set.currency.b'.tr(), value: a.s.currency, options: {for (final c in {...currencies, a.s.currency}) c: c}, onChanged: (v) => a.update((s) => s.currency = v));
+    return ChoiceRow<String>(title: 'set.currency'.tr(), help: 'set.currency.b'.tr(), value: a.s.currency, options: {for (final c in {...currencies, a.s.currency}) c: c}, onChanged: (v) => a.update((s) => changeCurrency(s, v)));
   }
 }
 
@@ -65,20 +65,23 @@ class VehicleForm extends StatelessWidget {
     String per(double x) => '${money(x, cur)}/$u';
     void set(void Function() f) { f(); onChanged(v); }
     final ev = v.kind == 'ev';
+    final k = moneyScale(cur);
+    // Birleşik Krallık: mil kullanılır ama yakıt litreyle satılır, mpg de İngiliz galonuyladır.
+    final uk = mi && cur == '£', perGal = uk ? litersPerGallon : 1.0, mpg = uk ? 1.20095 : 1.0;
+    double top(double base, double value) => (base * k > value ? base * k : value * 1.5).ceilToDouble();
     return Section(note: 'car.total'.tr(args: ['${money(v.costPerDist(mi), cur)}/$u']), children: [
       ChoiceRow<String>(title: 'car.kind'.tr(), value: v.kind, options: {for (final k in ['gas', 'ev', 'none']) k: 'car.$k'.tr()}, onChanged: (k) => set(() {
         if (k == v.kind) return;
         v.kind = k;
-        if (k == 'gas') { v.economy = mi ? 28 : 8.4; v.energyPrice = mi ? 3.3 : 1.6; }
-        if (k == 'ev') { v.economy = mi ? 3.5 : 18; v.energyPrice = 0.25; }
+        if (k != 'none') { v.economy = defaultEconomy(mi, ev: k == 'ev'); v.energyPrice = defaultEnergyPrice(cur, mi, ev: k == 'ev'); }
       })),
-      if (v.kind == 'gas') NumberRow(title: 'car.economy'.tr(), help: 'car.economy.b'.tr(), value: v.economy, min: mi ? 8 : 3, max: mi ? 60 : 25, step: mi ? 1 : .1, format: (x) => '${num1(x)} ${mi ? 'mpg' : 'L/100 km'}', onChanged: (x) => set(() => v.economy = x)),
+      if (v.kind == 'gas') NumberRow(title: 'car.economy'.tr(), help: 'car.economy.b'.tr(), value: v.economy * mpg, min: mi ? 8 : 3, max: mi ? 70 : 25, step: mi ? 1 : .1, format: (x) => '${num1(x)} ${mi ? 'mpg' : 'L/100 km'}', onChanged: (x) => set(() => v.economy = x / mpg)),
       if (ev) NumberRow(title: 'car.evEconomy'.tr(), value: v.economy, min: mi ? 1.5 : 10, max: mi ? 6 : 35, step: mi ? .1 : .5, format: (x) => '${num1(x)} ${mi ? 'mi/kWh' : 'kWh/100 km'}', onChanged: (x) => set(() => v.economy = x)),
-      if (v.kind != 'none') NumberRow(title: (ev ? 'car.electricity' : 'car.fuel').tr(), help: ev ? 'car.electricity.b'.tr() : null, value: v.energyPrice, min: 0, max: ev ? 1 : (mi ? 7 : 3), step: .01, format: (x) => '${money(x, cur)}/${ev ? 'kWh' : (mi ? 'gal' : 'L')}', onChanged: (x) => set(() => v.energyPrice = x)),
+      if (v.kind != 'none') NumberRow(title: (ev ? 'car.electricity' : 'car.fuel').tr(), help: ev ? 'car.electricity.b'.tr() : null, value: v.energyPrice / (ev ? 1 : perGal), min: 0, max: top(ev ? 1 : (mi && !uk ? 7 : 3), v.energyPrice / (ev ? 1 : perGal)), step: k >= 5 ? .1 : .01, format: (x) => '${money(x, cur)}/${ev ? 'kWh' : (mi && !uk ? 'gal' : 'L')}', onChanged: (x) => set(() => v.energyPrice = x * (ev ? 1 : perGal))),
       if (!simple) ...[
-        NumberRow(title: 'car.upkeep'.tr(), help: 'car.upkeep.b'.tr(), value: v.upkeep, min: 0, max: .4, step: .01, format: per, onChanged: (x) => set(() => v.upkeep = x)),
-        NumberRow(title: 'car.wear'.tr(), help: 'car.wear.b'.tr(), value: v.wear, min: 0, max: .5, step: .01, format: per, onChanged: (x) => set(() => v.wear = x)),
-        NumberRow(title: 'car.monthly'.tr(), help: 'car.monthly.b'.tr(), value: v.monthly, min: 0, max: 1500, step: 10, format: (x) => money(x, cur, digits: 0), zero: 'common.off'.tr(), onChanged: (x) => set(() => v.monthly = x)),
+        NumberRow(title: 'car.upkeep'.tr(), help: 'car.upkeep.b'.tr(), value: v.upkeep, min: 0, max: .4 * k, step: k >= 5 ? .1 : .01, format: per, onChanged: (x) => set(() => v.upkeep = x)),
+        NumberRow(title: 'car.wear'.tr(), help: 'car.wear.b'.tr(), value: v.wear, min: 0, max: .5 * k, step: k >= 5 ? .1 : .01, format: per, onChanged: (x) => set(() => v.wear = x)),
+        NumberRow(title: 'car.monthly'.tr(), help: 'car.monthly.b'.tr(), value: v.monthly, min: 0, max: 1500 * k, step: k >= 5 ? 100 : 10, format: (x) => money(x, cur, digits: 0), zero: 'common.off'.tr(), onChanged: (x) => set(() => v.monthly = x)),
         if (v.monthly > 0) NumberRow(title: 'car.monthlyDist'.tr(), value: v.monthlyDist, min: 200, max: 8000, step: 100, format: (x) => '${num1(x)} $u', onChanged: (x) => set(() => v.monthlyDist = x)),
       ],
     ]);
@@ -100,7 +103,7 @@ class VehiclesPage extends StatelessWidget {
         ListTile(leading: const Icon(Icons.add), title: Text('car.add'.tr()), onTap: () async {
           final n = await askText(context, 'car.name'.tr());
           if (n == null || n.isEmpty) return;
-          final v = Vehicle(id: 'v${DateTime.now().millisecondsSinceEpoch}', name: n, economy: s.miles ? 28 : 8.4, energyPrice: s.miles ? 3.3 : 1.6, upkeep: s.miles ? .08 : .05, wear: s.miles ? .1 : .06);
+          final v = defaultVehicle('v${DateTime.now().millisecondsSinceEpoch}', n, miles: s.miles, currency: s.currency);
           await a.update((s) { s.vehicles.add(v); s.activeVehicle = v.id; });
           if (context.mounted) context.go(_VehiclePage(v.id));
         }),

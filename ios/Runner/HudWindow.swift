@@ -18,15 +18,15 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
     func start(in window: UIWindow?, idle: String) {
         self.idle = idle
         guard Self.supported, let root = window?.rootViewController?.view else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
-        if host == nil {
+        Sound.idle()
+        if host == nil, let above = root.superview {
             let v = UIView(frame: CGRect(x: 0, y: 0, width: 64, height: 23))
             layer.frame = v.bounds; layer.videoGravity = .resizeAspect
             v.layer.addSublayer(layer); v.isUserInteractionEnabled = false
-            root.superview?.insertSubview(v, belowSubview: root)   // Arayüzün arkasında durur; sistem katmanın pencerede olmasını ister.
+            above.insertSubview(v, belowSubview: root)   // Arayüzün arkasında durur; sistem katmanın pencerede olmasını ister.
             host = v
         }
+        guard host != nil else { return }   // Pencere henüz hazır değil; uygulama öne gelince yeniden denenir.
         if controller == nil {
             let c = AVPictureInPictureController(contentSource: .init(sampleBufferDisplayLayer: layer, playbackDelegate: self))
             c.delegate = self
@@ -39,6 +39,7 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.draw() }
     }
 
+    var ready: Bool { controller != nil }
     func open() { controller?.startPictureInPicture() }
 
     func stop() {
@@ -47,7 +48,7 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
         host?.removeFromSuperview(); host = nil
         card = nil
         layer.flushAndRemoveImage()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Sound.off()
     }
 
     func show(_ c: [String: Any]?) { card = c; draw() }
@@ -67,13 +68,17 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
     func image() -> UIImage {
         let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
         return UIGraphicsImageRenderer(size: size, format: f).image { _ in
-            func text(_ s: String, _ pt: CGFloat, _ w: UIFont.Weight, _ c: UIColor, _ r: CGRect, _ a: NSTextAlignment = .left) {
+            func text(_ s: String, _ size: CGFloat, _ w: UIFont.Weight, _ c: UIColor, _ r: CGRect, _ a: NSTextAlignment = .left) {
                 let p = NSMutableParagraphStyle(); p.alignment = a; p.lineBreakMode = .byTruncatingTail
+                // Sığmayan yazı kesilmez, küçülür.
+                let wide = (s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: w)]).width
+                let pt = wide > r.width ? max(size * 0.6, size * r.width / wide - 0.5) : size
                 (s as NSString).draw(in: r, withAttributes: [.font: UIFont.systemFont(ofSize: pt, weight: w), .foregroundColor: c, .paragraphStyle: p])
             }
             guard let c = card else {
-                UIColor.white.setFill(); UIRectFill(CGRect(origin: .zero, size: size))
-                text(idle, 40, .semibold, Self.color(nil), CGRect(x: 20, y: 88, width: size.width - 40, height: 60), .center)
+                let dark = host?.traitCollection.userInterfaceStyle == .dark
+                (dark ? UIColor(red: 0.09, green: 0.13, blue: 0.18, alpha: 1) : .white).setFill(); UIRectFill(CGRect(origin: .zero, size: size))
+                text(idle, 40, .semibold, dark ? UIColor(white: 0.85, alpha: 1) : Self.color(nil), CGRect(x: 20, y: 88, width: size.width - 40, height: 60), .center)
                 return
             }
             Self.color(c["verdict"] as? String).setFill(); UIRectFill(CGRect(origin: .zero, size: size))

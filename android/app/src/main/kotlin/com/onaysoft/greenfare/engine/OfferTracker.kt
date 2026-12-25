@@ -18,7 +18,7 @@ sealed class TrackerEvent {
 
 /** Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler. */
 class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toString() }) {
-    private class Seen(var offer: Offer, val id: String, val first: Long, var last: Long, val onTripBefore: Boolean, var accepted: Boolean = false)
+    private class Seen(var offer: Offer, val id: String, val first: Long, var last: Long, val onTripBefore: Boolean, var accepted: Boolean = false, var newFare: Double = 0.0)
 
     private var current: Seen? = null
     private val recent = ArrayList<Seen>()
@@ -36,6 +36,9 @@ class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toStri
         current = null
     }
 
+    /** Teklif okunamadı ama hâlâ ekranda. */
+    fun touch(now: Long) { current?.last = now }
+
     fun feed(o: Offer?, onTrip: Boolean, now: Long): TrackerEvent? {
         if (o == null) {
             val c = current
@@ -51,10 +54,14 @@ class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toStri
             return null
         }
         current?.let { c ->
-            val misread = now - c.first < 2500 && o.totalMin != null && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
-            if (same(c.offer, o) || misread) {
+            // Süre ve mesafe birebir aynıysa aynı yolculuktur. Değişen ücret kart açılırken hemen, sonrasında iki kez üst üste okununca kabul edilir.
+            val trip = o.totalMin != null && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            if (same(c.offer, o) || trip) {
                 c.last = now
-                val better = o.completeness > c.offer.completeness || (misread && abs(o.fare - c.offer.fare) >= 0.005)
+                val other = abs(o.fare - c.offer.fare) >= 0.005
+                val sure = now - c.first < 2500 || abs(o.fare - c.newFare) < 0.005
+                c.newFare = if (other) o.fare else 0.0
+                val better = if (other) sure else o.completeness > c.offer.completeness
                 if (better) c.offer = o
                 return if (better) TrackerEvent.Update(c.id) else null
             }

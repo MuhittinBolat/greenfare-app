@@ -115,7 +115,7 @@ public struct Config {
                 guard let s = p["schedule"] as? [String: Any], let days = s["days"] as? [Int],
                       let from = (s["from"] as? NSNumber)?.intValue, let to = (s["to"] as? NSNumber)?.intValue else { continue }
                 let prev = weekday == 1 ? 7 : weekday - 1
-                let hit = from <= to
+                let hit = from < to
                     ? days.contains(weekday) && minute >= from && minute < to
                     : (days.contains(weekday) && minute >= from) || (days.contains(prev) && minute < to)
                 if hit { return (p["name"] as? String ?? "", p["rules"] as? [String: Any] ?? [:]) }

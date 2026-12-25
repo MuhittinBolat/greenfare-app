@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "action": "^(accept|accept (trip|ride|offer|order|orders|delivery|batch|request|block)|tap to accept|match|match (trip|ride)|confirm|aceptar|aceptar (viaje|pedido|oferta)|emparejar|confirmar|aceitar|aceitar (viagem|corrida|pedido)|selecionar|accepter|kabul et|eşleş|onayla)$",
-  "money": "(?<![\\d.,+\\-−])(US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|A\\$|R\\$|\\$|£|€|₺)\\s?(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)(?!\\d)",
-  "moneySuffix": "(?<![\\d.,+\\-−$£€₺])(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)\\s?(€|₺|TL|MAD|zł|lei)(?![a-z])",
+  "action": "^(accept|accept (trip|ride|offer|order|orders|delivery|batch|request|block)|tap to accept|(swipe|slide) to accept|add to route|match|match (trip|ride)|confirm|aceptar|aceptar (viaje|pedido|oferta)|(toca|desliza) para aceptar|emparejar|confirmar|aceitar|aceitar (viagem|corrida|pedido|oferta)|(toque|deslize) para aceitar|selecionar|accepter|akzeptieren|annehmen|accetta|akceptuj|acceptă|acceptera|godta|kabul et|kabul etmek için (dokun|kaydır).*|eşleş|onayla)$",
+  "money": "(?<![\\d.,+\\-−\\p{L}])(US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|A\\$|R\\$|\\$|£|€|₺|₹|CHF|PLN|SEK|NOK|DKK|kr\\.?|R(?=\\d+[.,]\\d{2}(?!\\d)))\\s?(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)(?!\\d)",
+  "moneySuffix": "(?<![\\d.,+\\-−$£€₺₹])(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,6}(?:[.,]\\d{1,2})?)\\s?(€|₺|TL|MAD|zł|PLN|lei|kr|SEK|NOK|DKK|CHF)(?!\\p{L})",
   "farePrefix": "^(total|fare|pay|offer|guaranteed|est\\.?|total fare|tarifa|valor|ücret|at least)?\\s*:?\\s*$",
   "fareSuffixBad": "^\\s*(/|per\\b|por (hora|km|milla)|an? hour|hr\\b|surge|boost|bonus|incentive|toll|included|inclu[ií]d|extra|more\\b|off\\b|tip\\b|tips\\b|propina|(est\\.?|estimated|expected) tip|batch earnings|peak|promo|quest|today|this week|de gorjeta)",
   "duration": "(?<![\\d.,:+])(?:(\\d{1,2})\\s*(?:hours|hour|hrs|hr|horas|hora|heures|heure|saat|sa|h)(?![a-zçğıöşü])\\.?\\s*(?:(\\d{1,3})\\s*(?:minutes|minutos|minute|minuto|mins|min|dakika|dk|m)(?![a-zçğıöşü]))?|(\\d{1,3})\\s*(?:minutes|minutos|minute|minuto|mins|min|dakika|dk|m)(?![a-zçğıöşü]))\\.?",
@@ -25,7 +25,8 @@
   "shared": "\\bshared?\\b|compartid|compartilhad",
   "reserved": "\\breserv|scheduled|programad|agendad",
   "meta": "^(exclusive|exclusivo|verified|verificado|accept.*|decline|reject|match|confirm|x|vip|new|total|asap.*|shopping|shop.*|customer drop-?off|drop-?off|pick-?up|drop off photo|cash|leave at door|hand it to.*)$|perk|included|\\d\\+\\s*min|inclu[ií]d|guarantee|multiple|\\bstops?\\b|paradas?|long trip|wait time|drop-?offs?\\b|\\d+ orders?|est\\. rate|/\\s?(active )?(hr|h|hour|km|mi)\\b|surge|bonus|boost|estimated|\\btip\\b|\\bpts\\b|points",
-  "onTrip": "^(picking up\\b.*|pick up [A-Z].*|start (trip|ride|uberx|comfort|delivery)|slide to .*|swipe to .*|navigate|heading to .*|on the way to .*|arrived?|arrive at (pickup|store)|confirm (pickup|arrival)|directions|dropping off .*|recogiendo a .*|iniciar (viaje|viagem|corrida)|a caminho.*|buscando .*)$",
+  "onTrip": "^(picking up\\b.*|dropping off .*|start (trip|ride|uberx|comfort|delivery)|(slide|swipe) to (?:start|begin|pick|arrive|confirm|complete|drop|finish|end)\\b.*|arrive at (pickup|store)|confirm (pickup|arrival)|recogiendo a .*|dejando a .*|iniciar (viaje|viagem|corrida)|desliza para (iniciar|recoger|terminar|finalizar|completar).*|deslize para (iniciar|buscar|finalizar|encerrar).*|yolculuğu (başlat|bitir)|(başlatmak|almak|bitirmek) için kaydır.*|yolcuyu al.*)$",
+  "onTripApp": "^(pick up [A-Z].*|(slide|swipe) to (?!accept|unlock|answer|power|schedule|view|refresh|cancel).*|navigate|heading to .*|on the way to .*|arrived?|directions|a caminho.*|en camino a .*|buscando (?!viaj|viag|corrid|pedid|solicit|entreg|ofert|m[aá]s\\b|passag|pasaj).*|yol tarifi|vardım)$",
   "products": [
     {"re": "^(uber\\s?x\\s?share|uber\\s?x\\s?priority|uber\\s?xl|uber\\s?x|uber comfort electric|comfort electric|uber comfort|uber black suv|black suv|uber black|uber green|uber pet|uber premier|premier|uber share|uber moto|uber flash|uber connect|uber reserve)\\b", "platform": "uber", "kind": "ride"},
     {"re": "^(comfort|black|green|pet|share|connect|wav|assist|xl|exec)$", "platform": "uber", "kind": "ride"},

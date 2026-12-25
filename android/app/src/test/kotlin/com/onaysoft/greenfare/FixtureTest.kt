@@ -56,13 +56,37 @@ class FixtureTest {
             val steps = c.getJSONArray("steps")
             for (i in 0 until steps.length()) {
                 val s = steps.getJSONObject(i); val lines = s.lines()
-                val n = when (t.feed(parser.parse(lines), parser.isOnTrip(lines), s.getLong("t"))) {
+                val n = when (t.feed(parser.parse(lines), parser.isOnTrip(lines, s.optString("source").ifEmpty { null }), s.getLong("t"))) {
                     is TrackerEvent.New -> "new"; is TrackerEvent.Update -> "update"; is TrackerEvent.Again -> "again"
                     is TrackerEvent.Gone -> "gone"; is TrackerEvent.Accepted -> "accepted"; null -> null
                 }
                 assertEquals("${c.getString("name")} @${s.getLong("t")}", if (s.isNull("event")) null else s.getString("event"), n)
             }
         }
+    }
+
+    /** Uygulamadaki örnek teklifler (Flutter üretir) kullanıcının hedefine göre gerçekten iyi ve kötü çıkmalı. */
+    @Test fun practice() {
+        for (c in load("practice")) {
+            val o = parser.parse(c.lines(), "com.ubercab.driver") ?: throw AssertionError(c.getString("name"))
+            val e = OfferEvaluator.evaluate(o, Config(c.getJSONObject("config")), 5, 720)
+            assertEquals("${c.getString("name")} ${c.getJSONArray("lines")} ${e.reasons}", c.getString("verdict"), e.verdict)
+        }
+    }
+
+    /** Kart ücretin üstünü kapatsa da aynı yol ve kabul düğmesi duruyorsa teklif sürüyor sayılır. */
+    @Test fun still() {
+        fun l(vararg s: String) = s.map { TextLine(it) }
+        val o = parser.parse(l("UberX", "$20.00", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Airport Rd", "Accept"))!!
+        assertTrue(parser.isStill(l("UberX", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Accept"), o))
+        assertFalse("düğme yok", parser.isStill(l("4 min (1.0 mi)", "Oak Ave"), o))
+        assertFalse("başka teklif", parser.isStill(l("UberX", "7 min (2.0 mi)", "Elm St", "11 min (3.0 mi)", "Accept"), o))
+    }
+
+    @Test fun words() {
+        for ((a, b) in listOf("KADIKÖY İSTASYON" to "kadıköy", "Kadıköy istasyonu Istasyon" to "İSTASYON", "Calle Málaga" to "malaga", "Łódź" to "łódź"))
+            assertTrue("$a · $b", OfferEvaluator.containsWord(OfferEvaluator.fold(a), OfferEvaluator.fold(b)))
+        assertFalse(OfferEvaluator.containsWord(OfferEvaluator.fold("Oakland Ave"), OfferEvaluator.fold("Oak")))
     }
 
     @Test fun mileage() {

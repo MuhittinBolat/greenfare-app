@@ -54,8 +54,8 @@ class _HiddenPage extends StatelessWidget {
     return Page(title: 'set.hidden'.tr(), children: [
       Section(note: 'hidden.note'.tr(), children: [
         NumberRow(title: 'hidden.extra'.tr(), help: 'hidden.extra.b'.tr(), value: s.extraMin, min: 0, max: 20, step: 1, zero: off, format: (v) => '${num1(v)} ${'unit.min'.tr()}', onChanged: (v) => a.update((s) => s.extraMin = v)),
-        NumberRow(title: 'hidden.deadhead'.tr(), help: 'hidden.deadhead.b'.tr(), value: s.deadheadPct, min: 0, max: 100, step: 5, zero: off, format: (v) => '%${num1(v)}', onChanged: (v) => a.update((s) => s.deadheadPct = v)),
-        NumberRow(title: 'hidden.tip'.tr(), help: 'hidden.tip.b'.tr(), value: s.tipPct, min: 0, max: 40, step: 1, zero: off, format: (v) => '%${num1(v)}', onChanged: (v) => a.update((s) => s.tipPct = v)),
+        NumberRow(title: 'hidden.deadhead'.tr(), help: 'hidden.deadhead.b'.tr(), value: s.deadheadPct, min: 0, max: 100, step: 5, zero: off, format: percent, onChanged: (v) => a.update((s) => s.deadheadPct = v)),
+        NumberRow(title: 'hidden.tip'.tr(), help: 'hidden.tip.b'.tr(), value: s.tipPct, min: 0, max: 40, step: 1, zero: off, format: percent, onChanged: (v) => a.update((s) => s.tipPct = v)),
       ]),
     ]);
   }
@@ -90,10 +90,10 @@ class _CardPage extends StatelessWidget {
         SwitchRow(title: 'card.reason'.tr(), value: s.hudReason, onChanged: (v) => a.update((s) => s.hudReason = v)),
       ]),
       Section(title: 'card.look'.tr(), note: (ios ? 'card.ios' : 'card.drag').tr(), children: [
-        if (!ios) NumberRow(title: 'card.size'.tr(), value: s.hudScale, min: .8, max: 1.8, step: .1, format: (v) => '%${(v * 100).round()}', onChanged: (v) => a.update((s) => s.hudScale = v)),
+        if (!ios) NumberRow(title: 'card.size'.tr(), value: s.hudScale, min: .8, max: 1.8, step: .1, format: (v) => percent(v * 100), onChanged: (v) => a.update((s) => s.hudScale = v)),
         NumberRow(title: 'card.seconds'.tr(), help: 'card.seconds.b'.tr(), value: s.hudSeconds.toDouble(), min: 0, max: 30, step: 1, zero: 'card.whole'.tr(), format: (v) => '${v.round()} ${'unit.s'.tr()}', onChanged: (v) => a.update((s) => s.hudSeconds = v.round())),
         if (!ios) SwitchRow(title: 'card.map'.tr(), help: 'card.map.b'.tr(), value: s.hudMap, onChanged: (v) => a.update((s) => s.hudMap = v)),
-        if (!ios) SwitchRow(title: 'card.notify'.tr(), help: 'card.notify.b'.tr(), value: s.hudNotify, onChanged: (v) => a.update((s) => s.hudNotify = v)),
+        SwitchRow(title: 'card.notify'.tr(), help: 'card.notify.b'.tr(), value: s.hudNotify, onChanged: (v) => a.update((s) => s.hudNotify = v)),
         if (ios) SwitchRow(title: 'card.live'.tr(), help: 'card.live.b'.tr(), value: s.liveActivity, onChanged: (v) => a.update((s) => s.liveActivity = v)),
         if (!ios) ListTile(leading: const Icon(Icons.restart_alt), title: Text('card.reset'.tr()), onTap: () { a.native.resetHud(); context.toast('common.done'.tr()); }),
       ]),
@@ -131,8 +131,8 @@ class _VoicePage extends StatelessWidget {
           ChoiceRow<String>(title: 'voice.only'.tr(), value: s.voiceOnly, options: {for (final k in ['all', 'notbad', 'good']) k: 'voice.only.$k'.tr()}, onChanged: (v) => a.update((s) => s.voiceOnly = v)),
           SwitchRow(title: 'voice.numbers'.tr(), help: 'voice.numbers.b'.tr(), value: s.voiceNumbers, onChanged: (v) => a.update((s) => s.voiceNumbers = v)),
           SwitchRow(title: 'voice.reason'.tr(), help: 'voice.reason.b'.tr(), value: s.voiceReason, onChanged: (v) => a.update((s) => s.voiceReason = v)),
-          NumberRow(title: 'voice.rate'.tr(), value: s.voiceRate, min: .7, max: 1.5, step: .1, format: (v) => '%${(v * 100).round()}', onChanged: (v) => a.update((s) => s.voiceRate = v)),
-          ListTile(leading: const Icon(Icons.play_arrow), title: Text('voice.try'.tr()), onTap: () { context.toast('practice.running'.tr()); a.runPractice(true); }),
+          NumberRow(title: 'voice.rate'.tr(), value: s.voiceRate, min: .7, max: 1.5, step: .1, format: (v) => percent(v * 100), onChanged: (v) => a.update((s) => s.voiceRate = v)),
+          ListTile(leading: const Icon(Icons.play_arrow), title: Text('voice.try'.tr()), onTap: () => tryPractice(context, a, true)),
         ],
       ]),
     ]);
@@ -146,8 +146,8 @@ class _WorkPage extends StatelessWidget {
     final a = context.watch<AppState>(), s = a.s, cur = s.currency, off = 'common.off'.tr();
     return Page(title: 'set.work'.tr(), children: [
       Section(title: 'work.goals'.tr(), children: [
-        NumberRow(title: 'work.day'.tr(), value: s.goalDay, min: 0, max: 600, step: 10, zero: off, format: (v) => money(v, cur, digits: 0), onChanged: (v) => a.update((s) => s.goalDay = v)),
-        NumberRow(title: 'work.week'.tr(), value: s.goalWeek, min: 0, max: 3000, step: 50, zero: off, format: (v) => money(v, cur, digits: 0), onChanged: (v) => a.update((s) => s.goalWeek = v)),
+        NumberRow(title: 'work.day'.tr(), value: s.goalDay, min: 0, max: 600 * moneyScale(cur), step: moneyScale(cur) >= 5 ? 100 : 10, zero: off, format: (v) => money(v, cur, digits: 0), onChanged: (v) => a.update((s) => s.goalDay = v)),
+        NumberRow(title: 'work.week'.tr(), value: s.goalWeek, min: 0, max: 3000 * moneyScale(cur), step: moneyScale(cur) >= 5 ? 500 : 50, zero: off, format: (v) => money(v, cur, digits: 0), onChanged: (v) => a.update((s) => s.goalWeek = v)),
       ]),
       Section(title: 'work.start'.tr(), note: 'work.start.b'.tr(), children: [
         ChoiceRow<int>(title: 'work.startDay'.tr(), value: s.weekStartDay, options: {for (var d = 1; d <= 7; d++) d: dayName(context, d)}, onChanged: (v) { a.update((s) => s.weekStartDay = v); a.touch(); }),
@@ -158,7 +158,7 @@ class _WorkPage extends StatelessWidget {
       ]),
       Section(title: 'work.miles'.tr(), note: 'work.miles.b'.tr(), children: [
         SwitchRow(title: 'work.track'.tr(), value: s.mileage, onChanged: (v) => a.update((s) => s.mileage = v)),
-        NumberRow(title: 'work.rate'.tr(), help: 'work.rate.b'.tr(), value: s.mileRate, min: 0, max: 1.5, step: .005, zero: 'work.rate.auto'.tr(args: [(irsRate(DateTime.now()) * 100).toStringAsFixed(1).replaceAll('.0', '')]), format: (v) => '${money(v, cur, digits: 3)}/mi', onChanged: (v) => a.update((s) => s.mileRate = v)),
+        if (cur == r'$' && s.miles) NumberRow(title: 'work.rate'.tr(), help: 'work.rate.b'.tr(), value: s.mileRate, min: 0, max: 1.5, step: .005, zero: 'work.rate.auto'.tr(args: [(irsRate(DateTime.now()) * 100).toStringAsFixed(1).replaceAll('.0', '')]), format: (v) => '${money(v, cur, digits: 3)}/mi', onChanged: (v) => a.update((s) => s.mileRate = v)),
       ]),
     ]);
   }
@@ -191,7 +191,7 @@ class _StoragePage extends StatelessWidget {
       ]),
       Section(title: 'export.title'.tr(), note: 'export.b'.tr(), children: [
         Builder(builder: (c) => ListTile(leading: const Icon(Icons.table_view_outlined), title: Text('export.offers'.tr()), onTap: () async { final l = await a.store.offers(); if (c.mounted) await shareOffers(c, l); })),
-        Builder(builder: (c) => ListTile(leading: const Icon(Icons.route_outlined), title: Text('export.mileage'.tr()), onTap: () async { final l = await a.store.shifts(); if (c.mounted) await shareMileage(c, l, s.mileRate); })),
+        Builder(builder: (c) => ListTile(leading: const Icon(Icons.route_outlined), title: Text('export.mileage'.tr()), onTap: () async { final l = await a.store.shifts(); if (c.mounted) await shareMileage(c, l, s.mileRate, s.currency == r'$' && s.miles); })),
         Builder(builder: (c) => ListTile(leading: const Icon(Icons.receipt_long_outlined), title: Text('export.entries'.tr()), onTap: () async { final l = await a.store.entries(); if (c.mounted) await shareEntries(c, l, s.currency); })),
       ]),
     ]);
@@ -201,12 +201,15 @@ class _StoragePage extends StatelessWidget {
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
   @override
-  Widget build(BuildContext context) => Page(title: 'about.title'.tr(), children: [
-    Section(title: 'about.privacy'.tr(), children: [for (final (i, k) in [(Icons.visibility_outlined, 'about.reads'), (Icons.location_on_outlined, 'about.location'), (Icons.phone_iphone, 'about.local'), (Icons.wifi_off, 'about.offline'), (Icons.cloud_outlined, 'about.backup'), (Icons.delete_outline, 'about.delete')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
+  Widget build(BuildContext context) {
+    final a = context.watch<AppState>();
+    return Page(title: 'about.title'.tr(), children: [
+    Section(title: 'about.privacy'.tr(), children: [for (final (i, k) in [(Icons.visibility_outlined, a.isIOS || a.s.reader == 'capture' ? 'about.readsScreen' : 'about.reads'), (Icons.location_on_outlined, 'about.location'), (Icons.phone_iphone, 'about.local'), (Icons.wifi_off, 'about.offline'), (Icons.cloud_outlined, 'about.backup'), (Icons.delete_outline, 'about.delete')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
     Section(children: [for (final (i, k) in [(Icons.pan_tool_outlined, 'about.readOnly'), (Icons.handshake_outlined, 'about.notAffiliated'), (Icons.calculate_outlined, 'about.estimate')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
     Section(children: [
       ListTile(leading: const Icon(Icons.replay), title: Text('about.again'.tr()), onTap: () { Navigator.of(context).popUntil((r) => r.isFirst); context.read<AppState>().update((s) => s.onboarded = false); }),
       ListTile(leading: const Icon(Icons.description_outlined), title: Text('about.licenses'.tr()), onTap: () => showLicensePage(context: context, applicationName: 'GreenFare', applicationVersion: '1.0.0')),
     ]),
-  ]);
+    ]);
+  }
 }

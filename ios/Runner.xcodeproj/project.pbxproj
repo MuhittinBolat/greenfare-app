@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0942113065C13C43D4B3B2B9 /* MileMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC5292275122868AEF6704 /* MileMeter.swift */; };
 		0BA39FFB5D2F9F5DA1332057 /* HudWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631029D3D8B2CE72D2F33B72 /* HudWindow.swift */; };
+		0BA39FFB5D2F9F5DA1332A01 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631029D3D8B2CE72D2F33A02 /* Sound.swift */; };
 		149567F876968B8323736648 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5F9E86897725CD5C487CC4B3 /* InfoPlist.strings */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1CBA7EF382C91AE6AC544DBE /* OfferRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886454749EEC7B221E5C90F1 /* OfferRecord.swift */; };
@@ -119,6 +120,7 @@
 		5ACD6D8D32FD5649FACEB943 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		5F6ED8611836121EE1A774D8 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		631029D3D8B2CE72D2F33B72 /* HudWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HudWindow.swift; sourceTree = "<group>"; };
+		631029D3D8B2CE72D2F33A02 /* Sound.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
 		63CDA17B85FA9A7CCF80DDC9 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6D55B398153937A6D6B4F54F /* TextReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextReader.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -265,6 +267,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				631029D3D8B2CE72D2F33B72 /* HudWindow.swift */,
+				631029D3D8B2CE72D2F33A02 /* Sound.swift */,
 				180EB00377B5770641429E48 /* ShiftManager.swift */,
 				FBD28FCF529C435780D9182D /* NativeBridge.swift */,
 				5ACD6D8D32FD5649FACEB943 /* Runner.entitlements */,
@@ -552,6 +555,7 @@
 				CFDA6ED4DE41F00277350692 /* SharedStore.swift in Sources */,
 				68C76ABBF8BD0C108804CBB8 /* ShiftAttributes.swift in Sources */,
 				0BA39FFB5D2F9F5DA1332057 /* HudWindow.swift in Sources */,
+				0BA39FFB5D2F9F5DA1332A01 /* Sound.swift in Sources */,
 				536937CCCF9A8330BF3593F9 /* ShiftManager.swift in Sources */,
 				CAC2A2500B5066840E55866A /* NativeBridge.swift in Sources */,
 			);

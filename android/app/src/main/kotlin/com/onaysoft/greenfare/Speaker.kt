@@ -33,7 +33,7 @@ class Speaker(private val app: Context) {
                 @Deprecated("") override fun onError(id: String?) { audio.abandonAudioFocusRequest(focus) }
                 override fun onStop(id: String?, interrupted: Boolean) { audio.abandonAudioFocusRequest(focus) }
             })
-            pending?.let { say(it.first, it.second) }
+            if (tts != null) pending?.let { say(it.first, it.second) }
             pending = null
         }
     }
@@ -56,7 +56,11 @@ class Speaker(private val app: Context) {
         t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "offer")
     }
 
-    fun stop() { tts?.stop(); tts?.shutdown(); tts = null; ready = false; pending = null }
+    fun stop() {
+        pending = null; ready = false
+        tts?.stop(); tts?.shutdown(); tts = null
+        audio.abandonAudioFocusRequest(focus)   // Cümle yarıda kesilirse müzik kısık kalmasın.
+    }
 }
 
 /** Kart ve ses metinleri. Sözcükler Flutter'dan, seçili dilde gelir. */
@@ -68,6 +72,13 @@ object Phrases {
         return config.strings.optString("r.$key").replace("{w}", word)
     }
 
+    /** Kartta ve seste söylenen nedenler: kararı belirleyen ilk neden ve varsa birden çok durak uyarısı. */
+    fun reasons(e: Evaluation, config: Config): List<String> {
+        val codes = e.reasons.take(1).filterNot { e.verdict == "good" && it.startsWith("no") }.toMutableList()
+        if ("stopsInfo" in e.reasons && "stopsInfo" !in codes) codes.add("stopsInfo")
+        return codes.map { reason(it, config) }.filter { it.isNotEmpty() }
+    }
+
     fun speech(e: Evaluation, config: Config): String {
         val parts = arrayListOf(config.strings.optString("say.${e.verdict}"))
         val net = config.profileIsNet(e)
@@ -75,7 +86,7 @@ object Phrases {
         if (e.verdict != "unsure" && config.voice.optBoolean("numbers", true) && hour != null) {
             parts.add(config.strings.optString("say.hour").replace("{n}", hour.roundToInt().toString()))
         }
-        if (e.verdict != "good" && e.verdict != "unsure" && config.voice.optBoolean("reason", true)) e.reasons.firstOrNull()?.let { parts.add(reason(it, config)) }
+        if (e.verdict != "unsure" && config.voice.optBoolean("reason", true)) parts.addAll(reasons(e, config))
         return parts.filter { it.isNotEmpty() }.joinToString(", ")
     }
 

@@ -61,10 +61,22 @@ object Pipeline {
         val nm = app.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("shift", app.getString(R.string.channel_shift), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel("alert", app.getString(R.string.channel_alert), NotificationManager.IMPORTANCE_HIGH))
-        if (store.shift != null) resume()   // Uygulama vardiya ortasında kapatılmış: kaldığı yerden sürer.
+        nm.createNotificationChannel(NotificationChannel("offer", app.getString(R.string.channel_offer), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        if (store.shift != null) {
+            // Kısa süre önce kapatılmışsa kaldığı yerden sürer. Telefon saatlerce kapalı kaldıysa vardiya son çalıştığı anda bitmiş sayılır.
+            val last = store.alive
+            if (last == 0L || System.currentTimeMillis() - last < RESUME_MS) resume() else closeShift(last)
+        }
     }
 
-    private val usesCapture get() = store.config.raw.optString("reader") == "capture"
+    val usesCapture get() = store.config.raw.optString("reader") == "capture"
+    /** Erişilebilirlikle okumaya kullanıcı açıklama ekranında onay verdi mi? */
+    val consented get() = store.config.raw.optBoolean("consent", false)
+    /** GreenFare'in kendi ekranı önde: yakalama yolunda geçmişteki teklifler yeniden okunmasın. */
+    @Volatile var ownScreen = false
+    private var movedAt = 0L
+    private var reminded = false
+    private var locationOn = false
     private fun s(key: String) = store.config.strings.optString(key)
 
     // Vardiya
@@ -77,31 +89,54 @@ object Pipeline {
     }
 
     private fun resume() {
-        active = true; readerLost = false
+        active = true; readerLost = false; misses = 0; reminded = false; movedAt = System.currentTimeMillis()
+        store.alive = System.currentTimeMillis()
         handler.post { tracker = OfferTracker(); speaker.prepare(store.config) }
-        val mileage = store.config.raw.optBoolean("mileage", true) &&
-            app.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        var foreground = false
-        if (mileage) foreground = try { app.startForegroundService(Intent(app, ShiftService::class.java)); true } catch (_: Exception) { false }
-        // Arka planda konum hizmeti başlatılamadıysa kilometre sayılmaz ama okuma sürer; vardiya bildirimi yine görünür.
-        if (!foreground) app.getSystemService(NotificationManager::class.java).notify(SHIFT_ID, shiftNotification())
+        locationOn = false
+        applyConfig()
+        if (!locationOn) showShift()
         handler.removeCallbacks(watchdog); handler.postDelayed(watchdog, WATCH_MS)
     }
 
-    fun stopShift() {
-        active = false
+    /** Vardiya içinde değişen ayarı ya da izni hemen uygular: konum açılıp kapanır, bırakılan okuma yolu durur. */
+    fun applyConfig() {
+        if (!active) return
+        val want = store.config.raw.optBoolean("mileage", true) &&
+            app.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (want && !locationOn) {
+            locationOn = try { app.startForegroundService(Intent(app, ShiftService::class.java)); true } catch (_: Exception) { false }
+        } else if (!want && locationOn) {
+            locationOn = false; app.stopService(Intent(app, ShiftService::class.java)); showShift()
+        }
+        if (!usesCapture && CaptureService.running) app.stopService(Intent(app, CaptureService::class.java))
+    }
+
+    /** Konum hizmeti yoksa ya da başlatılamadıysa kilometre sayılmaz ama okuma sürer; vardiya bildirimi yine görünür. */
+    private fun showShift() = app.getSystemService(NotificationManager::class.java).notify(SHIFT_ID, shiftNotification())
+    fun locationFailed() { locationOn = false; if (active) showShift() }
+
+    @Synchronized fun stopShift(end: Long = System.currentTimeMillis()) {
+        active = false; locationOn = false
         handler.removeCallbacks(watchdog)
         app.stopService(Intent(app, ShiftService::class.java))
         app.stopService(Intent(app, CaptureService::class.java))
-        store.shift?.let { store.append("shift", it.put("end", System.currentTimeMillis())) }
-        store.shift = null
+        closeShift(end)
         main.post { hud.hide() }
         speaker.stop()
-        app.getSystemService(NotificationManager::class.java).apply { cancel(SHIFT_ID); cancel(ALERT_ID) }
+        app.getSystemService(NotificationManager::class.java).apply { cancel(SHIFT_ID); cancel(ALERT_ID); cancel(OFFER_ID) }
         onChange?.invoke()
     }
 
-    fun addMeters(total: Double) { store.shift?.let { store.shift = it.put("meters", total) } }
+    private fun closeShift(end: Long) {
+        store.shift?.let { store.append("shift", it.put("end", maxOf(end, it.optLong("start")))) }
+        store.shift = null
+    }
+
+    @Synchronized fun addMeters(total: Double) {
+        if (!active) return
+        movedAt = System.currentTimeMillis(); reminded = false
+        store.shift?.let { store.shift = it.put("meters", total) }
+    }
 
     fun shiftNotification(): Notification = Notification.Builder(app, "shift")
         .setSmallIcon(R.drawable.ic_stat).setContentTitle(app.getString(R.string.shift_on)).setOngoing(true)
@@ -121,17 +156,35 @@ object Pipeline {
             // Tek kopma sayılmaz: Android erişilebilirlik hizmetini kısa süre ayırıp geri bağlayabilir.
             misses = if (alive) 0 else misses + 1
             if (misses >= 2 && !readerLost) alertStopped()
+            val now = System.currentTimeMillis()
+            if (now - store.alive > 60_000) store.alive = now
+            if (forgotten(now)) return
             if (alive && readerLost) { readerLost = false; app.getSystemService(NotificationManager::class.java).cancel(ALERT_ID) }
             handler.postDelayed(this, WATCH_MS)
         }
     }
 
+    /** Saatlerdir ne teklif ne hareket var: önce sorulur, sürerse vardiya son hareket anında kapatılır. */
+    private fun forgotten(now: Long): Boolean {
+        val last = maxOf(lastOfferAt, movedAt)
+        if (now - last > IDLE_END_MS) { stopShift(last); return true }
+        if (now - last > IDLE_MS && !reminded) {
+            reminded = true
+            alert(s("idleTitle"), s("idleBody"))
+        }
+        return false
+    }
+
+    private fun alert(title: String, body: String) {
+        val b = Notification.Builder(app, "alert").setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(openApp()).setAutoCancel(true)
+        app.getSystemService(NotificationManager::class.java).notify(ALERT_ID, b.build())
+    }
+
     fun alertStopped() {
         if (!active || readerLost) return
         readerLost = true
-        val n = Notification.Builder(app, "alert").setSmallIcon(R.drawable.ic_stat).setContentTitle(s("stoppedTitle")).setContentText(s("stoppedBody"))
-            .setContentIntent(openApp()).setAutoCancel(true).build()
-        app.getSystemService(NotificationManager::class.java).notify(ALERT_ID, n)
+        alert(s("stoppedTitle"), s("stoppedBody"))
         speaker.say(s("stoppedVoice"), store.config)
         onChange?.invoke()
     }
@@ -139,8 +192,9 @@ object Pipeline {
     // Okuma
 
     /** `package`: ekranın sahibi biliniyorsa paket adı. `heightsKnown` olmayan satırlarda ücret ilk tutardır. */
-    fun onScreen(lines: List<TextLine>, pkg: String?, source: String, shot: (() -> Bitmap?)? = null) {
-        if (!active) return
+    @Synchronized fun onScreen(lines: List<TextLine>, pkg: String?, source: String, tracker: OfferTracker = this.tracker, shot: (() -> Bitmap?)? = null) {
+        val practice = source == "practice"
+        if (!active && !practice) return
         val now = System.currentTimeMillis()
         lastReadAt = now
         val cal = Calendar.getInstance()
@@ -148,25 +202,30 @@ object Pipeline {
         var offer = parser.parse(lines, pkg, minute)
         val config = store.config
         if (offer != null && offer.platform in config.disabled) offer = null
-        val ev = tracker.feed(offer, offer == null && parser.isOnTrip(lines), now)
+        val open = tracker.currentOffer
+        if (offer == null && open != null && parser.isStill(lines, open)) { tracker.touch(now); return }
+        val ev = tracker.feed(offer, offer == null && parser.isOnTrip(lines, pkg), now)
         when (ev) {
             is TrackerEvent.New, is TrackerEvent.Update -> {
                 val o = tracker.currentOffer ?: return
                 val weekday = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1
                 val e = OfferEvaluator.evaluate(o, config, weekday, minute)
-                evaluated = Pair(o, e)
-                lastOfferAt = now
+                // Kart açılırken eksik okunan teklifin kararı sonradan değişebilir; sürücü yalnız ilk sözü duymuş olmasın.
                 val isNew = ev is TrackerEvent.New
+                val changed = !isNew && evaluated?.second?.verdict != e.verdict
+                evaluated = Pair(o, e)
+                if (!practice) { lastOfferAt = now; reminded = false }
                 store.append(if (isNew) "offer" else "update", OfferEvaluator.record(ev.id, now, o, e, config.miles, source))
                 showHud(o, e, config, now)
-                if (isNew) { speaker.offer(e, config); if (config.raw.optBoolean("screenshots", false)) { 
+                if (isNew || changed) { speaker.offer(e, config); if (config.hud.optBoolean("notify", false)) notifyOffer(o, e, config) }
+                if (isNew && !practice && config.raw.optBoolean("screenshots", false)) {
                     // Metin, kart ekrana kayarken de okunabilir; görüntü için kartın yerine oturması beklenir.
                     if (shot != null) saveShot(ev.id, shot()) else handler.postDelayed({ screenshot?.invoke(ev.id) }, 700)
-                } }
+                }
                 onChange?.invoke()
             }
             is TrackerEvent.Again -> evaluated?.let { (o, e) -> showHud(o, e, config, now) }
-            is TrackerEvent.Gone -> main.post { hud.hide() }
+            is TrackerEvent.Gone -> { hudShownAt = 0; main.post { hud.hide() } }
             is TrackerEvent.Accepted -> { store.append("accepted", JSONObject().put("id", ev.id)); onChange?.invoke() }
             null -> {}
         }
@@ -177,9 +236,39 @@ object Pipeline {
         val capture = usesCapture
         main.post { hud.show(o, e, config, if (capture) null else OfferReaderService.instance) }
         val seconds = config.hud.optInt("seconds", 0)
-        // Süre seçilmemişse kart teklifle birlikte kapanır; 60 saniye, okuma koparsa ekranda takılı kalmasın diyedir.
-        handler.postDelayed({ if (hudShownAt == now) main.post { hud.hide() } }, (if (seconds > 0) seconds else 60) * 1000L)
+        handler.postDelayed({ closeHud(now, seconds == 0) }, (if (seconds > 0) seconds else 60) * 1000L)
     }
+
+    /** Süre seçilmemişse kart teklifle birlikte kapanır; dakikada bir bakılır ki okuma koparsa ekranda takılı kalmasın. */
+    private fun closeHud(shown: Long, follow: Boolean) {
+        if (hudShownAt != shown) return
+        if (follow && active && tracker.currentOffer != null && System.currentTimeMillis() - lastReadAt < 5000) handler.postDelayed({ closeHud(shown, true) }, 10_000L)
+        else main.post { hud.hide() }
+    }
+
+    /** Kart yerine ya da yanında bildirim: saat ve araç ekranında da görünür. */
+    private fun notifyOffer(o: Offer, e: Evaluation, config: Config) {
+        val word = config.strings.optString("v.${e.verdict}", e.verdict)
+        val n = Notification.Builder(app, "offer").setSmallIcon(R.drawable.ic_stat).setColor(Hud.color(e.verdict)).setContentIntent(openApp()).setAutoCancel(true)
+            .setContentTitle((listOf(word) + Phrases.reasons(e, config)).joinToString(" · "))
+            .setContentText(Hud.metrics(o, e, config).joinToString("   ") { it.first }).setTimeoutAfter(60_000).build()
+        app.getSystemService(NotificationManager::class.java).notify(OFFER_ID, n)
+    }
+
+    /** Örnek teklif gerçek yoldan geçer (ayrıştırma, karar, kart, ses) ama vardiya açmaz; her basışta baştan başlar. */
+    fun practice(lines: List<TextLine>) {
+        handler.removeCallbacksAndMessages(PRACTICE)
+        val t = OfferTracker()
+        val from = android.os.SystemClock.uptimeMillis()
+        for (i in 0..16) handler.postAtTime({ onScreen(if (i < 12) lines else emptyList(), "com.ubercab.driver", "practice", t) }, PRACTICE, from + i * 500L)
+        handler.postAtTime({ if (!active) speaker.stop() }, PRACTICE, from + 12_000)
+    }
+
+    /** Bu satırlarda teklif var mı? Okuma yolu seçmek içindir; kayıt ve kart üretmez. */
+    fun sees(lines: List<TextLine>, pkg: String?) = parser.parse(lines, pkg) != null
+    fun looksHalf(lines: List<TextLine>) = parser.looksHalf(lines)
+    fun onTrip(lines: List<TextLine>, pkg: String?) = parser.isOnTrip(lines, pkg)
+    val offerOpen get() = tracker.currentOffer != null
 
     /** Yeni ekran olayı gelmese de okuyucu yeniden bakmalı mı? */
     val watching: Boolean get() = tracker.needsMore(System.currentTimeMillis())
@@ -203,5 +292,10 @@ object Pipeline {
     const val SHIFT_ID = 1
     const val ALERT_ID = 2
     const val CAPTURE_ID = 3
+    private const val OFFER_ID = 4
+    private val PRACTICE = Any()
     private const val WATCH_MS = 6_000L
+    private const val RESUME_MS = 30 * 60_000L
+    private const val IDLE_MS = 3 * 3_600_000L
+    private const val IDLE_END_MS = 6 * 3_600_000L
 }

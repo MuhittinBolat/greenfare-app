@@ -29,9 +29,11 @@ class _OffersTabState extends State<OffersTab> {
   final Set<String> _sel = {};
   bool _selecting = false;
 
-  Future<void> _read(AppState a) async {
-    final s = a.s, n = ++_load;
-    final from = _range == 'all' ? null : periodOf(switch (_range) { 'day' => Span.day, 'week' => Span.week, _ => Span.month }, DateTime.now(), startDay: s.weekStartDay, startHour: s.weekStartHour).from;
+  DateTime? _from;
+
+  DateTime? _start(Settings s) => _range == 'all' ? null : periodOf(switch (_range) { 'day' => Span.day, 'week' => Span.week, _ => Span.month }, DateTime.now(), startDay: s.weekStartDay, startHour: s.weekStartHour).from;
+  Future<void> _read(AppState a, DateTime? from) async {
+    final n = ++_load;
     final r = await a.store.offers(from: from);
     if (mounted && n == _load) setState(() => _all = r);
   }
@@ -39,7 +41,8 @@ class _OffersTabState extends State<OffersTab> {
   @override
   Widget build(BuildContext context) {
     final a = context.watch<AppState>();
-    if (_rev != a.revision) { _rev = a.revision; _read(a); }
+    final from = _start(a.s);
+    if (_rev != a.revision || _from != from) { _rev = a.revision; _from = from; _read(a, from); }
     final platforms = {for (final o in _all) o.platform}.toList()..sort();
     if (_platform != null && !platforms.contains(_platform)) _platform = null;
     final list = _all.where((o) => (_verdict == null || o.verdict == _verdict) && (_platform == null || o.platform == _platform) && (!_taken || o.taken)).toList();
@@ -56,7 +59,7 @@ class _OffersTabState extends State<OffersTab> {
       Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: SegmentedButton<String>(
         showSelectedIcon: false, style: const ButtonStyle(visualDensity: VisualDensity.compact),
         segments: [for (final r in ['day', 'week', 'month', 'all']) ButtonSegment(value: r, label: Text('range.$r'.tr(), maxLines: 1))],
-        selected: {_range}, onSelectionChanged: (v) { filter(() => _range = v.first); _read(a); },
+        selected: {_range}, onSelectionChanged: (v) => filter(() => _range = v.first),
       )),
       SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 4, 16, 4), child: Row(children: [
         FilterChip(avatar: const Icon(Icons.local_taxi, size: 18), label: Text('offers.takenOnly'.tr()), selected: _taken, onSelected: (v) => filter(() => _taken = v)),
@@ -75,6 +78,7 @@ class _OffersTabState extends State<OffersTab> {
           }),
           IconButton(tooltip: 'common.cancel'.tr(), icon: const Icon(Icons.close), onPressed: () => setState(() { _selecting = false; _sel.clear(); })),
         ] else ...[
+          IconButton(tooltip: 'offers.add'.tr(), icon: const Icon(Icons.add), onPressed: () => addTrip(context, a)),
           IconButton(tooltip: 'offers.select'.tr(), icon: const Icon(Icons.checklist), onPressed: list.isEmpty ? null : () => setState(() => _selecting = true)),
           Builder(builder: (c) => IconButton(tooltip: 'export.offers'.tr(), icon: const Icon(Icons.ios_share), onPressed: list.isEmpty ? null : () => shareOffers(c, list))),
         ],
@@ -99,6 +103,46 @@ class _OffersTabState extends State<OffersTab> {
             )),
     ]);
   }
+}
+
+/// Okunamayan ya da telefonsuz alınan iş elle eklenir; kazanç ve saatlik kâr eksik kalmaz.
+Future<void> addTrip(BuildContext context, AppState a) async {
+  final s = a.s;
+  var app = 'uber', time = DateTime.now().subtract(const Duration(minutes: 30));
+  String? bad;
+  final fare = TextEditingController(), mins = TextEditingController(), dist = TextEditingController();
+  const number = TextInputType.numberWithOptions(decimal: true);
+  await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true, builder: (c) => StatefulBuilder(builder: (c, set) => Padding(
+    padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
+    child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Text('offers.add'.tr(), style: c.t.titleLarge?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 12),
+      DropdownButtonFormField<String>(initialValue: app, isExpanded: true, decoration: InputDecoration(labelText: 'offers.app'.tr()), items: [for (final k in [...platformNames.keys, 'other']) DropdownMenuItem(value: k, child: Text(platformName(k)))], onChanged: (v) => app = v!), const SizedBox(height: 12),
+      TextField(controller: fare, keyboardType: number, decoration: InputDecoration(labelText: 'offers.earned'.tr(), prefixText: '${s.currency} ', errorText: bad), onChanged: (_) { if (bad != null) set(() => bad = null); }), const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: TextField(controller: mins, keyboardType: number, decoration: InputDecoration(labelText: 'offers.time'.tr(), suffixText: 'unit.min'.tr()))), const SizedBox(width: 12),
+        Expanded(child: TextField(controller: dist, keyboardType: number, decoration: InputDecoration(labelText: 'earn.distance'.tr(), suffixText: s.unit))),
+      ]),
+      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(DateFormat.yMMMd(c.locale.toString()).add_Hm().format(time)), onTap: () async {
+        final d = await showDatePicker(context: c, initialDate: time, firstDate: DateTime(2020), lastDate: DateTime.now());
+        if (d == null || !c.mounted) return;
+        final t = await showTimePicker(context: c, initialTime: TimeOfDay.fromDateTime(time));
+        if (t != null) set(() => time = DateTime(d.year, d.month, d.day, t.hour, t.minute));
+      }),
+      FilledButton(onPressed: () async {
+        final f = parseNumber(fare.text), m = parseNumber(mins.text), w = parseNumber(dist.text);
+        if (f == null || f <= 0) { set(() => bad = 'earn.badAmount'.tr()); return; }
+        final p = s.profileAt(time), cost = (w ?? 0) * s.costPerDist, net = f - cost;
+        double? per(double v, double? by, [double k = 1]) => by == null || by <= 0 ? null : v / by * k;
+        await a.store.addOffer({
+          'id': 'h${DateTime.now().microsecondsSinceEpoch}', 'ts': time.millisecondsSinceEpoch, 'platform': app, 'kind': 'ride', 'currency': s.currency, 'fare': f, 'tip': 0, 'totalMin': m, 'totalDist': w, 'unit': s.unit, 'multiStop': 0,
+          'cost': cost, 'net': net, 'grossHour': per(f, m, 60), 'grossDist': per(f, w), 'netHour': per(net, m, 60), 'netDist': per(net, w),
+          'verdict': gradeOf(p.rules, hour: per(p.rules.net ? net : f, m, 60), dist: per(p.rules.net ? net : f, w)), 'reasons': '[]', 'profile': p.label, 'source': 'manual', 'status': 'accepted',
+        });
+        if (c.mounted) Navigator.pop(c);
+        a.touch();
+      }, child: Text('common.save'.tr())),
+    ])),
+  )));
 }
 
 class OfferPage extends StatefulWidget {

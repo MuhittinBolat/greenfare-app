@@ -2,6 +2,7 @@ package com.onaysoft.greenfare.engine
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.Normalizer
 
 /** Teklifi sürücünün hedefleriyle karşılaştırır. Swift'teki OfferEvaluator ile aynı mantık. */
 object OfferEvaluator {
@@ -35,12 +36,16 @@ object OfferEvaluator {
         if (km != null && mins != null && km / mins * 60 > 160) doubt = true
         e.grossHour?.let { if (r.hourGood > 0 && it > r.hourGood * 12) doubt = true }
         e.grossDist?.let { if (dist != null && r.distGood > 0 && dist > 1 && it > r.distGood * 12) doubt = true }
-        if (doubt) { e.verdict = "unsure"; e.reasons = listOf("doubt"); return e }
+        if (doubt) {
+            e.verdict = "unsure"; e.reasons = listOf("doubt")
+            e.grossHour = null; e.grossDist = null; e.netHour = null; e.netDist = null   // Uçuk sayı kartta da geçmişte de görünmesin.
+            return e
+        }
 
         val hard = ArrayList<String>()
-        val text = o.cardText.lowercase()
+        val text = fold(o.cardText)
         if (r.minFare > 0 && gross < r.minFare) hard.add("lowFare")
-        r.avoid.firstOrNull { it.isNotEmpty() && containsWord(text, it.lowercase()) }?.let { hard.add("avoid:$it") }
+        r.avoid.firstOrNull { it.isNotEmpty() && containsWord(text, fold(it)) }?.let { hard.add("avoid:$it") }
         o.pickupKm?.let { if (r.maxPickupDist > 0 && it / unit > r.maxPickupDist) hard.add("farPickup") }
         o.pickupMin?.let { if (r.maxPickupMin > 0 && it > r.maxPickupMin) hard.add("longPickup") }
         o.rating?.let { if (r.minRating > 0 && it < r.minRating) hard.add("lowRating") }
@@ -63,11 +68,14 @@ object OfferEvaluator {
             else -> listOf("bad", "fair", "good")[if (r.matchAll) levels.min() else levels.max()]
         }
         val reasons = ArrayList(hard + if (e.verdict == "good") soft.filter { it.startsWith("no") } else soft)
-        r.prefer.firstOrNull { it.isNotEmpty() && containsWord(text, it.lowercase()) }?.let { reasons.add("prefer:$it") }
+        r.prefer.firstOrNull { it.isNotEmpty() && containsWord(text, fold(it)) }?.let { reasons.add("prefer:$it") }
         if (o.multiStop && "multiStop" !in reasons) reasons.add("stopsInfo")
         e.reasons = reasons
         return e
     }
+
+    /** Büyük/küçük harf, aksan ve Türkçe İ/ı farkını yok sayar: "KADIKÖY" ile "Kadıköy", "Málaga" ile "malaga" aynıdır. */
+    internal fun fold(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }.replace('ı', 'i')
 
     /** "Oak" kelimesi "Oakland" içinde sayılmaz. */
     internal fun containsWord(text: String, word: String): Boolean {

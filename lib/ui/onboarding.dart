@@ -53,7 +53,7 @@ class _OnboardingState extends State<Onboarding> {
             for (final p in s.profiles.where((p) => presets.containsKey(p.id))) Padding(padding: const EdgeInsets.only(bottom: 10), child: _PresetCard(p, s, () => a.update((s) => s.activeProfile = p.id))),
             Text('ob.target.note'.tr(), style: context.t.bodySmall?.copyWith(color: context.c.onSurfaceVariant)),
           ]),
-          page(Icons.verified_user_outlined, a.isIOS ? 'ob.permIos' : 'ob.perm', [
+          page(Icons.verified_user_outlined, a.isIOS ? 'ob.permIos' : s.reader == 'capture' ? 'ob.permCapture' : 'ob.perm', [
             Section(children: setupRows(context, a)),
             if (!a.isIOS && s.reader == 'accessibility' && !a.ok('accessibility')) TextButton(onPressed: () => a.update((s) => s.reader = 'capture'), child: Text('ob.useCapture'.tr())),
             if (!a.isIOS && s.reader == 'capture') TextButton(onPressed: () => a.update((s) => s.reader = 'accessibility'), child: Text('ob.useAccessibility'.tr())),

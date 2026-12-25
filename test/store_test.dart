@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greenfare/data/store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -43,6 +44,30 @@ void main() {
     expect(l.single.id, 'y'); expect(l.single.meters, 52000.5);
   });
 
+  test('sınırı aşan vardiya iki dönemde de gelir; o günkü masraf saklanır', () async {
+    final t0 = DateTime(2026, 12, 25, 1);
+    await s.importInbox(box([{'type': 'shift', 'id': 'y', 'start': t0.millisecondsSinceEpoch, 'end': t0.add(const Duration(hours: 6)).millisecondsSinceEpoch, 'meters': 9000}]), cost: .0002);
+    final cut = DateTime(2026, 12, 25, 4);
+    expect((await s.shifts(from: DateTime(2026, 12, 24, 4), to: cut)).single.cost, .0002);
+    expect((await s.shifts(from: cut, to: DateTime(2026, 12, 26, 4))).length, 1);
+    expect(await s.shifts(from: DateTime(2026, 12, 26, 4)), isEmpty);
+  });
+
+  test('bozuk kayıt kutunun gerisini durdurmaz', () async {
+    expect((await s.importInbox(box([{'type': 'offer', 'id': 'x'}, {'type': 'shift', 'id': 'z'}, msg('a')]))).added, 1);
+  });
+
+  test('eski sürümün veritabanı açılır', () async {
+    final path = '${Directory.systemTemp.createTempSync('gf').path}/old.db';
+    final old = await databaseFactoryFfiNoIsolate.openDatabase(path, options: OpenDatabaseOptions(version: 1, onCreate: (db, _) => db.execute('CREATE TABLE shifts(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER, meters REAL NOT NULL DEFAULT 0)')));
+    await old.insert('shifts', {'id': 'a', 'start': 1000, 'end': 5000, 'meters': 7});
+    await old.close();
+    final n = await Store.open(databaseFactoryFfiNoIsolate, path);
+    expect((await n.shifts()).single.cost, null); expect((await n.shifts()).single.meters, 7);
+    await n.db.close();
+    File(path).parent.deleteSync(recursive: true);
+  });
+
   test('temizlik alınan işi silmez', () async {
     await s.importInbox(box([msg('a'), msg('b')]));
     await s.setStatus('a', 'accepted');
@@ -57,6 +82,9 @@ void main() {
     (dump['offers'] as List).first['bilinmeyen'] = 1; // Yeni sürümün yedeği eski sürümde de açılır
     expect(await n.restore(dump), 1);
     expect((await n.offers()).single.income, 18.5);
+    // Eski yedek yeniden yüklenirse telefondaki yeni düzeltme kalır.
+    await n.setEarned('a', 30);
+    expect(await n.restore(dump), 0); expect((await n.offers()).single.income, 30);
     await n.db.close();
   });
 }

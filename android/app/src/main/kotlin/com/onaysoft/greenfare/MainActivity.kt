@@ -35,7 +35,7 @@ class MainActivity : FlutterActivity() {
 
     private fun onCall(c: MethodCall, r: MethodChannel.Result) {
         when (c.method) {
-            "setConfig" -> { Pipeline.store.saveConfig(c.arguments as String); r.success(null) }
+            "setConfig" -> { Pipeline.store.saveConfig(c.arguments as String); Pipeline.applyConfig(); r.success(null) }
             "drain" -> r.success(Pipeline.store.drain())
             "ack" -> { Pipeline.store.ack(); r.success(null) }
             "shift" -> r.success(Pipeline.store.shift?.toString())
@@ -55,18 +55,12 @@ class MainActivity : FlutterActivity() {
             "request" -> {
                 val list = when (c.arguments as String) {
                     "location" -> arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                    else -> if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else { r.success(null); return }
+                    else -> if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else { open("notifications"); r.success(null); return }   // Android 12 ve altında izin penceresi yoktur.
                 }
                 requestPermissions(list, 7); r.success(null)
             }
             "practice" -> {
-                // Deneme kartı gerçek yoldan geçer: ayrıştırma, karar, kart, ses. Geçmişte "deneme" olarak görünür.
-                @Suppress("UNCHECKED_CAST") val lines = (c.arguments as List<String>).map { TextLine(it) }
-                if (!Pipeline.active) { r.success(false); return }
-                fun feed(l: List<TextLine>) = Pipeline.onScreen(l, "com.ubercab.driver", "practice")
-                Pipeline.handler.post { feed(lines) }
-                for (i in 1..12) Pipeline.handler.postDelayed({ feed(lines) }, i * 500L)
-                Pipeline.handler.postDelayed({ feed(emptyList()) }, 8000L)
+                @Suppress("UNCHECKED_CAST") Pipeline.practice((c.arguments as List<String>).map { TextLine(it) })
                 r.success(true)
             }
             "resetHud" -> { Pipeline.hud.resetPosition(); r.success(null) }
@@ -75,13 +69,17 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() { super.onResume(); Pipeline.ownScreen = true; Pipeline.applyConfig() }   // İzin ayarlardan açılmış olabilir.
+    override fun onPause() { Pipeline.ownScreen = false; super.onPause() }
+    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, g: IntArray) { super.onRequestPermissionsResult(code, p, g); Pipeline.applyConfig(); Pipeline.onChange?.invoke() }
+
     private fun health(): Map<String, Any?> {
         val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
         val name = ComponentName(this, OfferReaderService::class.java)
         fun ok(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
         val guard = Build.VERSION.SDK_INT >= 36 && try { getSystemService(AdvancedProtectionManager::class.java)?.isAdvancedProtectionEnabled ?: false } catch (_: Exception) { false }
         return mapOf(
-            "platform" to "android", "sdk" to Build.VERSION.SDK_INT, "device" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "platform" to "android", "fresh" to Pipeline.store.fresh, "sdk" to Build.VERSION.SDK_INT, "device" to "${Build.MANUFACTURER} ${Build.MODEL}",
             "accessibility" to enabled.split(':').any { ComponentName.unflattenFromString(it) == name },
             "readerRunning" to OfferReaderService.running, "captureRunning" to CaptureService.running,
             "overlay" to Settings.canDrawOverlays(this),

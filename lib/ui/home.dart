@@ -32,17 +32,25 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   Future<void> _start(AppState a) async {
-    if (!a.isIOS && a.s.reader == 'accessibility' && !a.ok('accessibility')) {
+    if (!a.isIOS) {
       if (!await askConsent(context)) return;
-      await a.native.open('accessibility');
-      return;
+      final need = a.s.reader == 'capture' ? 'overlay' : 'accessibility';
+      if (!a.ok(need)) { await a.native.open(need); return; }
     }
-    if (!a.isIOS && a.s.reader == 'capture' && !a.ok('overlay')) { await a.native.open('overlay'); return; }
+    if (!mounted) return;
     setState(() => _starting = true);
     final ok = await a.startShift();
     if (mounted) setState(() => _starting = false);
     if (!ok && mounted) context.toast('home.notStarted'.tr());
-    if (ok && a.isIOS && !a.ok('captureRunning')) await a.native.pickBroadcast();
+    if (ok && a.isIOS && !a.ok('captureRunning') && mounted) await startBroadcast(context, a);
+  }
+
+  /// Saate bağlı profil devredeyken başka profil seçmek ancak otomatik geçiş kapanınca işe yarar.
+  void _pick(AppState a, Profile p) {
+    a.update((s) => s.activeProfile = p.id);
+    if (a.s.profileAt(DateTime.now()).id == p.id) return;
+    a.update((s) => s.autoProfile = false);
+    context.toast('home.autoOff'.tr());
   }
 
   @override
@@ -51,10 +59,11 @@ class _HomeTabState extends State<HomeTab> {
     final today = periodOf(Span.day, now, startDay: s.weekStartDay, startHour: s.weekStartHour);
     if (_rev != a.revision || _day != today.from) { _rev = a.revision; _day = today.from; _load(a, today); }
     final live = a.shift;
-    final t = totals(_offers, [..._shifts, ?live], _entries, miles: s.miles, costPerDist: s.costPerDist, mileRate: s.mileRate, now: now, measuring: s.mileage && a.ok('location'));
+    final t = totals(_offers, [..._shifts, ?live], _entries, miles: s.miles, vehicle: s.vehicle, mileRate: s.mileRate, now: now, within: today, measuring: s.mileage && a.ok('location'));
     final on = live != null;
     final running = on && a.readerReady;
-    final color = !on ? context.c.primary : running ? Tone.good : Tone.fair;
+    final color = !on ? Tone.cardOff : running ? Tone.cardOn : Tone.cardWait;
+    final active = s.profileAt(now), capture = !a.isIOS && s.reader == 'capture';
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
       Card(
         color: color,
@@ -66,15 +75,16 @@ class _HomeTabState extends State<HomeTab> {
             if (on) Text(duration(live.duration(now)), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 6),
-          Text((!on ? 'home.off.b' : running ? 'home.on.b' : a.isIOS ? 'home.waiting.ios' : 'home.waiting.b').tr()),
+          Text((!on ? 'home.off.b' : running ? 'home.on.b' : a.isIOS ? 'home.waiting.ios' : capture && !a.ok('captureRunning') ? 'home.waiting.capture' : 'home.waiting.b').tr()),
           const SizedBox(height: 16),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: on ? Tone.bad : const Color(0xFF0A7D48), minimumSize: const Size(64, 56)),
+            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: on ? Tone.bad : Tone.cardOff, minimumSize: const Size(64, 56)),
             onPressed: _starting ? null : () => on ? a.stopShift() : _start(a),
             child: Text((on ? 'home.stop' : 'home.start').tr(), style: const TextStyle(fontSize: 18)),
           ),
+          if (on && capture && !a.ok('captureRunning')) Padding(padding: const EdgeInsets.only(top: 10), child: _Ghost(Icons.screen_share_outlined, 'home.broadcast', _starting ? null : () => _start(a))),
           if (on && a.isIOS) Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [
-            if (!a.ok('captureRunning')) Expanded(child: _Ghost(Icons.screen_share_outlined, 'home.broadcast', () => a.native.pickBroadcast())),
+            if (!a.ok('captureRunning')) Expanded(child: _Ghost(Icons.screen_share_outlined, 'home.broadcast', () => startBroadcast(context, a))),
             if (!a.ok('captureRunning') && a.ok('hudSupported')) const SizedBox(width: 10),
             if (a.ok('hudSupported')) Expanded(child: _Ghost(Icons.picture_in_picture_alt, 'home.card', () => a.native.openHud())),
           ])),
@@ -85,11 +95,11 @@ class _HomeTabState extends State<HomeTab> {
       Text('home.profile'.tr(), style: context.t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       const SizedBox(height: 6),
       SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-        for (final p in s.profiles) Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(p.label), selected: p.id == s.activeProfile, onSelected: (_) => p.id == s.activeProfile ? context.go(ProfilePage(p.id)) : a.update((s) => s.activeProfile = p.id))),
+        for (final p in s.profiles) Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(p.label), selected: p.id == active.id, onSelected: (_) => p.id == active.id ? context.go(ProfilePage(p.id)) : _pick(a, p))),
         ActionChip(avatar: const Icon(Icons.tune, size: 18), label: Text('home.edit'.tr()), onPressed: () => context.go(const ProfilesPage())),
       ])),
       Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 14), child: Text([
-        'ob.target.line'.tr(args: [rateHour(s.profile.rules.hourGood, s.currency), rateDist(s.profile.rules.distGood, s.currency, s.unit)]),
+        'ob.target.line'.tr(args: [rateHour(active.rules.hourGood, s.currency), rateDist(active.rules.distGood, s.currency, s.unit)]),
         if (s.autoProfile) 'home.auto'.tr(),
       ].join(' · '), style: context.t.bodySmall?.copyWith(color: context.c.onSurfaceVariant))),
       Section(title: 'home.today'.tr(), children: [
@@ -123,7 +133,7 @@ class _HomeTabState extends State<HomeTab> {
 class _Ghost extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   const _Ghost(this.icon, this.label, this.onTap);
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(

@@ -29,7 +29,7 @@ class ShiftService : Service(), LocationListener {
         val n = Pipeline.shiftNotification()
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(Pipeline.SHIFT_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(Pipeline.SHIFT_ID, n)
-        } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+        } catch (_: Exception) { Pipeline.locationFailed(); stopSelf(); return START_NOT_STICKY }
         val shift = Pipeline.store.shift
         if (shift == null) { stopSelf(); return START_NOT_STICKY }
         meter = MileMeter(shift.optDouble("meters", 0.0))
@@ -42,7 +42,7 @@ class ShiftService : Service(), LocationListener {
                 val provider = if (lm.hasProvider(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER else LocationManager.GPS_PROVIDER
                 lm.requestLocationUpdates(provider, r, Pipeline.executor, this)
             } else lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 3000L, 8f, this, Pipeline.handler.looper)
-        } catch (_: Exception) { stopSelf() }
+        } catch (_: Exception) { Pipeline.locationFailed(); stopSelf() }
         return START_STICKY
     }
 

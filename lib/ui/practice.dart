@@ -14,11 +14,13 @@ class PracticePanel extends StatefulWidget {
 }
 
 class _PracticePanelState extends State<PracticePanel> {
-  bool _busy = false, _good = true;
+  bool _busy = false;
   Future<void> _run(bool good) async {
-    setState(() { _busy = true; _good = good; });
-    await context.read<AppState>().runPractice(good);
-    if (mounted) setState(() => _busy = false);
+    setState(() => _busy = true);
+    final ok = await context.read<AppState>().runPractice(good);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) context.toast('practice.failed'.tr());
   }
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class _PracticePanelState extends State<PracticePanel> {
       const SizedBox(height: 16),
       if (_busy && p == null) const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),
       if (p != null) Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final l in practiceCard(good: _good, miles: s.miles, currency: s.currency).take(6)) Text(l, style: context.t.bodyMedium?.copyWith(color: context.c.onSurfaceVariant)),
+        for (final l in a.practiceLines.take(6)) Text(l, style: context.t.bodyMedium?.copyWith(color: context.c.onSurfaceVariant)),
         const Divider(height: 24),
         VerdictBadge(p['verdict'], size: 20), const SizedBox(height: 10),
         Text('${rateHour(n('netHour'), s.currency)}   ${rateDist(n('netDist'), s.currency, s.unit)}', style: context.t.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),

@@ -15,15 +15,25 @@ class SampleHandler: RPBroadcastSampleHandler {
     private var pending: (CVPixelBuffer, CGImagePropertyOrientation)?
     private var timer: DispatchSourceTimer?
     private var wantShot: String?
+    private var failures = 0
+    private var light = false
+    private var alarmAt = 0.0
+    private var stopping = false
 
     override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
         guard let url = Bundle.main.url(forResource: "patterns", withExtension: "json"), let p = try? Data(contentsOf: url) else { return }
         let config = SharedStore.get("config").flatMap(Config.init(json:)) ?? Config([:])
         pipeline = OfferPipeline(patterns: p, config: config)
+        // Önceki yayın düzgün kapanmadıysa sistem uzantıyı bellekten atmış olabilir; ikinci kez olursa hafif tanımayla çalışılır.
+        let d = UserDefaults.standard
+        if d.bool(forKey: "open") { d.set(d.integer(forKey: "kills") + 1, forKey: "kills") }
+        d.set(true, forKey: "open")
+        light = d.integer(forKey: "kills") >= 2
         Signal.observe(.config) { [weak self] in
             self?.queue.async { if let c = SharedStore.get("config").flatMap(Config.init(json:)) { self?.pipeline?.config = c } }
         }
         Signal.observe(.stop) { [weak self] in
+            self?.stopping = true
             let text = self?.pipeline?.config.strings["broadcastEnded"] ?? "Shift ended"
             self?.finishBroadcastWithError(NSError(domain: "greenfare", code: 0, userInfo: [NSLocalizedDescriptionKey: text]))
         }
@@ -34,15 +44,37 @@ class SampleHandler: RPBroadcastSampleHandler {
         t.setEventHandler { [weak self] in
             Signal.readerBeat.beat()
             guard let self else { return }
+            self.armAlarm()
             if self.pending != nil { self.process() }
             else if self.pipeline?.watching == true, CACurrentMediaTime() - self.lastAt > 0.45 { self.handle(self.lastLines) }
         }
         t.resume(); timer = t
     }
 
+    override func broadcastPaused() { queue.async { self.disarm() } }
+
     override func broadcastFinished() {
         timer?.cancel()
+        UserDefaults.standard.set(false, forKey: "open")
+        // Vardiyayı sürücü bitirdiyse uyarı gerekmez; yayın kendiliğinden kapandıysa uygulama uyuyor olsa da haber verilir.
+        if stopping { disarm() } else { alarm(after: 0) }
         Signal.readerBeat.clear(); Signal.post(.readerFinished)
+    }
+
+    // Okuma durursa sürücü akşam boş geçmişe bakınca değil, hemen öğrenmeli. Uygulama uykuda, uzantı da bellekten atılmış olabilir;
+    // bu yüzden 25 saniye sonrasına kurulu bir bildirim hep hazır durur ve okuma sürdükçe ertelenir.
+
+    private func armAlarm() {
+        guard !stopping, CACurrentMediaTime() - alarmAt > 8 else { return }
+        alarmAt = CACurrentMediaTime()
+        alarm(after: 25)
+    }
+    private func disarm() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["stopped"]) }
+    private func alarm(after s: TimeInterval) {
+        guard let t = pipeline?.config.strings, let title = t["stoppedTitle"] else { return }
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = t["stoppedBody"] ?? ""; c.sound = .default; c.interruptionLevel = .timeSensitive
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stopped", content: c, trigger: s > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: s, repeats: false) : nil))
     }
 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with type: RPSampleBufferType) {
@@ -63,14 +95,22 @@ class SampleHandler: RPBroadcastSampleHandler {
 
     /// Kare ile iş bittiyse true; ekran henüz sırası gelmemiş bir değişiklik gösteriyorsa false.
     private func read(_ pixels: CVPixelBuffer, _ orientation: CGImagePropertyOrientation) -> Bool {
+        // GreenFare'in kendi ekranı öndeyken geçmişteki teklifler yeniden okunmasın.
+        if (Signal.appFront.age ?? 99) < 5 { lastLines = []; gate = FrameGate(); handle([]); return true }
         switch gate.decide(pixels, now: CACurrentMediaTime(), watching: pipeline?.watching ?? false) {
         case .same: handle(lastLines); return true
         case .later: handle(lastLines); return false
         case .read: break
         }
         // Bellek daraldıysa daha hafif tanımaya geçilir; uzantının sistemce kapatılmasından iyidir.
-        let tight = os_proc_available_memory() < 14_000_000
-        lastLines = TextReader.read(VNImageRequestHandler(cvPixelBuffer: pixels, orientation: orientation), fast: tight)
+        let tight = light || failures > 0 || os_proc_available_memory() < 14_000_000
+        guard let lines = TextReader.read(VNImageRequestHandler(cvPixelBuffer: pixels, orientation: orientation), fast: tight) else {
+            // Tanıma hata verdi: kare okunmuş sayılmaz, hafif tanımayla yeniden denenir.
+            failures += 1; gate = FrameGate()
+            return failures % 4 == 0
+        }
+        failures = 0
+        lastLines = lines
         handle(lastLines)
         if let id = wantShot { wantShot = nil; if !tight { saveShot(id, pixels) } }
         return true
@@ -78,12 +118,15 @@ class SampleHandler: RPBroadcastSampleHandler {
 
     private func handle(_ lines: [TextLine]) {
         guard let p = pipeline, let m = p.feed(lines, source: "cast") else { return }
-        SharedStore.post(m)
-        guard let card = m["card"] as? [String: Any], m["type"] as? String == "offer" else { return }
-        if (p.config.raw["screenshots"] as? NSNumber)?.boolValue ?? false { wantShot = m["id"] as? String }
+        let account = SharedStore.post(m)
+        let isNew = m["type"] as? String == "offer"
+        guard let card = m["card"] as? [String: Any], isNew || m["changed"] as? Bool == true else { return }
+        if isNew, (p.config.raw["screenshots"] as? NSNumber)?.boolValue ?? false { wantShot = m["id"] as? String }
         // Uygulama uykudaysa yüzen pencere ve ses çalışmaz; karar bildirimle gelir.
         let asleep = (Signal.appBeat.age ?? 99) > 6
-        if asleep || (p.config.hud["notify"] as? NSNumber)?.boolValue ?? false { notify(card, sound: asleep) }
+        if asleep || (p.config.hud["notify"] as? NSNumber)?.boolValue ?? false { notify(card, sound: asleep); return }
+        // Uygulama yeni uyumuş olabilir: bir saniye sonra mesaj hâlâ alınmadıysa karar yine bildirimle verilir.
+        queue.asyncAfter(deadline: .now() + 1) { [weak self] in if let account, SharedStore.exists(account) { self?.notify(card, sound: true) } }
     }
 
     private func notify(_ card: [String: Any], sound: Bool) {
