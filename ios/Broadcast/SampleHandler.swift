@@ -133,7 +133,9 @@ class SampleHandler: RPBroadcastSampleHandler {
         let c = UNMutableNotificationContent()
         c.title = [card["word"] as? String, card["reason"] as? String].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         c.body = (card["values"] as? [String] ?? []).joined(separator: "   ")
-        c.sound = sound ? .default : nil
+        // Uygulama uyuyorsa sesi bildirim verir: kısa sesler uygulamanın içindeki dosyalardır, bulunamazsa iPhone kendi sesini çalar.
+        let chime = card["sound"] as? String ?? "", speech = card["speech"] as? String ?? ""
+        c.sound = !sound ? nil : !chime.isEmpty ? UNNotificationSound(named: .init(chime + ".wav")) : speech.isEmpty ? nil : .default
         c.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "offer", content: c, trigger: nil))
     }

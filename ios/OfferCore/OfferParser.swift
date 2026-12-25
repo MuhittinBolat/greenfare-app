@@ -53,7 +53,7 @@ public final class OfferParser {
     private static let lookalikes: [Character: Character] = [
         "А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "К": "K", "М": "M", "О": "O", "Р": "P", "Т": "T", "Х": "X",
         "а": "a", "с": "c", "е": "e", "о": "o", "р": "p", "х": "x",
-        "\u{00A0}": " ", "\u{202F}": " ", "\u{2009}": " ", "\u{2007}": " ", "·": "•", "●": "•", "∙": "•", "‧": "•", "⋅": "•"]
+        "\u{00A0}": " ", "\u{202F}": " ", "\u{2009}": " ", "\u{2007}": " ", "\u{FFFE}": "•", "\u{FFFD}": "•", "·": "•", "●": "•", "∙": "•", "‧": "•", "⋅": "•"]
     private static let rxDollar = try! NSRegularExpression(pattern: "Ş(?=\\s?\\d)")
     private static let rxMile = try! NSRegularExpression(pattern: "(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])", options: [.caseInsensitive])
     private static let rxJunk = try! NSRegularExpression(pattern: "^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")

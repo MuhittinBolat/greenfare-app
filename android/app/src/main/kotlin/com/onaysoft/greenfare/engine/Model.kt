@@ -80,6 +80,8 @@ class Config(val raw: JSONObject) {
     val disabled get() = raw.optJSONArray("disabledPlatforms")?.strings() ?: emptyList()
     val hud get() = raw.optJSONObject("hud") ?: JSONObject()
     val voice get() = raw.optJSONObject("voice") ?: JSONObject()
+    /** Karar nasıl duyulur: "chime" kısa ses, "voice" konuşma, "off" sessiz. */
+    val soundMode: String get() = voice.optString("mode", "chime")
     val strings get() = raw.optJSONObject("strings") ?: JSONObject()
 
     /**

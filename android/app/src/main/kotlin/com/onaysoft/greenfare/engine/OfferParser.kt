@@ -257,8 +257,8 @@ class OfferParser(patterns: String) {
         /** "zł", "kr", "lei" küçük harfle, "US$" ve "CHF" büyük harfle yazılır. */
         internal fun symbol(s: String): String = s.lowercase().trimEnd('.').let { if (it in setOf("zł", "kr", "lei")) it else s.uppercase() }
 
-        private const val ODD = "АВСЕНКМОРТХасеорх\u00A0\u202F\u2009\u2007·●∙‧⋅"
-        private const val OK = "ABCEHKMOPTXaceopx    •••••"
+        private const val ODD = "АВСЕНКМОРТХасеорх\u00A0\u202F\u2009\u2007·●∙‧⋅\uFFFE\uFFFD"
+        private const val OK = "ABCEHKMOPTXaceopx    •••••••"
         private val rxDollar = Pattern.compile("Ş(?=\\s?\\d)")
         private val rxMile = rx("(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])")
         private val rxJunk = Pattern.compile("^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")

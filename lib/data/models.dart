@@ -84,8 +84,9 @@ class Settings {
   List<String> disabledPlatforms, metrics;
   double hudScale, voiceRate;
   int hudSeconds, maxShots, keepDays, weekStartDay, weekStartHour;
-  bool hudReason, hudMap, hudNotify, voice, voiceNumbers, voiceReason;
-  String voiceOnly;
+  bool hudReason, hudMap, hudNotify, voiceNumbers, voiceReason;
+  /// Karar nasıl duyulur: `chime` kısa ses, `voice` konuşma, `off` sessiz.
+  String sound, voiceOnly;
 
   Settings.fromJson(Map j)
     : lang = j['lang'] ?? 'en', unit = j['unit'] ?? 'mi', currency = j['currency'] ?? r'$', reader = j['reader'] ?? 'accessibility', theme = j['theme'] ?? 'system',
@@ -99,7 +100,7 @@ class Settings {
       hudScale = _d(j['hudScale'], 1), voiceRate = _d(j['voiceRate'], 1),
       hudSeconds = j['hudSeconds'] ?? 0, maxShots = j['maxShots'] ?? 200, keepDays = j['keepDays'] ?? 0, weekStartDay = j['weekStartDay'] ?? 1, weekStartHour = j['weekStartHour'] ?? 4,
       hudReason = j['hudReason'] ?? true, hudMap = j['hudMap'] ?? true, hudNotify = j['hudNotify'] ?? false,
-      voice = j['voice'] ?? true, voiceNumbers = j['voiceNumbers'] ?? true, voiceReason = j['voiceReason'] ?? true, voiceOnly = j['voiceOnly'] ?? 'all';
+      sound = j['sound'] ?? (j['voice'] == false ? 'off' : 'chime'), voiceNumbers = j['voiceNumbers'] ?? true, voiceReason = j['voiceReason'] ?? true, voiceOnly = j['voiceOnly'] ?? 'all';
 
   Map<String, dynamic> toJson() => {
     'lang': lang, 'unit': unit, 'currency': currency, 'reader': reader, 'theme': theme, 'onboarded': onboarded, 'consent': consent, 'consentCapture': consentCapture, 'autoProfile': autoProfile,
@@ -108,7 +109,7 @@ class Settings {
     'extraMin': extraMin, 'deadheadPct': deadheadPct, 'tipPct': tipPct, 'goalDay': goalDay, 'goalWeek': goalWeek, 'mileRate': mileRate,
     'disabledPlatforms': disabledPlatforms, 'metrics': metrics, 'hudScale': hudScale, 'voiceRate': voiceRate, 'hudSeconds': hudSeconds, 'maxShots': maxShots,
     'keepDays': keepDays, 'weekStartDay': weekStartDay, 'weekStartHour': weekStartHour, 'hudReason': hudReason, 'hudMap': hudMap, 'hudNotify': hudNotify,
-    'voice': voice, 'voiceNumbers': voiceNumbers, 'voiceReason': voiceReason, 'voiceOnly': voiceOnly,
+    'sound': sound, 'voiceNumbers': voiceNumbers, 'voiceReason': voiceReason, 'voiceOnly': voiceOnly,
   };
   Settings copy() => Settings.fromJson(jsonDecode(jsonEncode(toJson())));
 
@@ -137,7 +138,7 @@ class Settings {
     'profiles': [for (final p in profiles) {...p.toJson(), 'name': label(p)}], 'activeProfile': activeProfile, 'autoProfile': autoProfile,
     'disabledPlatforms': disabledPlatforms,
     'hud': {'metrics': metrics, 'scale': hudScale, 'seconds': hudSeconds, 'reason': hudReason, 'map': hudMap, 'notify': hudNotify},
-    'voice': {'enabled': voice, 'numbers': voiceNumbers, 'reason': voiceReason, 'only': voiceOnly, 'rate': voiceRate},
+    'voice': {'mode': sound, 'numbers': voiceNumbers, 'reason': voiceReason, 'only': voiceOnly, 'rate': voiceRate},
     'mileage': mileage, 'liveActivity': liveActivity, 'screenshots': screenshots, 'maxShots': maxShots, 'strings': strings,
   };
 }

@@ -82,15 +82,17 @@ public enum Phrases {
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// Ses ayarına göre bu karar seslendirilmeli mi?
-    static func shouldSpeak(_ e: Evaluation, _ config: Config) -> Bool {
-        guard (config.voice["enabled"] as? NSNumber)?.boolValue ?? true else { return false }
+    /// Bu karar duyurulmalı mı? Sürücü yalnız iyi teklifleri duymak isteyebilir.
+    static func audible(_ e: Evaluation, _ config: Config) -> Bool {
         switch config.voice["only"] as? String {
         case "good": return e.verdict == "good"
         case "notbad": return e.verdict != "bad"
         default: return true
         }
     }
+
+    /// Kısa sesler: iyi yükselir, kötü alçalır; orta ve emin olunmayan tek notadır ("karta bak").
+    static func sound(_ verdict: String) -> String { ["good", "bad"].contains(verdict) ? verdict : "fair" }
 
     /// Kesirli ve "/" ile yazım, yüzen pencerenin yazısının yeniden okunduğunda teklif sanılmasını önler.
     public static func card(_ o: Offer, _ e: Evaluation, _ config: Config) -> [String: Any] {
@@ -119,6 +121,7 @@ public enum Phrases {
         let showReason = (config.hud["reason"] as? NSNumber)?.boolValue ?? true
         return ["verdict": e.verdict, "word": config.strings["v." + e.verdict] ?? e.verdict, "values": values,
                 "reason": showReason ? reasons(e, config).joined(separator: " · ") : "",
-                "speech": shouldSpeak(e, config) ? speech(e, config) : ""]
+                "speech": config.soundMode == "voice" && audible(e, config) ? speech(e, config) : "",
+                "sound": config.soundMode == "chime" && audible(e, config) ? sound(e.verdict) : ""]
     }
 }

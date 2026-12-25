@@ -93,7 +93,7 @@ final class FixtureTests: XCTestCase {
     /// Kararı değişen teklif işaretlenir (yeniden söylensin); "Kontrol et" kartında uçuk sayı yazmaz.
     func testCardAndChange() throws {
         let raw: [String: Any] = ["unit": "mi", "activeProfile": "b", "profiles": [["id": "b", "name": "B", "rules": ["hourGood": 25, "hourOk": 18, "distGood": 1, "distOk": 0.5]]],
-            "hud": ["metrics": ["netHour", "net", "total", "pickup"]], "strings": ["v.unsure": "Check", "r.doubt": "Check", "r.stopsInfo": "Several stops", "r.lowHour": "Low", "say.bad": "Skip"]]
+            "hud": ["metrics": ["netHour", "net", "total", "pickup"]], "strings": ["v.unsure": "Check", "r.doubt": "Check", "r.stopsInfo": "Several stops", "r.lowHour": "Low", "say.bad": "Skip"], "voice": ["mode": "voice"]]
         let p = OfferPipeline(patterns: try Data(contentsOf: Self.engine.appendingPathComponent("shared/patterns.json")), config: Config(raw))!
         let t0 = Date(timeIntervalSince1970: 1_790_000_000)
         let half = ["UberX", "$20.00", "4 min (1.0 mi)", "Accept"].map { TextLine($0) }
@@ -107,7 +107,12 @@ final class FixtureTests: XCTestCase {
         let q = OfferPipeline(patterns: try Data(contentsOf: Self.engine.appendingPathComponent("shared/patterns.json")), config: Config(raw))!
         let stops = ["UberX", "$5.00", "4 min (1.0 mi)", "Oak Ave", "20 min (9.0 mi)", "Airport Rd", "Multiple stops", "Accept"].map { TextLine($0) }
         let c = try XCTUnwrap(q.feed(stops, source: "cast", date: t0)?["card"] as? [String: Any])
-        XCTAssertEqual(c["reason"] as? String, "Low · Several stops"); XCTAssertEqual(c["speech"] as? String, "Skip, Low, Several stops")
+        XCTAssertEqual(c["reason"] as? String, "Low · Several stops"); XCTAssertEqual(c["speech"] as? String, "Skip, Low, Several stops"); XCTAssertEqual(c["sound"] as? String, "")
+        for (voice, sound) in [([:], "bad"), (["mode": "off"], ""), (["mode": "chime", "only": "good"], "")] as [([String: Any], String)] {
+            let q = OfferPipeline(patterns: try Data(contentsOf: Self.engine.appendingPathComponent("shared/patterns.json")), config: Config(raw.merging(["voice": voice]) { $1 }))!
+            let c = try XCTUnwrap(q.feed(stops, source: "cast", date: t0)?["card"] as? [String: Any])
+            XCTAssertEqual(c["sound"] as? String, sound); XCTAssertEqual(c["speech"] as? String, "")
+        }
     }
 
     /// Uygulamadaki örnek teklifler (Flutter üretir) kullanıcının hedefine göre gerçekten iyi ve kötü çıkmalı.

@@ -31,7 +31,7 @@ class SettingsTab extends StatelessWidget {
       ]),
       Section(title: 'set.alert'.tr(), children: [
         link(Icons.picture_in_picture_alt, 'set.card', null, const _CardPage()),
-        link(Icons.volume_up_outlined, 'set.voice', (s.voice ? 'common.on' : 'common.off').tr(), const _VoicePage()),
+        link(Icons.volume_up_outlined, 'set.voice', 'voice.mode.${s.sound}'.tr(), const _VoicePage()),
       ]),
       Section(title: 'set.records'.tr(), children: [
         link(Icons.route_outlined, 'set.work', 'set.work.b'.tr(), const _WorkPage()),
@@ -127,13 +127,15 @@ class _VoicePage extends StatelessWidget {
     final a = context.watch<AppState>(), s = a.s;
     return Page(title: 'set.voice'.tr(), children: [
       Section(note: 'voice.note'.tr(), children: [
-        SwitchRow(title: 'voice.on'.tr(), value: s.voice, onChanged: (v) => a.update((s) => s.voice = v)),
-        if (s.voice) ...[
-          ChoiceRow<String>(title: 'voice.only'.tr(), value: s.voiceOnly, options: {for (final k in ['all', 'notbad', 'good']) k: 'voice.only.$k'.tr()}, onChanged: (v) => a.update((s) => s.voiceOnly = v)),
+        ChoiceRow<String>(title: 'voice.mode'.tr(), help: s.sound == 'chime' ? 'voice.mode.b'.tr() : null, value: s.sound, options: {for (final k in ['chime', 'voice', 'off']) k: 'voice.mode.$k'.tr()}, onChanged: (v) => a.update((s) => s.sound = v)),
+        if (s.sound == 'voice') ...[
           SwitchRow(title: 'voice.numbers'.tr(), help: 'voice.numbers.b'.tr(), value: s.voiceNumbers, onChanged: (v) => a.update((s) => s.voiceNumbers = v)),
           SwitchRow(title: 'voice.reason'.tr(), help: 'voice.reason.b'.tr(), value: s.voiceReason, onChanged: (v) => a.update((s) => s.voiceReason = v)),
           NumberRow(title: 'voice.rate'.tr(), value: s.voiceRate, min: .7, max: 1.5, step: .1, format: (v) => percent(v * 100), onChanged: (v) => a.update((s) => s.voiceRate = v)),
-          ListTile(leading: const Icon(Icons.play_arrow), title: Text('voice.try'.tr()), onTap: () => tryPractice(context, a, true)),
+        ],
+        if (s.sound != 'off') ...[
+          ChoiceRow<String>(title: 'voice.only'.tr(), value: s.voiceOnly, options: {for (final k in ['all', 'notbad', 'good']) k: 'voice.only.$k'.tr()}, onChanged: (v) => a.update((s) => s.voiceOnly = v)),
+          for (final good in [true, false]) ListTile(leading: const Icon(Icons.play_arrow), title: Text((good ? 'practice.good' : 'practice.bad').tr()), onTap: () => tryPractice(context, a, good)),
         ],
       ]),
     ]);

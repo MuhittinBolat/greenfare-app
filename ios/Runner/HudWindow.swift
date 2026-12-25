@@ -9,19 +9,22 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
     private var host: UIView?
     private var controller: AVPictureInPictureController?
     private var card: [String: Any]?
-    private var idle = ""
+    /// Boşsa okuma sürüyor demektir: pencere ince bir şeride iner. Doluysa (okuma durdu) yazı tam boy görünür.
+    private var notice = ""
     private var timer: Timer?
-    private let size = CGSize(width: 640, height: 230)
+    /// iPhone pencereyi tamamen gizlemeye ya da yuvarlak yapmaya izin vermez; gizlenirse teklif gelince geri açılamaz.
+    /// Bu yüzden teklif yokken en ince biçimine iner, teklif gelince karta büyür.
+    private var size: CGSize { card == nil && notice.isEmpty ? CGSize(width: 640, height: 64) : CGSize(width: 640, height: 230) }
     var isShowing: Bool { controller?.isPictureInPictureActive ?? false }
     static var supported: Bool { AVPictureInPictureController.isPictureInPictureSupported() }
 
-    func start(in window: UIWindow?, idle: String) {
-        self.idle = idle
+    func start(in window: UIWindow?, notice: String = "") {
+        self.notice = notice
         guard Self.supported, let root = window?.rootViewController?.view else { return }
         Sound.idle()
         if host == nil, let above = root.superview {
             let v = UIView(frame: CGRect(x: 0, y: 0, width: 64, height: 23))
-            layer.frame = v.bounds; layer.videoGravity = .resizeAspect
+            layer.videoGravity = .resizeAspect
             v.layer.addSublayer(layer); v.isUserInteractionEnabled = false
             above.insertSubview(v, belowSubview: root)   // Arayüzün arkasında durur; sistem katmanın pencerede olmasını ister.
             host = v
@@ -52,7 +55,7 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
     }
 
     func show(_ c: [String: Any]?) { card = c; draw() }
-    func setIdle(_ s: String) { idle = s; draw() }
+    func setNotice(_ s: String) { notice = s; draw() }
 
     static func color(_ v: String?) -> UIColor {
         switch v {
@@ -76,9 +79,11 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
                 (s as NSString).draw(in: r, withAttributes: [.font: UIFont.systemFont(ofSize: pt, weight: w), .foregroundColor: c, .paragraphStyle: p])
             }
             guard let c = card else {
-                let dark = host?.traitCollection.userInterfaceStyle == .dark
-                (dark ? UIColor(red: 0.09, green: 0.13, blue: 0.18, alpha: 1) : .white).setFill(); UIRectFill(CGRect(origin: .zero, size: size))
-                text(idle, 40, .semibold, dark ? UIColor(white: 0.85, alpha: 1) : Self.color(nil), CGRect(x: 20, y: 88, width: size.width - 40, height: 60), .center)
+                UIColor(red: 0.07, green: 0.09, blue: 0.12, alpha: 1).setFill(); UIRectFill(CGRect(origin: .zero, size: size))
+                if notice.isEmpty {
+                    UIColor(red: 0.16, green: 0.78, blue: 0.47, alpha: 1).setFill()
+                    UIBezierPath(ovalIn: CGRect(x: size.width / 2 - 11, y: size.height / 2 - 11, width: 22, height: 22)).fill()
+                } else { text(notice, 44, .bold, UIColor(red: 1, green: 0.55, blue: 0.55, alpha: 1), CGRect(x: 20, y: 86, width: size.width - 40, height: 60), .center) }
                 return
             }
             Self.color(c["verdict"] as? String).setFill(); UIRectFill(CGRect(origin: .zero, size: size))
@@ -92,6 +97,11 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
 
     private func draw() {
         guard host != nil, let cg = image().cgImage else { return }
+        let shape = CGRect(x: 0, y: 0, width: 64, height: size.height / 10)
+        if layer.frame != shape {   // Yüzen pencere, katmanın en boy oranını izler.
+            CATransaction.begin(); CATransaction.setDisableActions(true); layer.frame = shape; CATransaction.commit()
+            controller?.invalidatePlaybackState()
+        }
         var pb: CVPixelBuffer?
         CVPixelBufferCreate(nil, cg.width, cg.height, kCVPixelFormatType_32BGRA,
                             [kCVPixelBufferIOSurfacePropertiesKey: [:], kCVPixelBufferCGBitmapContextCompatibilityKey: true] as CFDictionary, &pb)

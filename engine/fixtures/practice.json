@@ -109,7 +109,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -233,7 +233,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -357,7 +357,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -481,7 +481,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -605,7 +605,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -729,7 +729,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -853,7 +853,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -977,7 +977,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1101,7 +1101,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1225,7 +1225,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1349,7 +1349,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1473,7 +1473,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1597,7 +1597,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1721,7 +1721,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1845,7 +1845,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -1969,7 +1969,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2093,7 +2093,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2217,7 +2217,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2341,7 +2341,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2465,7 +2465,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2589,7 +2589,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2713,7 +2713,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2837,7 +2837,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -2961,7 +2961,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3085,7 +3085,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3209,7 +3209,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3333,7 +3333,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3457,7 +3457,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3581,7 +3581,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3705,7 +3705,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3829,7 +3829,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -3953,7 +3953,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4077,7 +4077,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4201,7 +4201,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4325,7 +4325,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4449,7 +4449,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4573,7 +4573,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4697,7 +4697,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4821,7 +4821,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -4945,7 +4945,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5069,7 +5069,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5193,7 +5193,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5317,7 +5317,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5441,7 +5441,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5565,7 +5565,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5689,7 +5689,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5813,7 +5813,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -5937,7 +5937,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -6067,7 +6067,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",
@@ -6197,7 +6197,7 @@
     "notify": false
    },
    "voice": {
-    "enabled": true,
+    "mode": "chime",
     "numbers": true,
     "reason": true,
     "only": "all",

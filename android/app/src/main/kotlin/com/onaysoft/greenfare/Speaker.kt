@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.onaysoft.greenfare.engine.Config
@@ -11,11 +12,12 @@ import com.onaysoft.greenfare.engine.Evaluation
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Kararı seslendirir. Müzik ve navigasyon sesini durdurmaz, konuşurken kısar. */
+/** Kararı kısa sesle ya da konuşarak duyurur. Müzik ve navigasyon sesini durdurmaz, o sırada kısar. */
 class Speaker(private val app: Context) {
     private var tts: TextToSpeech? = null
     @Volatile private var ready = false
     private var pending: Pair<String, Config>? = null
+    private var player: MediaPlayer? = null
     private val audio = app.getSystemService(AudioManager::class.java)
     private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
@@ -23,7 +25,7 @@ class Speaker(private val app: Context) {
 
     /** İlk teklif gecikmesin diye konuşma motoru vardiya başında hazırlanır. */
     fun prepare(config: Config) {
-        if (tts != null || !config.voice.optBoolean("enabled", true)) return
+        if (tts != null || config.soundMode != "voice") return
         tts = TextToSpeech(app) { status ->
             ready = status == TextToSpeech.SUCCESS
             tts?.setAudioAttributes(attrs)
@@ -41,11 +43,37 @@ class Speaker(private val app: Context) {
     fun offer(e: Evaluation, config: Config) {
         val only = config.voice.optString("only", "all")
         if (only == "good" && e.verdict != "good" || only == "notbad" && e.verdict == "bad") return
-        say(Phrases.speech(e, config), config)
+        when (config.soundMode) {
+            "voice" -> say(Phrases.speech(e, config), config)
+            "chime" -> chime(Phrases.sound(e.verdict))
+        }
     }
 
-    fun say(text: String, config: Config) {
-        if (!config.voice.optBoolean("enabled", true) || text.isEmpty()) return
+    /** Okuma durdu. */
+    fun stopped(config: Config) {
+        when (config.soundMode) {
+            "voice" -> say(config.strings.optString("stoppedVoice"), config)
+            "chime" -> chime("stop")
+        }
+    }
+
+    /** Kısa karar sesi. Dosyalar iki telefonda ortaktır: engine/shared. */
+    private fun chime(name: String) {
+        player?.release()
+        player = try {
+            MediaPlayer().apply {
+                setAudioAttributes(attrs)
+                app.assets.openFd("$name.wav").use { setDataSource(it) }
+                setOnCompletionListener { it.release(); if (player === it) { player = null; audio.abandonAudioFocusRequest(focus) } }
+                prepare()
+                audio.requestAudioFocus(focus)
+                start()
+            }
+        } catch (_: Exception) { audio.abandonAudioFocusRequest(focus); null }
+    }
+
+    private fun say(text: String, config: Config) {
+        if (text.isEmpty()) return
         if (tts == null) prepare(config)
         if (!ready) { pending = Pair(text, config); return }
         val t = tts ?: return
@@ -59,6 +87,7 @@ class Speaker(private val app: Context) {
     fun stop() {
         pending = null; ready = false
         tts?.stop(); tts?.shutdown(); tts = null
+        player?.release(); player = null
         audio.abandonAudioFocusRequest(focus)   // Cümle yarıda kesilirse müzik kısık kalmasın.
     }
 }
@@ -78,6 +107,9 @@ object Phrases {
         if ("stopsInfo" in e.reasons && "stopsInfo" !in codes) codes.add("stopsInfo")
         return codes.map { reason(it, config) }.filter { it.isNotEmpty() }
     }
+
+    /** Kısa sesler: iyi yükselir, kötü alçalır; orta ve emin olunmayan tek notadır ("karta bak"). */
+    fun sound(verdict: String) = if (verdict == "good" || verdict == "bad") verdict else "fair"
 
     fun speech(e: Evaluation, config: Config): String {
         val parts = arrayListOf(config.strings.optString("say.${e.verdict}"))

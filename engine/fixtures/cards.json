@@ -964,5 +964,86 @@
   "source": null,
   "minuteOfDay": 0,
   "heights": null
+ },
+ {
+  "name": "Lyft kartı: aradaki nokta tanınmayan işaret olarak okunmuş",
+  "lines": [
+   "$20.85",
+   "incl. $2.50 bonus",
+   "$41.56/hr est. rate for this ride",
+   "6 min ￾ 2.1 mi",
+   "23 min • 13 mi",
+   "Sam",
+   "• Assisted",
+   "• Verified • 4.9",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "lyft",
+   "fare": 20.85,
+   "pickupMin": 6,
+   "pickupMi": 2.1,
+   "totalMin": 29,
+   "totalMi": 15.1
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": [
+   27,
+   21,
+   18,
+   16,
+   18,
+   17,
+   14,
+   17,
+   21
+  ]
+ },
+ {
+  "name": "UberX: iPhone'da harita üstünde kart",
+  "lines": [
+   "1:14 -",
+   "Teklif bekleniyor",
+   "University",
+   "92",
+   "Old Town",
+   "uberx",
+   "Exclusive",
+   "$17.33",
+   "17 min • 9.1 mi",
+   "Lake Dr & Oak Dr, Springfield",
+   "5.00",
+   "33 mins • 26.2 mi",
+   "W Main Blvd, Shelbyville",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 17.33,
+   "pickupMin": 17,
+   "pickupMi": 9.1,
+   "totalMin": 50,
+   "totalMi": 35.3,
+   "rating": 5.0
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": [
+   39,
+   17,
+   23,
+   11,
+   17,
+   14,
+   15,
+   43,
+   19,
+   18,
+   15,
+   20,
+   19,
+   19
+  ]
  }
 ]

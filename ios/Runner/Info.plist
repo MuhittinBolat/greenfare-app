@@ -41,7 +41,7 @@
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
 	<true/>
 	<key>SharedKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)com.onaysoft.greenfare.shared</string>
+	<string>$(DEVELOPMENT_TEAM).com.onaysoft.greenfare.shared</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

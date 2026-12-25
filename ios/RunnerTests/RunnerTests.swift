@@ -9,7 +9,7 @@ import XCTest
 final class RunnerTests: XCTestCase {
     private let config = """
     {"unit":"mi","lang":"en","costs":{"perDist":0.3},"activeProfile":"b","profiles":[{"id":"b","name":"Balanced","rules":{"hourGood":25,"hourOk":18,"distGood":1.5,"distOk":1,"minFare":5}}],
-     "hud":{"metrics":["netHour","netDist","total"]},"voice":{"enabled":false},"mileage":false,"liveActivity":false,
+     "hud":{"metrics":["netHour","netDist","total"]},"voice":{"mode":"off"},"mileage":false,"liveActivity":false,
      "strings":{"v.good":"Good","v.fair":"So-so","v.bad":"Bad","v.unsure":"Check it","r.lowFare":"Fare is too low","r.lowHour":"Low pay per hour","watching":"Watching for offers","stoppedTitle":"GreenFare stopped reading"}}
     """
     private let good = ["UberX", "$24.60", "★ 4.92", "5 min (1.8 mi) away", "SW 8th St, Miami", "22 min (9.4 mi) trip", "Biscayne Blvd, Miami", "Accept"]
@@ -35,6 +35,21 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(SharedStore.takeMessages().compactMap { $0["n"] as? Int }, Array(0..<30))
         XCTAssertTrue(SharedStore.takeMessages().isEmpty)
         XCTAssertNotNil(SharedStore.get("config"), "uzantı ayarı buradan okur")
+    }
+
+    /// Uygulama ile uzantı aynı ortak alanı kullanmalı. Ad ekip koduyla başlamazsa gerçek telefonda teklif okunur ama uygulamaya hiç ulaşmaz.
+    func testSharedStoreNameHasTeam() throws {
+        let cast = try XCTUnwrap(Bundle(url: Bundle.main.builtInPlugInsURL!.appendingPathComponent("Broadcast.appex")))
+        for b in [Bundle.main, cast] { XCTAssertEqual(b.object(forInfoDictionaryKey: "SharedKeychainGroup") as? String, "54AZVKBQQ5.com.onaysoft.greenfare.shared") }
+    }
+
+    /// Kısa sesler uygulamanın içinde olmalı, çalmalı ve bitince müziğe yer açmalı.
+    func testChimesPlayAndFinish() {
+        for n in ["good", "bad", "fair", "stop", "silence"] { XCTAssertNotNil(Bundle.main.url(forResource: n, withExtension: "wav"), n) }
+        ShiftManager.shared.chime("good"); wait(0.4)
+        XCTAssertEqual(ShiftManager.shared.player?.url?.lastPathComponent, "good.wav"); XCTAssertEqual(ShiftManager.shared.player?.isPlaying, true)
+        ShiftManager.shared.chime("bad"); wait(1.6)
+        XCTAssertNil(ShiftManager.shared.player, "ses bitince oynatıcı bırakılır")
     }
 
     func testExtensionMessagesReachInbox() {

@@ -5,7 +5,7 @@ import UIKit
 import UserNotifications
 
 /// Vardiyanın uygulama tarafı: uzantıdan gelen kararları gösterir, seslendirir, kaydeder; yolu ölçer; okuma durursa haber verir.
-final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizerDelegate {
+final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = ShiftManager()
     private let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     private var configURL: URL { dir.appendingPathComponent("config.json") }
@@ -22,6 +22,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private var meter = MileMeter()
     private var savedAt = Date.distantPast
     private let voice = AVSpeechSynthesizer()
+    private(set) var player: AVAudioPlayer?
     private var activity: Activity<ShiftAttributes>?
     private var timer: Timer?
     private var offers = 0
@@ -56,7 +57,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         Signal.appFront.beat()
         drainMessages()
         if shift == nil { startIfReading(); return }
-        if !HudWindow.shared.ready { HudWindow.shared.start(in: window, idle: s(readerLost ? "stoppedTitle" : "watching")) }
+        if !HudWindow.shared.ready { HudWindow.shared.start(in: window, notice: notice) }
         applyLocation(); startActivity()
     }
 
@@ -66,6 +67,8 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     }
 
     private func s(_ k: String) -> String { config.strings[k] ?? "" }
+    /// Yüzen pencerede yalnız sorun yazılır; okuma sürerken pencere küçük bir şerittir.
+    private var notice: String { readerLost ? s("stoppedTitle") : "" }
 
     func saveConfig(_ json: String) {
         let d = Data(json.utf8)
@@ -75,7 +78,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         SharedStore.set("config", d)
         Signal.post(.config)
         guard shift != nil else { return }
-        HudWindow.shared.setIdle(s(readerLost ? "stoppedTitle" : "watching"))
+        HudWindow.shared.setNotice(notice)
         applyLocation()
         if (c.raw["liveActivity"] as? NSNumber)?.boolValue ?? true { startActivity() } else { endActivity() }
     }
@@ -96,7 +99,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         movedAt = Date(); reminded = false
         applyLocation()
         // Uygulama açılırken pencere henüz hazır olmayabilir.
-        DispatchQueue.main.async { HudWindow.shared.start(in: self.window, idle: self.s("watching")) }
+        DispatchQueue.main.async { HudWindow.shared.start(in: self.window) }
         startActivity()
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
@@ -123,7 +126,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["stopped"])
         Signal.appBeat.clear(); Signal.post(.stop)
         if locating { locating = false; location.stopUpdatingLocation() }
-        voice.stopSpeaking(at: .immediate)
+        voice.stopSpeaking(at: .immediate); player?.stop(); player = nil
         HudWindow.shared.stop()
         shift?["meters"] = meter.meters
         closeShift(end)
@@ -173,16 +176,17 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private func readerChanged(_ running: Bool) {
         guard shift != nil else { if running { startIfReading() }; return }
         if running {
-            if readerLost || !readerSeen { readerLost = false; HudWindow.shared.setIdle(s("watching")); updateActivity(nil); onChange?() }
+            if readerLost || !readerSeen { readerLost = false; HudWindow.shared.setNotice(""); updateActivity(nil); onChange?() }
             readerSeen = true
         } else if !readerLost {
             readerLost = true; readerSeen = false; hideAt = nil
             HudWindow.shared.show(nil)
-            HudWindow.shared.setIdle(s("stoppedTitle"))
+            HudWindow.shared.setNotice(notice)
             let c = UNMutableNotificationContent()
-            c.title = s("stoppedTitle"); c.body = s("stoppedBody"); c.sound = .default; c.interruptionLevel = .timeSensitive
+            c.title = s("stoppedTitle"); c.body = s("stoppedBody"); c.sound = config.soundMode == "chime" ? nil : .default; c.interruptionLevel = .timeSensitive
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stopped", content: c, trigger: nil))
-            speak(s("stoppedVoice")); updateActivity(nil); onChange?()
+            if config.soundMode == "voice" { speak(s("stoppedVoice")) } else if config.soundMode == "chime" { chime("stop") }
+            updateActivity(nil); onChange?()
         }
     }
 
@@ -202,7 +206,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
             if isNew, !practice { offers += 1; reminded = false; lastOffer = Date().timeIntervalSince1970 * 1000 }
             // Uygulama kapalıyken birikmiş eski teklifler gösterilmez, yalnız kaydedilir.
             let age = Date().timeIntervalSince1970 * 1000 - ((m["ts"] as? NSNumber)?.doubleValue ?? 0)
-            if let card, age < 10_000, shift != nil || practice { showCard(card, alert: say); if say { speak(card["speech"] as? String ?? "") } }
+            if let card, age < 10_000, shift != nil || practice { showCard(card, alert: say); if say { speak(card["speech"] as? String ?? ""); chime(card["sound"] as? String ?? "") } }
         case "again": if let card, shift != nil { showCard(card, alert: false) }
         case "gone": hideCard()
         case "accepted": append(m)
@@ -267,15 +271,15 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     private func updateActivity(_ card: [String: Any]?, alert: Bool = false) {
         guard let activity else { return }
         let st = state(card)
-        // Uyarılı güncelleme Dynamic Island'ı büyütür; sesi biz söylediğimiz için uyarı yalnız yeni teklifte verilir.
-        let a = alert ? AlertConfiguration(title: "\(st.word)", body: "\(st.values.joined(separator: "  "))", sound: .default) : nil
+        // Uyarılı güncelleme Dynamic Island'ı büyütür. Sesi biz verdiğimiz için uyarının kendi sesi boş dosyadır; yoksa iki ses üst üste biner.
+        let a = alert ? AlertConfiguration(title: "\(st.word)", body: "\(st.values.joined(separator: "  "))", sound: .named("silence.wav")) : nil
         Task { await activity.update(.init(state: st, staleDate: card == nil ? nil : Date().addingTimeInterval(90)), alertConfiguration: a) }
     }
 
     // MARK: Ses
 
     func speak(_ text: String) {
-        guard !text.isEmpty, (config.voice["enabled"] as? NSNumber)?.boolValue ?? true else { return }
+        guard !text.isEmpty else { return }
         voice.stopSpeaking(at: .immediate)
         let u = AVSpeechUtterance(string: text)
         u.voice = AVSpeechSynthesisVoice(language: ["tr": "tr-TR", "es": "es-US"][config.raw["lang"] as? String ?? ""] ?? "en-US")
@@ -284,6 +288,17 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
         if !s.isSpeaking { Sound.release(keep: shift != nil) }   // Müzik eski sesine döner.
+    }
+
+    /// Kısa karar sesi. Dosyalar iki telefonda ortaktır: engine/shared.
+    func chime(_ name: String) {
+        guard !name.isEmpty, let u = Bundle.main.url(forResource: name, withExtension: "wav"), let p = try? AVAudioPlayer(contentsOf: u) else { return }
+        player?.stop(); player = p; p.delegate = self
+        Sound.duck { p.play() }
+    }
+    func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully ok: Bool) {
+        guard player === p else { return }   // Arada yeni teklif geldiyse müziği onun sesi bitince açarız.
+        player = nil; Sound.release(keep: shift != nil)
     }
 
     // MARK: Yol
@@ -338,7 +353,7 @@ final class ShiftManager: NSObject, CLLocationManagerDelegate, AVSpeechSynthesiz
         practiceRun += 1
         let run = practiceRun, t = lines.map { TextLine($0) }
         practiceEnd = Date().addingTimeInterval(9)
-        if shift == nil { HudWindow.shared.start(in: window, idle: s("watching")) }
+        if shift == nil { HudWindow.shared.start(in: window) }
         for i in 0...17 {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.5) { [weak self] in
                 guard let self, run == self.practiceRun else { return }   // Yeni deneme başladıysa eskisi susar.

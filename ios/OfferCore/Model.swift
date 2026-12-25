@@ -104,6 +104,8 @@ public struct Config {
     public var disabled: [String] { raw["disabledPlatforms"] as? [String] ?? [] }
     public var hud: [String: Any] { raw["hud"] as? [String: Any] ?? [:] }
     public var voice: [String: Any] { raw["voice"] as? [String: Any] ?? [:] }
+    /// Karar nasıl duyulur: "chime" kısa ses, "voice" konuşma, "off" sessiz.
+    public var soundMode: String { voice["mode"] as? String ?? "chime" }
     public var strings: [String: String] { raw["strings"] as? [String: String] ?? [:] }
 
     /// Saate bağlı profil açıksa o anın profili, değilse seçili profil.

@@ -12,10 +12,12 @@
 		0BA39FFB5D2F9F5DA1332A01 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631029D3D8B2CE72D2F33A02 /* Sound.swift */; };
 		149567F876968B8323736648 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5F9E86897725CD5C487CC4B3 /* InfoPlist.strings */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		1697F0EE162A791C42D1852E /* bad.wav in Resources */ = {isa = PBXBuildFile; fileRef = 33820A8F202A5309418733E3 /* bad.wav */; };
 		1CBA7EF382C91AE6AC544DBE /* OfferRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886454749EEC7B221E5C90F1 /* OfferRecord.swift */; };
 		24674FDD176636EB73E6B15C /* ShiftAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F951161226D45569D2A7B8A /* ShiftAttributes.swift */; };
 		24E1A356CB6CA7A2BBFA0056 /* OfferParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD420C7870D6ACEAE313A7D0 /* OfferParser.swift */; };
 		2A02C522979EA368B235DED2 /* OfferWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BF4E84924F56DBE1529D896D /* OfferWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3203500EBF576D273CA3A335 /* silence.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3DEAEFB26AC3A5A60FBE3E77 /* silence.wav */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3A81330A880F1BF285AA5F24 /* OfferParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD420C7870D6ACEAE313A7D0 /* OfferParser.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -23,10 +25,13 @@
 		4D142A5F44E6E13CCB676209 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E32B60B0CBD511DA02744E6 /* Foundation.framework */; };
 		51303A960300E69C6BEAEEBC /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2521D66EB05D3DD21D2805C /* Model.swift */; };
 		536937CCCF9A8330BF3593F9 /* ShiftManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180EB00377B5770641429E48 /* ShiftManager.swift */; };
+		57525F41D21A44F591EF6D03 /* fair.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1043A57E3CA8C2A5D7E685F4 /* fair.wav */; };
+		5868AD9567902F0E358E45EA /* fair.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1043A57E3CA8C2A5D7E685F4 /* fair.wav */; };
 		5B5E4C0E746ADCC74E716051 /* TextReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D55B398153937A6D6B4F54F /* TextReader.swift */; };
 		5BCAB0C58CBA16F9C4B4BCD3 /* TextReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D55B398153937A6D6B4F54F /* TextReader.swift */; };
 		605A8BD9C0753A2D32F74D58 /* OfferEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A8359C78123F2EA2A5AF66 /* OfferEvaluator.swift */; };
 		660F9D7E68279E6ED23F852E /* Broadcast.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C2F1BDD7F3A96EF05ECCA9DE /* Broadcast.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		66F659254599B0255DF9C428 /* stop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1BC1AAF9E9C85E06C023EBE9 /* stop.wav */; };
 		68C76ABBF8BD0C108804CBB8 /* ShiftAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F951161226D45569D2A7B8A /* ShiftAttributes.swift */; };
 		732517477A767F5DD00BA5E6 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E32B60B0CBD511DA02744E6 /* Foundation.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -37,19 +42,24 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A1294CFF13DA9D3B819E0979 /* OfferRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886454749EEC7B221E5C90F1 /* OfferRecord.swift */; };
+		ABDAB8589F366044539E8821 /* silence.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3DEAEFB26AC3A5A60FBE3E77 /* silence.wav */; };
 		AF8E33918EF8CBF2591A8AE1 /* OfferTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05A8633E3EF031167E7BFA2 /* OfferTracker.swift */; };
 		B17C8CF9224E72776E6F81D0 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2521D66EB05D3DD21D2805C /* Model.swift */; };
 		B3ABF51F872E70D96E44BEDA /* SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31567B9C822BF24CADDCF03D /* SampleHandler.swift */; };
 		BA38DB765D31A88CED656124 /* OfferTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05A8633E3EF031167E7BFA2 /* OfferTracker.swift */; };
 		C1BF401C468B4642A69B0174 /* OfferPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CFFA8D4011609E861AEB37 /* OfferPipeline.swift */; };
+		C228F12F3D08103BAEDFD16E /* bad.wav in Resources */ = {isa = PBXBuildFile; fileRef = 33820A8F202A5309418733E3 /* bad.wav */; };
 		C2A03EC7CE7D004B5ED451E6 /* OfferPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CFFA8D4011609E861AEB37 /* OfferPipeline.swift */; };
 		C6799441C692B812A4FE2345 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 415FE4F73EC9EACB2AC0E1B2 /* PrivacyInfo.xcprivacy */; };
 		CAC2A2500B5066840E55866A /* NativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD28FCF529C435780D9182D /* NativeBridge.swift */; };
 		CFDA6ED4DE41F00277350692 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9836385371772CE955ED736C /* SharedStore.swift */; };
+		D6A6E6EF2CACB13CECF33C34 /* good.wav in Resources */ = {isa = PBXBuildFile; fileRef = 94CA6B23E61891F4F5122B9D /* good.wav */; };
 		D88AA24F961ABE8FF59FE350 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9836385371772CE955ED736C /* SharedStore.swift */; };
 		EAFF6EAAD0A6C000911D9917 /* patterns.json in Resources */ = {isa = PBXBuildFile; fileRef = BE850514449424047007CB62 /* patterns.json */; };
 		EB1AAE1BD2FA30C97904C492 /* MileMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC5292275122868AEF6704 /* MileMeter.swift */; };
 		EEC11334038D14A8BD629D49 /* patterns.json in Resources */ = {isa = PBXBuildFile; fileRef = BE850514449424047007CB62 /* patterns.json */; };
+		F33DCC0096940C1D010B5DC8 /* stop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1BC1AAF9E9C85E06C023EBE9 /* stop.wav */; };
+		F9E60114EB035017B28B4E06 /* good.wav in Resources */ = {isa = PBXBuildFile; fileRef = 94CA6B23E61891F4F5122B9D /* good.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,24 +113,28 @@
 
 /* Begin PBXFileReference section */
 		0E32B60B0CBD511DA02744E6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		1043A57E3CA8C2A5D7E685F4 /* fair.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = fair.wav; path = ../../engine/shared/fair.wav; sourceTree = "<group>"; };
 		1084FF4854027A8326A5632C /* Extension.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Extension.xcconfig; path = Flutter/Extension.xcconfig; sourceTree = "<group>"; };
 		1329F075F762655F50998FE5 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		180EB00377B5770641429E48 /* ShiftManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShiftManager.swift; sourceTree = "<group>"; };
+		1BC1AAF9E9C85E06C023EBE9 /* stop.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = stop.wav; path = ../../engine/shared/stop.wav; sourceTree = "<group>"; };
 		29BDE46656F20200EEA5C018 /* OfferWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfferWidget.swift; sourceTree = "<group>"; };
 		31567B9C822BF24CADDCF03D /* SampleHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SampleHandler.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		33820A8F202A5309418733E3 /* bad.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = bad.wav; path = ../../engine/shared/bad.wav; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3DEAEFB26AC3A5A60FBE3E77 /* silence.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = silence.wav; path = ../../engine/shared/silence.wav; sourceTree = "<group>"; };
 		415FE4F73EC9EACB2AC0E1B2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		44CFFA8D4011609E861AEB37 /* OfferPipeline.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfferPipeline.swift; sourceTree = "<group>"; };
 		5226D79F11A307676E0B54E5 /* Broadcast.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Broadcast.entitlements; sourceTree = "<group>"; };
 		59A8359C78123F2EA2A5AF66 /* OfferEvaluator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfferEvaluator.swift; sourceTree = "<group>"; };
 		5ACD6D8D32FD5649FACEB943 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		5F6ED8611836121EE1A774D8 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		631029D3D8B2CE72D2F33B72 /* HudWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HudWindow.swift; sourceTree = "<group>"; };
 		631029D3D8B2CE72D2F33A02 /* Sound.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		631029D3D8B2CE72D2F33B72 /* HudWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HudWindow.swift; sourceTree = "<group>"; };
 		63CDA17B85FA9A7CCF80DDC9 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6D55B398153937A6D6B4F54F /* TextReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextReader.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -130,6 +144,7 @@
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		886454749EEC7B221E5C90F1 /* OfferRecord.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfferRecord.swift; sourceTree = "<group>"; };
 		8F951161226D45569D2A7B8A /* ShiftAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShiftAttributes.swift; sourceTree = "<group>"; };
+		94CA6B23E61891F4F5122B9D /* good.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = good.wav; path = ../../engine/shared/good.wav; sourceTree = "<group>"; };
 		96AFA12FA925101EFCDE8B9B /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -283,6 +298,11 @@
 				9836385371772CE955ED736C /* SharedStore.swift */,
 				8F951161226D45569D2A7B8A /* ShiftAttributes.swift */,
 				BE850514449424047007CB62 /* patterns.json */,
+				94CA6B23E61891F4F5122B9D /* good.wav */,
+				33820A8F202A5309418733E3 /* bad.wav */,
+				1043A57E3CA8C2A5D7E685F4 /* fair.wav */,
+				1BC1AAF9E9C85E06C023EBE9 /* stop.wav */,
+				3DEAEFB26AC3A5A60FBE3E77 /* silence.wav */,
 			);
 			name = Shared;
 			path = Shared;
@@ -458,6 +478,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				EEC11334038D14A8BD629D49 /* patterns.json in Resources */,
+				F9E60114EB035017B28B4E06 /* good.wav in Resources */,
+				C228F12F3D08103BAEDFD16E /* bad.wav in Resources */,
+				57525F41D21A44F591EF6D03 /* fair.wav in Resources */,
+				F33DCC0096940C1D010B5DC8 /* stop.wav in Resources */,
+				ABDAB8589F366044539E8821 /* silence.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -472,6 +497,11 @@
 				EAFF6EAAD0A6C000911D9917 /* patterns.json in Resources */,
 				C6799441C692B812A4FE2345 /* PrivacyInfo.xcprivacy in Resources */,
 				149567F876968B8323736648 /* InfoPlist.strings in Resources */,
+				D6A6E6EF2CACB13CECF33C34 /* good.wav in Resources */,
+				1697F0EE162A791C42D1852E /* bad.wav in Resources */,
+				5868AD9567902F0E358E45EA /* fair.wav in Resources */,
+				66F659254599B0255DF9C428 /* stop.wav in Resources */,
+				3203500EBF576D273CA3A335 /* silence.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

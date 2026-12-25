@@ -185,7 +185,7 @@ object Pipeline {
         if (!active || readerLost) return
         readerLost = true
         alert(s("stoppedTitle"), s("stoppedBody"))
-        speaker.say(s("stoppedVoice"), store.config)
+        speaker.stopped(store.config)
         onChange?.invoke()
     }
 

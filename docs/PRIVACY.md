@@ -13,7 +13,7 @@ Effective: on first release · Contact: *(support address to be added by the pub
 - **What you type in:** car costs, targets, expenses and income.
 
 ## What it does with it
-It works out your estimated pay per hour and per mile or km, shows and speaks the result, and keeps a history for you. It never taps, accepts or declines anything for you.
+It works out your estimated pay per hour and per mile or km, shows the result, plays a sound or speaks it, and keeps a history for you. It never taps, accepts or declines anything for you.
 
 ## Where it is kept
 Only on your phone. The Android app does not even ask for internet access. Nothing is sent to us or to anyone else, and we cannot see your data.

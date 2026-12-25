@@ -5,7 +5,7 @@
 	<key>CFBundleDisplayName</key><string>GreenFare</string>
 	<key>CFBundleShortVersionString</key><string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleVersion</key><string>$(FLUTTER_BUILD_NUMBER)</string>
-	<key>SharedKeychainGroup</key><string>$(AppIdentifierPrefix)com.onaysoft.greenfare.shared</string>
+	<key>SharedKeychainGroup</key><string>$(DEVELOPMENT_TEAM).com.onaysoft.greenfare.shared</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key><string>com.apple.broadcast-services-upload</string>
