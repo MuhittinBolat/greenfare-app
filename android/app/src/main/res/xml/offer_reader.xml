@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- packageNames: hizmet yalnız bu sürücü uygulamalarının ekranını görür; başka uygulamanın ekranı hiç gelmez.
+     Liste engine/shared/patterns.json "packages" ile aynı olmalı (PackageListTest denetler). -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/reader_description"
+    android:summary="@string/reader_summary"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="100"
+    android:packageNames="com.ubercab.driver,com.lyft.android.driver,com.doordash.driverapp,com.grubhub.driver,com.instacart.shopper,com.walmart.sparkdriver,com.amazon.flex.rabbit,com.roadie.drive.android.app,com.yazam.empower.driver,ee.mtakso.driver,ee.hopp.driver,taxi.android.driver,sinet.startup.inDriver,com.didiglobal.driver,com.app99.driver"
+    android:settingsActivity="com.onaysoft.greenfare.MainActivity"/>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_label">Lector de ofertas GreenFare</string>
+    <string name="reader_summary">Lee las ofertas en tus apps de conductor</string>
+    <string name="reader_description">Durante el turno, GreenFare lee el texto de las ofertas (pago, tiempo, distancia, calificación, direcciones) en las apps compatibles y te dice si cumplen tus metas. Nunca toca, acepta ni rechaza nada. Lo que lee se queda en este teléfono.</string>
+    <string name="channel_shift">Turno</string>
+    <string name="channel_alert">Avisos del lector</string>
+    <string name="shift_on">Turno activo</string>
+    <string name="end_shift">Terminar turno</string>
+    <string name="map">Mapa</string>
+</resources>

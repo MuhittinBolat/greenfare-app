@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_label">GreenFare teklif okuyucu</string>
+    <string name="reader_summary">Sürücü uygulamalarındaki teklifleri okur</string>
+    <string name="reader_description">GreenFare vardiya sırasında, desteklenen sürücü uygulamalarında görünen teklifin metnini (ücret, süre, mesafe, puan, adres) okur ve hedefinize uyup uymadığını söyler. Hiçbir yere dokunmaz, teklif kabul ya da reddetmez. Okuduğu bilgi bu telefonda kalır.</string>
+    <string name="channel_shift">Vardiya</string>
+    <string name="channel_alert">Okuyucu uyarıları</string>
+    <string name="shift_on">Vardiya açık</string>
+    <string name="end_shift">Vardiyayı bitir</string>
+    <string name="map">Harita</string>
+</resources>

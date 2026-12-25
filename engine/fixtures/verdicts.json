@@ -1,0 +1,931 @@
+[
+ {
+  "name": "İyi teklif: net saat ve mil hedefin üstünde",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [],
+  "net": 17.0,
+  "netHour": 42.5,
+  "netDist": 1.7,
+  "cost": 3.0
+ },
+ {
+  "name": "Orta: mil başı arada kalır",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 2.0,
+      "distOk": 1.0
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "fair",
+  "reasons": [
+   "midDist"
+  ]
+ },
+ {
+  "name": "Biri yeterse iyi",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 5.0,
+      "distOk": 4.0,
+      "matchAll": false
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": []
+ },
+ {
+  "name": "Hepsi gerekirse kötü",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 5.0,
+      "distOk": 4.0
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "lowDist"
+  ]
+ },
+ {
+  "name": "Brüt hesap",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 2.0,
+      "distOk": 0.8,
+      "net": false
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [],
+  "grossDist": 2.0
+ },
+ {
+  "name": "En düşük ücret",
+  "lines": [
+   "UberX",
+   "$4.00",
+   "4.90 ★",
+   "1 min (0.2 mi)",
+   "A",
+   "2 min (0.8 mi)",
+   "B",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minFare": 5
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "lowFare"
+  ]
+ },
+ {
+  "name": "İstenmeyen bölge",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "avoid": [
+       "airport"
+      ]
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "avoid:airport"
+  ]
+ },
+ {
+  "name": "Kelime parçası eşleşmez",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "avoid": [
+       "oak"
+      ]
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": []
+ },
+ {
+  "name": "İstenen bölge",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "prefer": [
+       "Oakland"
+      ]
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [
+   "prefer:Oakland"
+  ]
+ },
+ {
+  "name": "Alış uzak",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "maxPickupDist": 0.5,
+      "maxPickupMin": 3
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "farPickup",
+   "longPickup"
+  ]
+ },
+ {
+  "name": "Puan düşük",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "minRating": 4.95
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "lowRating"
+  ]
+ },
+ {
+  "name": "Süre uzun",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "maxTotalMin": 20
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "tooLong"
+  ]
+ },
+ {
+  "name": "Durak uyarısı",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Multiple stops",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [
+   "stopsInfo"
+  ]
+ },
+ {
+  "name": "Durak istemiyor",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Multiple stops",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "rejectMultiStop": true
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "multiStop"
+  ]
+ },
+ {
+  "name": "Bekleme, boş dönüş ve bahşiş",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3,
+    "extraMin": 6,
+    "deadheadPct": 50,
+    "tipPct": 10
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [],
+  "tip": 2.0,
+  "cost": 4.35,
+  "net": 17.65,
+  "netHour": 26.475
+ },
+ {
+  "name": "Uçuk hız: 800 mi okunmuş",
+  "lines": [
+   "UberX",
+   "$9.00",
+   "4.90 ★",
+   "2 min (800 mi)",
+   "A",
+   "10 min (3 mi)",
+   "B",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "unsure",
+  "reasons": [
+   "doubt"
+  ]
+ },
+ {
+  "name": "Uçuk kazanç",
+  "lines": [
+   "UberX",
+   "$4400",
+   "4.90 ★",
+   "2 min (1 mi)",
+   "A",
+   "10 min (3 mi)",
+   "B",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "unsure",
+  "reasons": [
+   "doubt"
+  ]
+ },
+ {
+  "name": "Kısmi kart",
+  "lines": [
+   "UberX",
+   "$11.00",
+   "5 min (1.0 mi) away",
+   "A St",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "unsure",
+  "reasons": [
+   "doubt"
+  ]
+ },
+ {
+  "name": "Süre yok, mil yeter",
+  "lines": [
+   "Instacart",
+   "$33.00",
+   "Est. 5.5 mi",
+   "$31 batch earnings",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [
+   "noTime"
+  ]
+ },
+ {
+  "name": "Uygulamaya özel hedef",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8,
+      "platforms": {
+       "uber": {
+        "hourGood": 60,
+        "hourOk": 50
+       }
+      }
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "bad",
+  "reasons": [
+   "lowHour"
+  ]
+ },
+ {
+  "name": "Gece profili gece yarısını aşar",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    },
+    {
+     "id": "n",
+     "name": "Gece",
+     "schedule": {
+      "days": [
+       5,
+       6
+      ],
+      "from": 1320,
+      "to": 240
+     },
+     "rules": {
+      "hourGood": 100,
+      "hourOk": 90
+     }
+    }
+   ],
+   "autoProfile": true
+  },
+  "weekday": 6,
+  "minute": 60,
+  "verdict": "bad",
+  "reasons": [
+   "lowHour"
+  ],
+  "profile": "Gece"
+ },
+ {
+  "name": "Gece profili pazartesi çalışmaz",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 mi)",
+   "Oakland Ave",
+   "20 min (9.0 mi)",
+   "Airport Rd",
+   "Accept"
+  ],
+  "config": {
+   "unit": "mi",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    },
+    {
+     "id": "n",
+     "name": "Gece",
+     "schedule": {
+      "days": [
+       5,
+       6
+      ],
+      "from": 1320,
+      "to": 240
+     },
+     "rules": {
+      "hourGood": 100,
+      "hourOk": 90
+     }
+    }
+   ],
+   "autoProfile": true
+  },
+  "weekday": 1,
+  "minute": 60,
+  "verdict": "good",
+  "reasons": [],
+  "profile": "Dengeli"
+ },
+ {
+  "name": "Kilometre birimi",
+  "lines": [
+   "UberX",
+   "$20.00",
+   "4.90 ★",
+   "4 min (1.0 km)",
+   "A",
+   "20 min (9.0 km)",
+   "B",
+   "Accept"
+  ],
+  "config": {
+   "unit": "km",
+   "costs": {
+    "perDist": 0.3
+   },
+   "activeProfile": "a",
+   "profiles": [
+    {
+     "id": "a",
+     "name": "Dengeli",
+     "rules": {
+      "hourGood": 25,
+      "hourOk": 18,
+      "distGood": 1.2,
+      "distOk": 0.8
+     }
+    }
+   ]
+  },
+  "weekday": 1,
+  "minute": 600,
+  "verdict": "good",
+  "reasons": [],
+  "netDist": 1.7
+ }
+]

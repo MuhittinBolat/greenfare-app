@@ -1,0 +1,409 @@
+[
+ {
+  "name": "Tek kart, tek uyarı",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 300,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 600,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 900,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": null
+   },
+   {
+    "t": 2200,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": "gone"
+   }
+  ]
+ },
+ {
+  "name": "Kısa kesinti kartı kapatmaz",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 500,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": null
+   },
+   {
+    "t": 900,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Aynı teklif geri gelirse yeniden seslendirilmez",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 2000,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 5000,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "again"
+   }
+  ]
+ },
+ {
+  "name": "Peş peşe farklı teklif",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 400,
+    "lines": [
+     "UberX",
+     "$9.00",
+     "4 min (1.0 mi)",
+     "C St",
+     "10 min (3.0 mi)",
+     "D St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 800,
+    "lines": [
+     "UberX",
+     "$9.00",
+     "4 min (1.0 mi)",
+     "C St",
+     "10 min (3.0 mi)",
+     "D St",
+     "Accept"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Eksik kart tamamlanır",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi) away",
+     "A St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 250,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "update"
+   },
+   {
+    "t": 500,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "İlk karede yanlış okunan ücret düzelir",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$2.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 300,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "update"
+   },
+   {
+    "t": 600,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Kabul edildi",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 1900,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": "accepted"
+   },
+   {
+    "t": 2300,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Yolculuk sırasında gelen teklif otomatik kabul sayılmaz",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": null
+   },
+   {
+    "t": 1000,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 3000,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 3400,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Reddedildi",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$20.00",
+     "4 min (1.0 mi)",
+     "A St",
+     "20 min (9.0 mi)",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 1500,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": "gone"
+   },
+   {
+    "t": 3000,
+    "lines": [
+     "You're online",
+     "Finding trips"
+    ],
+    "event": null
+   },
+   {
+    "t": 60000,
+    "lines": [
+     "Picking up Susan",
+     "Navigate"
+    ],
+    "event": null
+   }
+  ]
+ }
+]

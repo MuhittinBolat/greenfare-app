@@ -1,0 +1,69 @@
+import Foundation
+
+public enum TrackerEvent: Equatable {
+    /// İlk kez görülen teklif: kart göster, seslendir, kaydet.
+    case new(String)
+    /// Aynı teklifin eksik bilgisi tamamlandı: kartı ve kaydı güncelle, yeniden seslendirme.
+    case update(String)
+    /// Kısa süre önce kapanan aynı teklif geri geldi: yalnız kartı göster.
+    case again(String)
+    case gone(String)
+    case accepted(String)
+}
+
+/// Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler.
+public final class OfferTracker {
+    struct Seen { var offer: Offer; let id: String; let first: Int64; var last: Int64; var onTripBefore: Bool; var accepted = false }
+    private(set) var current: Seen?
+    private var recent: [Seen] = []
+    private var lastCue: Int64 = -1_000_000
+    private let makeId: () -> String
+    static let goneMs: Int64 = 1200, reopenMs: Int64 = 90_000, acceptMs: Int64 = 30_000
+
+    public init(makeId: @escaping () -> String = { UUID().uuidString.lowercased() }) { self.makeId = makeId }
+    public var currentOffer: Offer? { current?.offer }
+
+    private func close(_ a: Double?, _ b: Double?) -> Bool {
+        guard let a, let b else { return true }
+        return abs(a - b) <= max(a, b) * 0.1 + 0.05
+    }
+    private func same(_ a: Offer, _ b: Offer) -> Bool {
+        abs(a.fare - b.fare) < 0.005 && (a.partial || b.partial || (close(a.totalMin, b.totalMin) && close(a.totalKm, b.totalKm)))
+    }
+    private func retire() { if let c = current { recent.insert(c, at: 0); recent = Array(recent.prefix(8)); current = nil } }
+
+    public func feed(_ offer: Offer?, onTrip: Bool, now: Int64) -> TrackerEvent? {
+        guard let o = offer else {
+            if let c = current, now - c.last > Self.goneMs { retire(); if onTrip { lastCue = now }; return .gone(c.id) }
+            if onTrip {
+                defer { lastCue = now }
+                if current == nil, var r = recent.first, !r.accepted, !r.onTripBefore, now - r.last <= Self.acceptMs {
+                    r.accepted = true; recent[0] = r
+                    return .accepted(r.id)
+                }
+            }
+            return nil
+        }
+        if var c = current {
+            let misread = now - c.first < 2500 && o.totalMin != nil && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            if same(c.offer, o) || misread {
+                c.last = now
+                let better = o.completeness > c.offer.completeness || (misread && abs(o.fare - c.offer.fare) >= 0.005)
+                if better { c.offer = o }
+                current = c
+                return better ? .update(c.id) : nil
+            }
+            retire()
+        }
+        if let i = recent.firstIndex(where: { same($0.offer, o) && now - $0.last <= Self.reopenMs }) {
+            var r = recent.remove(at: i)
+            r.last = now
+            if o.completeness > r.offer.completeness { r.offer = o }
+            current = r
+            return .again(r.id)
+        }
+        let s = Seen(offer: o, id: makeId(), first: now, last: now, onTripBefore: now - lastCue < 60_000)
+        current = s
+        return .new(s.id)
+    }
+}

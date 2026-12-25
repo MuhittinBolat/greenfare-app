@@ -1,0 +1,79 @@
+package com.onaysoft.greenfare.engine
+
+import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.max
+
+sealed class TrackerEvent {
+    abstract val id: String
+    /** İlk kez görülen teklif: kart göster, seslendir, kaydet. */
+    data class New(override val id: String) : TrackerEvent()
+    /** Aynı teklifin eksik bilgisi tamamlandı: kartı ve kaydı güncelle, yeniden seslendirme. */
+    data class Update(override val id: String) : TrackerEvent()
+    /** Kısa süre önce kapanan aynı teklif geri geldi: yalnız kartı göster. */
+    data class Again(override val id: String) : TrackerEvent()
+    data class Gone(override val id: String) : TrackerEvent()
+    data class Accepted(override val id: String) : TrackerEvent()
+}
+
+/** Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler. */
+class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toString() }) {
+    private class Seen(var offer: Offer, val id: String, val first: Long, var last: Long, val onTripBefore: Boolean, var accepted: Boolean = false)
+
+    private var current: Seen? = null
+    private val recent = ArrayList<Seen>()
+    private var lastCue = -1_000_000L
+    val currentOffer: Offer? get() = current?.offer
+
+    private fun close(a: Double?, b: Double?) = a == null || b == null || abs(a - b) <= max(a, b) * 0.1 + 0.05
+    private fun same(a: Offer, b: Offer) =
+        abs(a.fare - b.fare) < 0.005 && (a.partial || b.partial || (close(a.totalMin, b.totalMin) && close(a.totalKm, b.totalKm)))
+
+    private fun retire() {
+        current?.let { recent.add(0, it); while (recent.size > 8) recent.removeAt(recent.size - 1) }
+        current = null
+    }
+
+    fun feed(o: Offer?, onTrip: Boolean, now: Long): TrackerEvent? {
+        if (o == null) {
+            val c = current
+            if (c != null && now - c.last > GONE_MS) { retire(); if (onTrip) lastCue = now; return TrackerEvent.Gone(c.id) }
+            if (onTrip) {
+                lastCue = now
+                val r = recent.firstOrNull()
+                if (current == null && r != null && !r.accepted && !r.onTripBefore && now - r.last <= ACCEPT_MS) {
+                    r.accepted = true
+                    return TrackerEvent.Accepted(r.id)
+                }
+            }
+            return null
+        }
+        current?.let { c ->
+            val misread = now - c.first < 2500 && o.totalMin != null && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            if (same(c.offer, o) || misread) {
+                c.last = now
+                val better = o.completeness > c.offer.completeness || (misread && abs(o.fare - c.offer.fare) >= 0.005)
+                if (better) c.offer = o
+                return if (better) TrackerEvent.Update(c.id) else null
+            }
+            retire()
+        }
+        val i = recent.indexOfFirst { same(it.offer, o) && now - it.last <= REOPEN_MS }
+        if (i >= 0) {
+            val r = recent.removeAt(i)
+            r.last = now
+            if (o.completeness > r.offer.completeness) r.offer = o
+            current = r
+            return TrackerEvent.Again(r.id)
+        }
+        val s = Seen(o, makeId(), now, now, now - lastCue < 60_000)
+        current = s
+        return TrackerEvent.New(s.id)
+    }
+
+    companion object {
+        const val GONE_MS = 1200L
+        const val REOPEN_MS = 90_000L
+        const val ACCEPT_MS = 30_000L
+    }
+}

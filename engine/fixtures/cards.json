@@ -1,0 +1,742 @@
+[
+ {
+  "name": "Uber X, harita yazıları ve bekleme satırı",
+  "lines": [
+   "Davie",
+   "Lauderdale",
+   "FRI",
+   "• UberX",
+   "$8.59",
+   "* 5.00",
+   "• 5% Pro Perk included",
+   "8 min (1.8 ml)",
+   "w broward blvd, Plantation",
+   "Avg. wait time at pickup: 1 min",
+   "17 mins (6.4 mi)",
+   "Griffin Rd, Dania Beach",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "product": "UberX",
+   "fare": 8.59,
+   "pickupMin": 8,
+   "pickupMi": 1.8,
+   "totalMin": 25,
+   "totalMi": 8.2,
+   "rating": 5.0,
+   "pickup": "w broward blvd, Plantation",
+   "drop": "Griffin Rd, Dania Beach"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber uzun yolculuk: 45+ min hesaba girmez",
+  "lines": [
+   "• UberX",
+   "Exclusive",
+   "$104.85",
+   "* 5.00",
+   "+$1.50 included",
+   "4 min (0.5 mi)",
+   "2 hr 27 min (117.6 mi)",
+   "J Long trip (45+ min)",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 104.85,
+   "pickupMin": 4,
+   "totalMin": 151,
+   "totalMi": 118.1,
+   "rating": 5.0
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber Black, aktif saat ücreti fare sanılmaz",
+  "lines": [
+   "• Black SUV",
+   "Exclusive",
+   "$79.73",
+   "$106.31/active hr (est.)",
+   "* 4.92",
+   "Verified",
+   "4 min (0.9 mi)",
+   "Bailey St & Saulnier St, Houston",
+   "Avg. wait time at pickup: 1 min",
+   "• 40 mins (10.6 mi)",
+   "FM 1093 & Fountain View Dr, Houston",
+   "Multiple stops",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 79.73,
+   "totalMin": 44,
+   "totalMi": 11.5,
+   "rating": 4.92,
+   "multiStop": true,
+   "drop": "FM 1093 & Fountain View Dr, Houston"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber away/trip yazan kart, Match düğmesi",
+  "lines": [
+   "UberX",
+   "$12.50",
+   "4.95 ★",
+   "6 min (1.5 mi) away",
+   "Covington Hwy & Wellington Cir",
+   "24 min (4.5 mi) trip",
+   "Flat Shoals Rd, Decatur",
+   "Match"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 12.5,
+   "pickupMin": 6,
+   "pickupMi": 1.5,
+   "totalMin": 30,
+   "totalMi": 6.0,
+   "rating": 4.95
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber erişilebilirlik: süre ve mesafe ayrı satırda",
+  "lines": [
+   "UberX",
+   "$14.20",
+   "4.88",
+   "5 mins",
+   "(1.2 mi) away",
+   "Main St",
+   "18 mins",
+   "(7.4 mi) trip",
+   "Oak Ave",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 14.2,
+   "pickupMin": 5,
+   "pickupMi": 1.2,
+   "totalMin": 23,
+   "totalMi": 8.6,
+   "rating": 4.88
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber Eats toplam satırı",
+  "lines": [
+   "Delivery",
+   "Exclusive",
+   "$69.40",
+   "Includes expected tip",
+   "• 41 min (19.7 mi) total",
+   "Desi District (Cypress)",
+   "Belmont Stakes Way & Prancing Pony Tri, Tomball",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "uber_eats",
+   "kind": "delivery",
+   "fare": 69.4,
+   "totalMin": 41,
+   "totalMi": 19.7,
+   "tipIncluded": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Uber Eats iki sipariş",
+  "lines": [
+   "11 Delivery (2)",
+   "Exclusive",
+   "$20.03",
+   "Guaranteed (incl. tip)",
+   "• 31 min (6.5 mi) total",
+   "El Pollo Loco (Copper Hill)",
+   "Grand Panda",
+   "Drop off photo",
+   "1 dropoff",
+   "Banuelo Ave",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 20.03,
+   "totalMin": 31,
+   "totalMi": 6.5,
+   "multiStop": true,
+   "tipIncluded": true
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "DoorDash toplam ve durak sayısı",
+  "lines": [
+   "DoorDash",
+   "$17.30 incl. tips",
+   "3 stops (4.4 mi) • 26 min",
+   "• Papa John's Store 3273",
+   "27927 Seco Canyon Road, Santa Cla...",
+   "Multiple dropoffs (2 stops)",
+   "Accept",
+   "Decline"
+  ],
+  "expect": {
+   "platform": "doordash",
+   "kind": "delivery",
+   "fare": 17.3,
+   "totalMin": 26,
+   "totalMi": 4.4,
+   "multiStop": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "DoorDash teslim saati",
+  "lines": [
+   "$7.50",
+   "Guaranteed (incl. tips)",
+   "4.2 mi • Deliver by 6:45 PM",
+   "Chipotle",
+   "Accept",
+   "Decline"
+  ],
+  "expect": {
+   "platform": "doordash",
+   "fare": 7.5,
+   "totalMin": 30,
+   "totalMi": 4.2
+  },
+  "source": "com.doordash.driverapp",
+  "minuteOfDay": 1095,
+  "heights": null
+ },
+ {
+  "name": "Spark kalemleri ücret sanılmaz",
+  "lines": [
+   "Spark",
+   "$27.77",
+   "Total includes",
+   "• $3 estimated tip",
+   "• $4 incentive",
+   "2 stops • 5.7 miles • 1 hr",
+   "ASAP (arrive within 25 mins)",
+   "Shopping",
+   "Walmart SANTA CLARITA #3523",
+   "1 drop-off",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "spark",
+   "fare": 27.77,
+   "totalMin": 60,
+   "totalMi": 5.7,
+   "multiStop": false,
+   "tipIncluded": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Instacart süre yazmaz",
+  "lines": [
+   "Instacart",
+   "$23.39",
+   "Est. 25.5 mi",
+   "$21.39 batch earnings + $2 tip",
+   "1 Shop and deliver",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "instacart",
+   "fare": 23.39,
+   "totalMin": null,
+   "totalMi": 25.5,
+   "tipIncluded": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Grubhub sayı ve birim ayrı satırda",
+  "lines": [
+   "Food delivery",
+   "Capriotti's Sandwich Shop",
+   "5.7",
+   "miles",
+   "$10.00",
+   "Delivery pay + tip",
+   "20",
+   "minutes",
+   "1",
+   "order",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "grubhub",
+   "fare": 10.0,
+   "totalMin": 20,
+   "totalMi": 5.7
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Lyft bonus ve saatlik tahmin satırı",
+  "lines": [
+   "Lyft",
+   "$24.18 Incl. CA$8.06 bonus",
+   "$63.07/hr est. rate for this ride",
+   "4.9 ★",
+   "5 min • 1.2 mi",
+   "King St W",
+   "18 min • 6.4 mi",
+   "Bloor St",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "lyft",
+   "fare": 24.18,
+   "pickupMin": 5,
+   "totalMin": 23,
+   "totalMi": 7.6,
+   "rating": 4.9
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Brezilya Uber: virgüllü sayı ve km",
+  "lines": [
+   "Carro",
+   "Exclusivo",
+   "R$ 24,57",
+   "*4,75 (117)",
+   "• 3 min (0,8 km) de distância",
+   "R. Coronel Abilio Rodrigues Pereira",
+   "Viagem de 29 minutos (12,7 km)",
+   "Rua Voluntários da Pátria, 335",
+   "Aceitar"
+  ],
+  "expect": {
+   "currency": "R$",
+   "fare": 24.57,
+   "pickupMin": 3,
+   "totalMin": 32,
+   "totalKm": 13.5,
+   "rating": 4.75
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "99: km fiyatı ve ek ücret ayrılır",
+  "lines": [
+   "^ Tarifa mais alta",
+   "99Express",
+   "R$11,00",
+   "R$1,93/km",
+   "• Preço x1,4",
+   "• 4,93 • 963 corridas",
+   "• 7min (1,9km)",
+   "Rua Dra. Alaíde Marques, 979,",
+   "Ininga",
+   "• 9min (3,8km)",
+   "Colégio Lerote",
+   "Aceitar"
+  ],
+  "expect": {
+   "platform": "99",
+   "fare": 11.0,
+   "pickupMin": 7,
+   "totalMin": 16,
+   "totalKm": 5.7,
+   "rating": 4.93
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Metre kilometre sanılmaz",
+  "lines": [
+   "UberX",
+   "R$ 9,50",
+   "4,90 ★",
+   "2 min (800 m)",
+   "Rua A",
+   "10 min (3,2 km)",
+   "Rua B",
+   "Aceitar"
+  ],
+  "expect": {
+   "fare": 9.5,
+   "pickupKm": 0.8,
+   "totalKm": 4.0,
+   "totalMin": 12
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Fit birimi",
+  "lines": [
+   "UberX",
+   "$6.10",
+   "4.90 ★",
+   "1 min (400 ft) away",
+   "A St",
+   "6 min (2.0 mi) trip",
+   "B St",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 6.1,
+   "totalMin": 7,
+   "totalKm": 3.34
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "İspanyolca Uber",
+  "lines": [
+   "UberX",
+   "$15.75",
+   "4.97 ★",
+   "7 min (2.4 mi) de distancia",
+   "Calle 8",
+   "Viaje de 1 h 5 min (31.0 mi)",
+   "Miami Beach",
+   "Aceptar"
+  ],
+  "expect": {
+   "fare": 15.75,
+   "pickupMin": 7,
+   "totalMin": 72,
+   "totalMi": 33.4
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Avro sonda, binlik ayırıcı",
+  "lines": [
+   "UberX",
+   "1.234,50 €",
+   "4,8 ★",
+   "5 min (2 km)",
+   "A",
+   "60 min (40 km)",
+   "B",
+   "Accept"
+  ],
+  "expect": {
+   "currency": "€",
+   "fare": 1234.5,
+   "totalMin": 65,
+   "totalKm": 42
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Metin tanımada en büyük tutar ücrettir",
+  "lines": [
+   "$2.50",
+   "UberX",
+   "$18.40",
+   "4.91 ★",
+   "5 min (1.0 mi)",
+   "A St",
+   "20 min (9.0 mi)",
+   "B St",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 18.4,
+   "totalMin": 25,
+   "totalMi": 10.0
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": [
+   10,
+   12,
+   30,
+   11,
+   11,
+   11,
+   11,
+   11,
+   14
+  ]
+ },
+ {
+  "name": "Kart üst üste: ilk kart okunur",
+  "lines": [
+   "UberX",
+   "$9.00",
+   "4 min (1.0 mi)",
+   "A St",
+   "10 min (4.0 mi)",
+   "B St",
+   "Match",
+   "Comfort",
+   "$30.00",
+   "6 min (2.0 mi)",
+   "C St",
+   "30 min (20.0 mi)",
+   "D St",
+   "Match"
+  ],
+  "expect": {
+   "fare": 9.0,
+   "totalMin": 14,
+   "totalMi": 5.0
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Kısmi kart: yalnız alış mesafesi",
+  "lines": [
+   "UberX",
+   "$11.00",
+   "5 min (1.0 mi) away",
+   "A St",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 11.0,
+   "partial": true
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Kabul düğmesi okunmasa da tam kart",
+  "lines": [
+   "• UberX",
+   "Exclusive",
+   "$12.36",
+   "* 4.96",
+   "4 min (1.0 mi)",
+   "NW 40th Ave, Fort Lauderdale",
+   "Avg. wait time at pickup: 1 min",
+   "29 mins (11.2 mi)",
+   "S 60th Ave & SW 38th St, Hollywood"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 12.36,
+   "totalMin": 33,
+   "totalMi": 12.2,
+   "rating": 4.96
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Kiril harfli ACCEPT (metin tanıma hatası)",
+  "lines": [
+   "UberX",
+   "$8.00",
+   "3 min (1.0 mi)",
+   "A St",
+   "9 min (3.0 mi)",
+   "B St",
+   "АССЕРТ"
+  ],
+  "expect": {
+   "fare": 8.0,
+   "totalMin": 12
+  },
+  "source": "com.ubercab.driver",
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Bozuk okunan uzun yolculuk satırı adres sayılmaz",
+  "lines": [
+   "• Black SUV",
+   "$580.00",
+   "* 4.73",
+   "12 min (4.5 mi)",
+   "• 1 hr 2 min (55.3 mi)",
+   "1° Iona trin (45+ min)",
+   "Accept"
+  ],
+  "expect": {
+   "fare": 580.0,
+   "totalMin": 74,
+   "totalMi": 59.8,
+   "drop": null
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Rakip uygulamanın geçmiş ekranı",
+  "lines": [
+   "Histórico de Ofertas",
+   "Todos",
+   "99 Motorista",
+   "Uber Driver",
+   "R$ 17,01",
+   "R$ 1,93/km",
+   "5 minutos e 1,8 km para o embarque",
+   "19 minutos e 7 km para o desembarque",
+   "R. General Sampaio, 1300"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Haftalık kazanç ekranı",
+  "lines": [
+   "Weekly earnings",
+   "$412.50",
+   "Online 21 hr 4 min",
+   "32 trips",
+   "Cash out"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Yolculuk geçmişi satırı",
+  "lines": [
+   "UberX",
+   "$12.45",
+   "18 min 37 sec",
+   "7.4 mi",
+   "Today 5:10 PM",
+   "View details"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Banka uygulaması",
+  "lines": [
+   "Checking",
+   "$2,310.44",
+   "Transfer",
+   "Confirm",
+   "Pay bills"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Harita yönlendirmesi",
+  "lines": [
+   "18 min (7.4 mi)",
+   "Fastest route",
+   "Start",
+   "$3.50 toll"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Mağaza kampanyası",
+  "lines": [
+   "$5.00 off",
+   "Order now",
+   "Accept",
+   "Terms"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Kendi kartımız",
+  "lines": [
+   "GreenFare",
+   "Al",
+   "$32/hr",
+   "$1.80/mi",
+   "31m ",
+   " 6.5mi"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Yolculuk sürerken",
+  "lines": [
+   "Picking up Susan",
+   "3 min (0.8 mi)",
+   "Navigate"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Hayalet: Günlük hedef ekranı",
+  "lines": [
+   "Quest",
+   "Complete 20 trips",
+   "$45 extra",
+   "12 min left",
+   "Accept"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ }
+]

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_label">GreenFare offer reader</string>
+    <string name="reader_summary">Reads trip offers in your driver apps</string>
+    <string name="reader_description">During a shift, GreenFare reads the text of trip offers (pay, time, distance, rating, addresses) shown by supported driver apps and tells you if the offer meets your goals. It never taps, accepts or declines anything. What it reads stays on this phone.</string>
+    <string name="channel_shift">Shift</string>
+    <string name="channel_alert">Reader alerts</string>
+    <string name="shift_on">Shift is on</string>
+    <string name="end_shift">End shift</string>
+    <string name="map">Map</string>
+</resources>
