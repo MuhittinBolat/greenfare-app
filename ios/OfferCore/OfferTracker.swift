@@ -22,6 +22,8 @@ public final class OfferTracker {
 
     public init(makeId: @escaping () -> String = { UUID().uuidString.lowercased() }) { self.makeId = makeId }
     public var currentOffer: Offer? { current?.offer }
+    /// Teklif açıkken ya da yeni kapandıysa ekrana bakmayı sürdürmek gerekir: kapanış ve kabul, ekran hiç kıpırdamasa da yakalanır.
+    public func needsMore(now: Int64) -> Bool { current != nil || recent.first.map { !$0.accepted && now - $0.last < 6000 } ?? false }
 
     private func close(_ a: Double?, _ b: Double?) -> Bool {
         guard let a, let b else { return true }

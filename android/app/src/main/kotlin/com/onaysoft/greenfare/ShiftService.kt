@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -34,8 +35,14 @@ class ShiftService : Service(), LocationListener {
         meter = MileMeter(shift.optDouble("meters", 0.0))
         val lm = getSystemService(LocationManager::class.java)
         lm.removeUpdates(this)
-        val provider = if (Build.VERSION.SDK_INT >= 31 && lm.hasProvider(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER else LocationManager.GPS_PROVIDER
-        try { lm.requestLocationUpdates(provider, 3000L, 8f, this, Pipeline.handler.looper) } catch (_: Exception) { stopSelf() }
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                // Yüksek doğruluk istenmezse sistem GPS'i hiç açmaz ve yol 0 kalır.
+                val r = LocationRequest.Builder(3000L).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).setMinUpdateDistanceMeters(8f).build()
+                val provider = if (lm.hasProvider(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER else LocationManager.GPS_PROVIDER
+                lm.requestLocationUpdates(provider, r, Pipeline.executor, this)
+            } else lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 3000L, 8f, this, Pipeline.handler.looper)
+        } catch (_: Exception) { stopSelf() }
         return START_STICKY
     }
 

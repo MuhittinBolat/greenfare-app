@@ -156,7 +156,10 @@ object Pipeline {
                 val isNew = ev is TrackerEvent.New
                 store.append(if (isNew) "offer" else "update", OfferEvaluator.record(ev.id, now, o, e, config.miles, source))
                 showHud(o, e, config, now)
-                if (isNew) { speaker.offer(e, config); if (config.raw.optBoolean("screenshots", false)) { if (shot != null) saveShot(ev.id, shot()) else screenshot?.invoke(ev.id) } }
+                if (isNew) { speaker.offer(e, config); if (config.raw.optBoolean("screenshots", false)) { 
+                    // Metin, kart ekrana kayarken de okunabilir; görüntü için kartın yerine oturması beklenir.
+                    if (shot != null) saveShot(ev.id, shot()) else handler.postDelayed({ screenshot?.invoke(ev.id) }, 700)
+                } }
                 onChange?.invoke()
             }
             is TrackerEvent.Again -> evaluated?.let { (o, e) -> showHud(o, e, config, now) }
@@ -175,8 +178,8 @@ object Pipeline {
         handler.postDelayed({ if (hudShownAt == now) main.post { hud.hide() } }, (if (seconds > 0) seconds else 60) * 1000L)
     }
 
-    /** Teklif ekrandayken yeni olay gelmese de kapanışı yakalamak için okuyucu yeniden bakmalı mı? */
-    val watching: Boolean get() = tracker.currentOffer != null
+    /** Yeni ekran olayı gelmese de okuyucu yeniden bakmalı mı? */
+    val watching: Boolean get() = tracker.needsMore(System.currentTimeMillis())
 
     /** Görüntüden okurken kendi kartımızın yazısı teklif sanılmasın. */
     fun hudBounds(): Rect? = hud.bounds

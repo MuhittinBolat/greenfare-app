@@ -2,32 +2,30 @@ package com.onaysoft.greenfare
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.os.SystemClock
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.onaysoft.greenfare.engine.FrameGate
 import com.onaysoft.greenfare.engine.TextLine
-import kotlin.math.abs
 
-/** Cihaz içi metin tanıma. Ekran değişmedikçe çalışmaz; ısınma ve pil şikâyetlerinin asıl nedeni gereksiz tanımadır. */
+/** Cihaz içi metin tanıma. */
 class Ocr {
     private val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    private var last: IntArray? = null
+    private val gate = FrameGate()
     @Volatile var busy = false; private set
 
-    /** Ekran önceki tanımadan beri belirgin değişti mi? 24×48'lik küçük bir gri kopyaya bakar. */
-    fun changed(b: Bitmap): Boolean {
+    fun gate(b: Bitmap, watching: Boolean): FrameGate.Verdict {
         val w = 24; val h = 48
-        val s = Bitmap.createScaledBitmap(b, w, h, true)
+        // Doğrudan küçültme noktaların çoğunu atlar ve değişen yazıyı kaçırır; yarılaya yarılaya küçültmek ortalama alır.
+        var s = b
+        while (s.width >= w * 4 && s.height >= h * 4) s = Bitmap.createScaledBitmap(s, s.width / 2, s.height / 2, true)
+        s = Bitmap.createScaledBitmap(s, w, h, true)
         val px = IntArray(w * h); s.getPixels(px, 0, w, 0, 0, w, h)
         for (i in px.indices) { val c = px[i]; px[i] = ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }
-        val old = last
-        // Haritadaki küçük kıpırtılar sayılmaz: en az %4'lük alan değişmeli.
-        val diff = if (old == null) px.size else px.indices.count { abs(px[it] - old[it]) > 14 }
-        if (diff < px.size * 4 / 100) return false
-        last = px
-        return true
+        return gate.decide(px, SystemClock.uptimeMillis(), watching)
     }
-    fun reset() { last = null }
+    fun reset() = gate.reset()
 
     /** `scale`: görüntünün ekrana oranı. `skip`: kendi kartımızın ekrandaki yeri. */
     fun read(b: Bitmap, scale: Float, skip: Rect?, done: (List<TextLine>) -> Unit) {

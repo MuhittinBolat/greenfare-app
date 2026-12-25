@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.onaysoft.greenfare.engine.FrameGate
 import com.onaysoft.greenfare.engine.TextLine
 
 /**
@@ -79,7 +80,11 @@ class OfferReaderService : AccessibilityService() {
     private fun canShoot() = Build.VERSION.SDK_INT >= 30 && !ocr.busy && SystemClock.uptimeMillis() - lastShotAt > SHOT_MS
 
     private fun readImage(pkg: String?) = grab { b ->
-        if (!ocr.changed(b)) { Pipeline.onScreen(lastLines, pkg, "image"); return@grab }
+        when (ocr.gate(b, Pipeline.watching)) {
+            FrameGate.Verdict.SAME -> { Pipeline.onScreen(lastLines, pkg, "image"); return@grab }
+            FrameGate.Verdict.LATER -> { Pipeline.onScreen(lastLines, pkg, "image"); schedule(POLL_MS); return@grab }
+            FrameGate.Verdict.READ -> {}
+        }
         ocr.read(b, 1f, Pipeline.hudBounds()) { lastLines = it; Pipeline.onScreen(it, pkg, "image") }
     }
 

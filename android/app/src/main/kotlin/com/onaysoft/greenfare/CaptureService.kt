@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -16,7 +17,9 @@ import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.view.WindowManager
+import com.onaysoft.greenfare.engine.FrameGate
 import com.onaysoft.greenfare.engine.TextLine
+import java.nio.ByteBuffer
 
 /**
  * Erişilebilirlik kullanılamadığında (ör. Android 17 Gelişmiş Koruma) ekranı yakalayıp metin tanımayla okur.
@@ -28,6 +31,7 @@ class CaptureService : Service() {
     private var reader: ImageReader? = null
     private val ocr by lazy { Ocr() }
     private var lastAt = 0L
+    private var pending: Image? = null
     private var scale = 1f
     private var lastLines: List<TextLine> = emptyList()
 
@@ -67,8 +71,9 @@ class CaptureService : Service() {
     /** Uzun kenar 1600 noktayı geçmez: yazı okunur kalır, bellek ve pil harcaması düşer. */
     private fun makeReader(w: Int, h: Int): ImageReader {
         scale = minOf(1f, 1600f / maxOf(w, h))
-        val r = ImageReader.newInstance((w * scale).toInt(), (h * scale).toInt(), PixelFormat.RGBA_8888, 2)
+        val r = ImageReader.newInstance((w * scale).toInt(), (h * scale).toInt(), PixelFormat.RGBA_8888, 3)
         r.setOnImageAvailableListener({ onFrame(it) }, Pipeline.handler)
+        pending?.close(); pending = null
         reader?.close(); reader = r
         return r
     }
@@ -80,20 +85,38 @@ class CaptureService : Service() {
         ocr.reset()
     }
 
+    /** Gelen son kare işlenene kadar tutulur: ekran bir anda değişip durursa başka kare gelmez, atlanan kare teklifin kendisi olabilir. */
     private fun onFrame(r: ImageReader) {
         val img = try { r.acquireLatestImage() } catch (_: Exception) { null } ?: return
+        pending?.close(); pending = img
+        process()
+    }
+
+    private val retry = Runnable { process() }
+
+    private fun process() {
+        Pipeline.handler.removeCallbacks(retry)
+        val img = pending ?: return
+        val wait = if (!Pipeline.active) -1 else if (ocr.busy) 100 else lastAt + FRAME_MS - SystemClock.uptimeMillis()
+        if (wait > 0) { Pipeline.handler.postDelayed(retry, wait); return }
+        pending = null
         try {
-            val now = SystemClock.uptimeMillis()
-            if (!Pipeline.active || ocr.busy || now - lastAt < FRAME_MS) return
-            lastAt = now
+            if (!Pipeline.active) return
+            lastAt = SystemClock.uptimeMillis()
             val plane = img.planes[0]
             val stride = plane.rowStride / plane.pixelStride
             val full = Bitmap.createBitmap(stride, img.height, Bitmap.Config.ARGB_8888)
-            full.copyPixelsFromBuffer(plane.buffer)
+            // Aynı kareye ikinci kez bakılabilir; bazı telefonlarda da son satırın dolgusu eksik gelir.
+            val need = plane.rowStride * img.height
+            val buf = plane.buffer.also { it.rewind() }
+            full.copyPixelsFromBuffer(if (buf.remaining() >= need) buf else ByteBuffer.allocate(need).put(buf).also { it.rewind() })
             val b = if (stride == img.width) full else Bitmap.createBitmap(full, 0, 0, img.width, img.height)
-            if (!ocr.changed(b)) return
-            ocr.read(b, scale, Pipeline.hudBounds()) { lastLines = it; Pipeline.onScreen(it, null, "image") { b } }
-        } finally { img.close() }
+            when (ocr.gate(b, Pipeline.watching)) {
+                FrameGate.Verdict.READ -> ocr.read(b, scale, Pipeline.hudBounds()) { lastLines = it; Pipeline.onScreen(it, null, "image") { b } }
+                FrameGate.Verdict.LATER -> { pending = img; Pipeline.handler.postDelayed(retry, 200) }
+                FrameGate.Verdict.SAME -> {}
+            }
+        } finally { if (pending !== img) img.close() }
     }
 
     /** Ekran hiç değişmezse kare gelmez; son okunan metin yinelenir ki açık teklif "kapandı" sayılmasın. */
@@ -107,14 +130,15 @@ class CaptureService : Service() {
 
     override fun onDestroy() {
         running = false
-        Pipeline.handler.removeCallbacks(poll)
+        Pipeline.handler.removeCallbacks(poll); Pipeline.handler.removeCallbacks(retry)
+        pending?.close(); pending = null
         display?.release(); reader?.close(); projection?.stop()
         super.onDestroy()
     }
 
     companion object {
         @Volatile var running = false; private set
-        private const val FRAME_MS = 350L
+        private const val FRAME_MS = 200L
         private const val POLL_MS = 500L
     }
 }

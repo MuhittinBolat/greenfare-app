@@ -74,6 +74,21 @@ final class FixtureTests: XCTestCase {
         }
     }
 
+    func testFrameGate() {
+        var g = FrameGate(); let a = [UInt8](repeating: 100, count: 1152)
+        func change(_ n: Int, _ d: UInt8) -> [UInt8] { var b = a; for i in 0..<n { b[i] = 100 + d }; return b }
+        XCTAssertEqual(g.decide(a, now: 10, watching: false), .read)
+        XCTAssertEqual(g.decide(a, now: 20, watching: false), .same)
+        XCTAssertEqual(g.decide(change(400, 90), now: 10.3, watching: false), .read, "kart açıldı: hemen")
+        XCTAssertEqual(g.decide(a, now: 10.6, watching: false), .read)
+        XCTAssertEqual(g.decide(change(100, 40), now: 11, watching: false), .later, "harita kaydı: saniyede bir")
+        XCTAssertEqual(g.decide(change(100, 40), now: 11.7, watching: false), .read)
+        XCTAssertEqual(g.decide(change(100, 48), now: 12.0, watching: true), .later)
+        XCTAssertEqual(g.decide(change(100, 48), now: 12.2, watching: true), .read, "teklif açıkken yazı değişti")
+        XCTAssertEqual(g.decide(change(101, 48), now: 13, watching: true), .read, "teklif açıkken en küçük değişiklik")
+        XCTAssertEqual(g.decide(change(102, 48), now: 20, watching: false), .same, "teklif yokken küçük kıpırtı")
+    }
+
     func testMileage() {
         let m = MileMeter(); var lat = 40.0
         for i in 0...100 { m.feed(lat, -75, accuracy: 5, ts: Int64(i) * 1000); lat += 0.0001 }

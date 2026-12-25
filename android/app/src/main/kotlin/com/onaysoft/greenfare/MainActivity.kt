@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
@@ -42,7 +43,10 @@ class MainActivity : FlutterActivity() {
                 if (Pipeline.store.config.raw.optString("reader") == "capture" && !CaptureService.running) {
                     if (pending != null) { r.success(false); return }
                     pending = r
-                    @Suppress("DEPRECATION") startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), CAPTURE)
+                    val m = getSystemService(MediaProjectionManager::class.java)
+                    // Android 14 varsayılan olarak "tek uygulama" önerir; sürücü birden çok uygulama kullandığı için bütün ekran istenir.
+                    val i = if (Build.VERSION.SDK_INT >= 34) m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) else m.createScreenCaptureIntent()
+                    @Suppress("DEPRECATION") startActivityForResult(i, CAPTURE)
                 } else { Pipeline.startShift(); r.success(true) }
             }
             "stopShift" -> { Pipeline.stopShift(); r.success(null) }
@@ -97,6 +101,7 @@ class MainActivity : FlutterActivity() {
             "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
             else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, self)
         }
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)   // Simgesine basınca ayarlar değil GreenFare açılsın.
         try { startActivity(i) } catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }
 

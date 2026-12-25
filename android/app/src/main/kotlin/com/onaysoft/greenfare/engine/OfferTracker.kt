@@ -24,6 +24,8 @@ class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toStri
     private val recent = ArrayList<Seen>()
     private var lastCue = -1_000_000L
     val currentOffer: Offer? get() = current?.offer
+    /** Teklif açıkken ya da yeni kapandıysa ekrana bakmayı sürdürmek gerekir: kapanış ve kabul, ekran hiç kıpırdamasa da yakalanır. */
+    fun needsMore(now: Long): Boolean = current != null || recent.firstOrNull()?.let { !it.accepted && now - it.last < 6000 } ?: false
 
     private fun close(a: Double?, b: Double?) = a == null || b == null || abs(a - b) <= max(a, b) * 0.1 + 0.05
     private fun same(a: Offer, b: Offer) =

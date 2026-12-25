@@ -1,0 +1,62 @@
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:greenfare/data/store.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Map<String, dynamic> msg(String id, {String type = 'offer', double fare = 12, String source = 'text'}) => {
+  'type': type, 'id': id, 'ts': DateTime(2026, 12, 25, 10).millisecondsSinceEpoch, 'platform': 'uber', 'kind': 'ride', 'currency': r'$', 'fare': fare, 'tip': 0, 'pickupMin': 4, 'pickupDist': 1.2, 'totalMin': 20, 'totalDist': 8.1,
+  'unit': 'mi', 'multiStop': false, 'pickup': 'A St, Town', 'drop': 'B St, Town', 'cost': 2.1, 'net': 9.9, 'netHour': 29.7, 'netDist': 1.22, 'grossHour': 36, 'grossDist': 1.48, 'verdict': 'good', 'reasons': ['prefer:Town'], 'profile': 'Balanced', 'source': source,
+};
+
+void main() {
+  sqfliteFfiInit();
+  late Store s;
+  setUp(() async => s = await Store.open(databaseFactoryFfiNoIsolate, inMemoryDatabasePath));
+  tearDown(() => s.db.close());
+  String box(List<Map> l) => l.map(jsonEncode).join('\n');
+
+  test('kutu iki kez gelse de kayıt çoğalmaz; güncelleme ve kabul işlenir', () async {
+    final t = box([msg('a'), {'type': 'accepted', 'id': 'a'}, {'type': 'shot', 'id': 'a', 'path': '/x/a.jpg'}]);
+    expect((await s.importInbox(t)).added, 1);
+    expect((await s.importInbox(t)).added, 0);
+    await s.importInbox(box([msg('a', type: 'update', fare: 15)]));
+    final o = (await s.offers()).single;
+    expect(o.fare, 15); expect(o.status, 'auto'); expect(o.shot, '/x/a.jpg'); expect(o.drop, 'B St, Town'); expect(o.reasons, ['prefer:Town']);
+  });
+
+  test('sürücünün düzeltmesi otomatik algıya yenilmez', () async {
+    await s.importInbox(box([msg('a')]));
+    await s.setStatus('a', 'skipped');
+    await s.importInbox(box([{'type': 'accepted', 'id': 'a'}]));
+    expect((await s.offers()).single.taken, false);
+  });
+
+  test('yarım satır ve deneme geçmişe yazılmaz', () async {
+    final r = await s.importInbox('${jsonEncode(msg('p', source: 'practice'))}\n{"type":"accepted","id":"p"}\n{"type":"off');
+    expect(r.practice!['id'], 'p'); expect(await s.offers(), isEmpty);
+  });
+
+  test('vardiya: kısa deneme atılır, gerçek vardiya kaydedilir', () async {
+    final t0 = DateTime(2026, 12, 25, 8).millisecondsSinceEpoch;
+    await s.importInbox(box([{'type': 'shift', 'id': 'x', 'start': t0, 'end': t0 + 8000, 'meters': 0}, {'type': 'shift', 'id': 'y', 'start': t0, 'end': t0 + 7200000, 'meters': 52000.5}]));
+    final l = await s.shifts();
+    expect(l.single.id, 'y'); expect(l.single.meters, 52000.5);
+  });
+
+  test('temizlik alınan işi silmez', () async {
+    await s.importInbox(box([msg('a'), msg('b')]));
+    await s.setStatus('a', 'accepted');
+    await s.purge(30, DateTime(2027, 6));
+    expect((await s.offers()).map((o) => o.id), ['a']);
+  });
+
+  test('yedek geri yüklenince kayıtlar aynı kalır', () async {
+    await s.importInbox(box([msg('a')])); await s.setEarned('a', 18.5);
+    final dump = jsonDecode(jsonEncode(await s.dump()));
+    final n = await Store.open(databaseFactoryFfiNoIsolate, 'file:other?mode=memory');
+    (dump['offers'] as List).first['bilinmeyen'] = 1; // Yeni sürümün yedeği eski sürümde de açılır
+    expect(await n.restore(dump), 1);
+    expect((await n.offers()).single.income, 18.5);
+    await n.db.close();
+  });
+}

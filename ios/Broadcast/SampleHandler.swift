@@ -12,6 +12,7 @@ class SampleHandler: RPBroadcastSampleHandler {
     private var gate = FrameGate()
     private var lastLines: [TextLine] = []
     private var lastAt = 0.0
+    private var pending: (CVPixelBuffer, CGImagePropertyOrientation)?
     private var timer: DispatchSourceTimer?
     private var wantShot: String?
 
@@ -29,11 +30,12 @@ class SampleHandler: RPBroadcastSampleHandler {
         Signal.readerBeat.beat(); Signal.post(.readerStarted)
         // Ekran hiç değişmezse kare gelmeyebilir; son metin yinelenir ki açık teklif "kapandı" sayılmasın.
         let t = DispatchSource.makeTimerSource(queue: queue)
-        t.schedule(deadline: .now() + 0.5, repeating: 0.5)
+        t.schedule(deadline: .now() + 0.35, repeating: 0.35)
         t.setEventHandler { [weak self] in
             Signal.readerBeat.beat()
-            guard let self, self.pipeline?.watching == true, CACurrentMediaTime() - self.lastAt > 0.45 else { return }
-            self.handle(self.lastLines)
+            guard let self else { return }
+            if self.pending != nil { self.process() }
+            else if self.pipeline?.watching == true, CACurrentMediaTime() - self.lastAt > 0.45 { self.handle(self.lastLines) }
         }
         t.resume(); timer = t
     }
@@ -45,23 +47,33 @@ class SampleHandler: RPBroadcastSampleHandler {
 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with type: RPSampleBufferType) {
         guard type == .video, let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let now = CACurrentMediaTime()
-        guard now - lastAt >= 0.3 else { return }
-        lastAt = now
         var orientation = CGImagePropertyOrientation.up
         if let n = CMGetAttachment(sampleBuffer, key: RPVideoSampleOrientationKey as CFString, attachmentModeOut: nil) as? NSNumber,
            let o = CGImagePropertyOrientation(rawValue: n.uint32Value) { orientation = o }
-        // Kare bellekte bekletilmez: işlem bitene kadar bu çağrı döner, sonraki kareler atlanır.
-        queue.sync { autoreleasepool { self.read(pixels, orientation) } }
+        // Yalnız en son kare tutulur: ekran bir anda değişip durursa başka kare gelmez, atlanan kare teklifin kendisi olabilir.
+        // İşlem bitene kadar bu çağrı döner; kareler birikip belleği doldurmaz.
+        queue.sync { self.pending = (pixels, orientation); self.process() }
     }
 
-    private func read(_ pixels: CVPixelBuffer, _ orientation: CGImagePropertyOrientation) {
-        guard gate.changed(pixels) else { handle(lastLines); return }
+    private func process() {
+        guard let (pixels, orientation) = pending, CACurrentMediaTime() - lastAt >= 0.3 else { return }
+        lastAt = CACurrentMediaTime()
+        autoreleasepool { if read(pixels, orientation) { pending = nil } }
+    }
+
+    /// Kare ile iş bittiyse true; ekran henüz sırası gelmemiş bir değişiklik gösteriyorsa false.
+    private func read(_ pixels: CVPixelBuffer, _ orientation: CGImagePropertyOrientation) -> Bool {
+        switch gate.decide(pixels, now: CACurrentMediaTime(), watching: pipeline?.watching ?? false) {
+        case .same: handle(lastLines); return true
+        case .later: handle(lastLines); return false
+        case .read: break
+        }
         // Bellek daraldıysa daha hafif tanımaya geçilir; uzantının sistemce kapatılmasından iyidir.
         let tight = os_proc_available_memory() < 14_000_000
         lastLines = TextReader.read(VNImageRequestHandler(cvPixelBuffer: pixels, orientation: orientation), fast: tight)
         handle(lastLines)
         if let id = wantShot { wantShot = nil; if !tight { saveShot(id, pixels) } }
+        return true
     }
 
     private func handle(_ lines: [TextLine]) {

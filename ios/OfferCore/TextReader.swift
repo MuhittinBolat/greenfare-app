@@ -29,38 +29,53 @@ public enum TextReader {
     }
 }
 
-/// Ekran son okumadan beri belirgin değişti mi? Parlaklık düzleminden 24×48 nokta örnekler; metin tanımadan yüzlerce kat ucuzdur.
+/// Metin tanıma ne zaman çalışsın? Parlaklık düzleminden 24×48 noktayı son okunanla karşılaştırır. Kotlin'deki FrameGate ile aynı kurallar.
+/// Açılan teklif kartı ekranın büyük bölümünü değiştirir ve hemen okunur; kayan harita saniyede en çok bir kez.
+/// Teklif açıkken her değişikliğe hemen bakılır: aynı biçimde yeni bir teklif gelmişse eski karar ekranda kalmamalı.
 public struct FrameGate {
+    public enum Verdict { case same, later, read }
     private var last: [UInt8] = []
+    private var readAt = 0.0
     public init() {}
 
-    public mutating func changed(_ b: CVPixelBuffer) -> Bool {
+    public mutating func decide(_ b: CVPixelBuffer, now: Double, watching: Bool) -> Verdict { decide(FrameGate.sample(b), now: now, watching: watching) }
+
+    public mutating func decide(_ px: [UInt8], now: Double, watching: Bool) -> Verdict {
+        if last.count == px.count {
+            var big = 0, small = 0
+            for i in px.indices { let d = abs(Int(px[i]) - Int(last[i])); if d > 14 { big += 1 }; if d > 5 { small += 1 } }
+            let b = Double(big) * 100 / Double(px.count), s = Double(small) * 100 / Double(px.count)
+            let wait: Double
+            if b >= 20 { wait = 0 } else if watching && px != last { wait = 0.4 } else if s >= 0.4 { wait = 1 } else { return .same }
+            if now - readAt < wait { return .later }
+        }
+        last = px; readAt = now
+        return .read
+    }
+
+    static func sample(_ b: CVPixelBuffer) -> [UInt8] {
         CVPixelBufferLockBaseAddress(b, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(b, .readOnly) }
         let planar = CVPixelBufferIsPlanar(b)
-        guard let base = planar ? CVPixelBufferGetBaseAddressOfPlane(b, 0) : CVPixelBufferGetBaseAddress(b) else { return true }
+        guard let base = planar ? CVPixelBufferGetBaseAddressOfPlane(b, 0) : CVPixelBufferGetBaseAddress(b) else { return [] }
         let w = CVPixelBufferGetWidth(b), h = CVPixelBufferGetHeight(b)
         let stride = planar ? CVPixelBufferGetBytesPerRowOfPlane(b, 0) : CVPixelBufferGetBytesPerRow(b)
         let step = planar ? 1 : 4, cols = 24, rows = 48
         let p = base.assumingMemoryBound(to: UInt8.self)
-        var now = [UInt8](repeating: 0, count: cols * rows)
+        var out = [UInt8](repeating: 0, count: cols * rows)
         for y in 0..<rows {
             for x in 0..<cols {
                 // Her noktada küçük bir alanın ortalaması: tek piksel gürültüsü değişiklik sayılmasın.
                 let cx = (x * 2 + 1) * w / (cols * 2), cy = (y * 2 + 1) * h / (rows * 2)
                 var sum = 0, n = 0
-                for dy in Swift.stride(from: -6, through: 6, by: 3) {
-                    for dx in Swift.stride(from: -6, through: 6, by: 3) where cx + dx >= 0 && cx + dx < w && cy + dy >= 0 && cy + dy < h {
+                for dy in Swift.stride(from: -12, through: 12, by: 4) {
+                    for dx in Swift.stride(from: -12, through: 12, by: 4) where cx + dx >= 0 && cx + dx < w && cy + dy >= 0 && cy + dy < h {
                         sum += Int(p[(cy + dy) * stride + (cx + dx) * step + (planar ? 0 : 1)]); n += 1
                     }
                 }
-                now[y * cols + x] = UInt8(sum / max(n, 1))
+                out[y * cols + x] = UInt8(sum / max(n, 1))
             }
         }
-        guard last.count == now.count else { last = now; return true }
-        let diff = zip(now, last).reduce(0) { $0 + (abs(Int($1.0) - Int($1.1)) > 14 ? 1 : 0) }
-        if diff < now.count * 4 / 100 { return false }
-        last = now
-        return true
+        return out
     }
 }

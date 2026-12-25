@@ -1,4 +1,5 @@
 import ActivityKit
+import Foundation
 
 /// Kilit ekranı, Dynamic Island ve CarPlay'deki canlı etkinlik.
 struct ShiftAttributes: ActivityAttributes {

@@ -12,8 +12,7 @@ public final class OfferPipeline {
         parser = p; self.config = config
     }
 
-    /// Açık bir teklif var mı? Ekran hiç değişmese de kapanışı yakalamak için bakmayı sürdürmek gerekir.
-    public var watching: Bool { tracker.currentOffer != nil }
+    public var watching: Bool { tracker.needsMore(now: Int64(Date().timeIntervalSince1970 * 1000)) }
 
     /// Değişen bir şey varsa mesaj döner: type = offer | update | again | gone | accepted.
     public func feed(_ lines: [TextLine], source: String, package: String? = nil, date: Date = Date()) -> [String: Any]? {

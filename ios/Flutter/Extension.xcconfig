@@ -1,0 +1,4 @@
+#include "Generated.xcconfig"
+// Uzantıların sürümü uygulamayla aynı olmalı; değilse App Store paketi reddeder.
+MARKETING_VERSION=$(FLUTTER_BUILD_NAME)
+CURRENT_PROJECT_VERSION=$(FLUTTER_BUILD_NUMBER)
