@@ -98,7 +98,7 @@ class HealthPage extends StatelessWidget {
     final a = context.watch<AppState>();
     String when(String k) {
       final v = (a.health[k] as num?)?.toInt() ?? 0;
-      return v == 0 ? 'health.never'.tr() : DateFormat.MMMd(context.locale.toString()).add_Hm().format(DateTime.fromMillisecondsSinceEpoch(v));
+      return v == 0 ? 'health.never'.tr() : context.stamp(DateTime.fromMillisecondsSinceEpoch(v));
     }
     Widget info(String k, String v) => ListTile(dense: true, title: Text('health.$k'.tr()), trailing: Text(v, style: context.t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)));
     final ios = a.isIOS;

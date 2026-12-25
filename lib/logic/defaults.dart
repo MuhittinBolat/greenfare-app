@@ -92,8 +92,9 @@ Map<String, String> nativeStrings() => {
   for (final v in verdicts) 'v.$v': 'v.$v'.tr(),
   for (final v in verdicts) 'say.$v': 'say.$v'.tr(),
   'say.hour': 'say.hour'.tr(),
+  for (final k in ['h', 'm', 'net']) 'u.$k': 'unit.$k'.tr(), 'u.dec': NumberFormat().symbols.DECIMAL_SEP,
   for (final r in reasonCodes) 'r.$r': 'r.$r'.tr(),
-  for (final k in ['stoppedTitle', 'stoppedBody', 'stoppedVoice', 'watching', 'broadcastEnded', 'idleTitle', 'idleBody']) k: 'native.$k'.tr(),
+  for (final k in ['stoppedTitle', 'stoppedBody', 'stoppedVoice', 'watching', 'broadcastEnded', 'idleTitle', 'idleBody', 'shiftOn', 'endShift', 'map']) k: 'native.$k'.tr(),
 };
 
 String reasonText(String code) {

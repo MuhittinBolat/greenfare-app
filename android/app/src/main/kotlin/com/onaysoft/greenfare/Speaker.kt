@@ -65,7 +65,7 @@ class Speaker(private val app: Context) {
 
 /** Kart ve ses metinleri. Sözcükler Flutter'dan, seçili dilde gelir. */
 object Phrases {
-    fun money(v: Double, currency: String, digits: Int) = (if (v < 0) "-" else "") + currency + String.format(Locale.US, "%.${digits}f", kotlin.math.abs(v))
+    fun money(v: Double, currency: String, digits: Int, dec: String = ".") = (if (v < 0) "-" else "") + currency + String.format(Locale.US, "%.${digits}f", kotlin.math.abs(v)).replace(".", dec)
 
     fun reason(code: String, config: Config): String {
         val key = code.substringBefore(':'); val word = code.substringAfter(':', "")

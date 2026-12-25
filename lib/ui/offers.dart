@@ -122,7 +122,7 @@ Future<void> addTrip(BuildContext context, AppState a) async {
         Expanded(child: TextField(controller: mins, keyboardType: number, decoration: InputDecoration(labelText: 'offers.time'.tr(), suffixText: 'unit.min'.tr()))), const SizedBox(width: 12),
         Expanded(child: TextField(controller: dist, keyboardType: number, decoration: InputDecoration(labelText: 'earn.distance'.tr(), suffixText: s.unit))),
       ]),
-      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(DateFormat.yMMMd(c.locale.toString()).add_Hm().format(time)), onTap: () async {
+      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(c.stamp(time, day: DateFormat.yMMMd(c.locale.toString()))), onTap: () async {
         final d = await showDatePicker(context: c, initialDate: time, firstDate: DateTime(2020), lastDate: DateTime.now());
         if (d == null || !c.mounted) return;
         final t = await showTimePicker(context: c, initialTime: TimeOfDay.fromDateTime(time));
@@ -182,7 +182,7 @@ class _OfferPageState extends State<OfferPage> {
     Widget row(String k, String? v) => v == null ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Flexible(child: Text(k.tr(), style: context.t.bodyMedium?.copyWith(color: context.c.onSurfaceVariant))), const SizedBox(width: 12), Flexible(child: Text(v, textAlign: TextAlign.end, style: context.t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)))]));
     String? leg(double? m, double? d) { final p = [if (m != null) '${m.round()} ${'unit.min'.tr()}', if (d != null) '${num1(d)} ${o.unit}']; return p.isEmpty ? null : p.join(' · '); }
     return Page(
-      title: '${platformName(o.platform)} · ${DateFormat.MMMd(context.locale.toString()).add_Hm().format(o.time)}',
+      title: '${platformName(o.platform)} · ${context.stamp(o.time)}',
       actions: [IconButton(tooltip: 'common.delete'.tr(), icon: const Icon(Icons.delete_outline), onPressed: () async {
         if (!await confirm(context, 'offers.delete.t'.tr(args: ['1']), 'offers.delete.b'.tr(), 'common.delete'.tr())) return;
         await a.store.deleteOffers([o]);

@@ -21,6 +21,7 @@
  "unit.m": "dk",
  "unit.min": "dk",
  "unit.s": "sn",
+ "unit.net": "net",
  "v.good": "İyi",
  "v.fair": "Orta",
  "v.bad": "Kötü",
@@ -486,5 +487,8 @@
  "consentC.never.b": "Teklif olmayan hiçbir şeyi kaydetmez ve göndermez. Düğmeye basmaz, teklif kabul ya da reddetmez.",
  "consentC.off.b": "Vardiyayı bitirince ya da bildirim çubuğundan ekran paylaşımını durdurunca okuma biter.",
  "consentC.agree": "Kabul ediyorum",
- "about.readsScreen": "Sizin başlattığınız vardiya boyunca sürücü uygulamalarının tekliflerini bulmak için bütün ekrana bu telefonda bakılır. Yalnız teklif kaydedilir: ücret, mesafe, süre, puan ve adres."
+ "about.readsScreen": "Sizin başlattığınız vardiya boyunca sürücü uygulamalarının tekliflerini bulmak için bütün ekrana bu telefonda bakılır. Yalnız teklif kaydedilir: ücret, mesafe, süre, puan ve adres.",
+ "native.shiftOn": "Vardiya açık",
+ "native.endShift": "Vardiyayı bitir",
+ "native.map": "Harita"
 }

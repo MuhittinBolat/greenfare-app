@@ -76,6 +76,7 @@ class _ShellState extends State<Shell> {
   int _i = 0;
   @override
   Widget build(BuildContext context) {
+    context.watch<AppState>(); // Dil değişince başlık ve alt menü de yenilensin.
     final titles = ['tab.shift'.tr(), 'tab.offers'.tr(), 'tab.earnings'.tr(), 'tab.settings'.tr()];
     return Scaffold(
       appBar: AppBar(title: Text(_i == 0 ? 'GreenFare' : titles[_i])),

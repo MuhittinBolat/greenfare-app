@@ -920,5 +920,49 @@
   "source": null,
   "minuteOfDay": 0,
   "heights": null
+ },
+ {
+  "name": "Hayalet: Türkçe yazılmış kendi kartımız",
+  "lines": [
+   "Kötü  Saatlik kazanç düşük",
+   "₺1041/sa   ₺65,03/mi",
+   "24dk | 10,3mi",
+   "Harita",
+   "Çevrimiçi",
+   "Yolculuk aranıyor"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Türkçe kendi kartımız üstteyken yeni teklif doğru okunur",
+  "lines": [
+   "Kötü  Saatlik kazanç düşük",
+   "₺1041/sa   ₺65,03/mi",
+   "24dk | 10,3mi",
+   "Harita",
+   "UberX",
+   "₺485,40",
+   "4,80",
+   "6 dk. (2,2 km) uzakta",
+   "Bağdat Cd, Kadıköy",
+   "18 dk. (8,1 km) yolculuk",
+   "Moda, Kadıköy",
+   "Kabul et"
+  ],
+  "expect": {
+   "fare": 485.4,
+   "currency": "₺",
+   "pickupMin": 6,
+   "totalMin": 24,
+   "totalKm": 10.3,
+   "pickup": "Bağdat Cd, Kadıköy",
+   "drop": "Moda, Kadıköy"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
  }
 ]

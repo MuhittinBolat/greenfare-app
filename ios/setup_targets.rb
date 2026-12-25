@@ -30,7 +30,7 @@ mk = lambda do |name, id, sources, plist, ent|
   t.build_configurations.each do |c|
     c.base_configuration_reference = gen
     c.build_settings.merge!('PRODUCT_BUNDLE_IDENTIFIER' => id, 'INFOPLIST_FILE' => plist, 'GENERATE_INFOPLIST_FILE' => 'YES', 'SWIFT_VERSION' => '5.0',
-      'IPHONEOS_DEPLOYMENT_TARGET' => IOS, 'DEVELOPMENT_TEAM' => TEAM, 'CODE_SIGN_STYLE' => 'Automatic', 'TARGETED_DEVICE_FAMILY' => '1,2', 'SKIP_INSTALL' => 'YES',
+      'IPHONEOS_DEPLOYMENT_TARGET' => IOS, 'DEVELOPMENT_TEAM' => TEAM, 'CODE_SIGN_STYLE' => 'Automatic', 'TARGETED_DEVICE_FAMILY' => '1', 'SKIP_INSTALL' => 'YES',
       'PRODUCT_NAME' => '$(TARGET_NAME)', 'APPLICATION_EXTENSION_API_ONLY' => 'YES', 'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks'])
     c.build_settings['CODE_SIGN_ENTITLEMENTS'] = ent if ent
     c.build_settings['SWIFT_ACTIVE_COMPILATION_CONDITIONS'] = 'DEBUG' if c.name == 'Debug'

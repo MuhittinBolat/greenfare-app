@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.Settings
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -41,9 +42,15 @@ class Hud(private val app: Context) {
         val d = app.resources.displayMetrics
         p.gravity = Gravity.TOP or Gravity.START
         // Varsayılan yer ekranın üstü: kabul ve ret düğmeleri altta olduğu için kart onları örtmez.
-        p.x = prefs.getInt("x", (12 * d.density).toInt()).coerceIn(0, d.widthPixels * 3 / 4)
+        // Android içeriğe göre açılan pencereyi 320 dp'de tutar ve sığmayan "Harita" düğmesini ezer; genişlik bu yüzden burada ölçülür.
+        val max = d.widthPixels - (24 * d.density).toInt(); val scale = config.hud.optDouble("scale", 1.0).toFloat()
+        fun natural(v: View): Int { v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED); return v.measuredWidth }
+        var v = build(ctx, o, e, config, scale)
+        val row = natural(v.getChildAt(1))
+        if (row > max) v = build(ctx, o, e, config, scale * max / row * 0.98f)   // Büyük tutar ya da büyük yazı: bütün sayılar görünsün diye kart küçülür.
+        p.width = natural(v).coerceAtMost(max)
+        p.x = prefs.getInt("x", (12 * d.density).toInt()).coerceIn(0, d.widthPixels - p.width)
         p.y = prefs.getInt("y", (64 * d.density).toInt()).coerceIn(0, d.heightPixels * 3 / 4)
-        val v = build(ctx, o, e, config)
         drag(v, p, wm)
         try { wm.addView(v, p) } catch (_: Exception) { return }   // İzin tam bu sırada kapatılmış olabilir.
         view = v; manager = wm
@@ -55,14 +62,13 @@ class Hud(private val app: Context) {
         view = null; bounds = null
     }
 
-    private fun build(ctx: Context, o: Offer, e: Evaluation, config: Config): View {
-        val scale = config.hud.optDouble("scale", 1.0).toFloat()
+    private fun build(ctx: Context, o: Offer, e: Evaluation, config: Config, scale: Float): LinearLayout {
         val dp = app.resources.displayMetrics.density * scale
         val night = app.resources.configuration.uiMode and 0x30 == 0x20
         val color = color(e.verdict)
         val ink = if (night) Color.WHITE else Color.parseColor("#10202F")
         fun text(s: String, size: Float, c: Int, bold: Boolean = false) = TextView(ctx).apply {
-            text = s; textSize = size * scale; setTextColor(c); maxLines = 1
+            text = s; textSize = size * scale; setTextColor(c); maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         }
         val head = LinearLayout(ctx).apply {
@@ -78,7 +84,7 @@ class Hud(private val app: Context) {
             setPadding((14 * dp).toInt(), (6 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
             for (m in metrics(o, e, config)) addView(text(m.first, if (m.second) 19f else 15f, ink, m.second).apply { setPadding(0, 0, (12 * dp).toInt(), 0) })
             val target = o.drop ?: o.pickup
-            if (target != null && config.hud.optBoolean("map", true)) addView(text(app.getString(R.string.map), 14f, color, true).apply {
+            if (target != null && config.hud.optBoolean("map", true)) addView(text(config.strings.optString("map").ifEmpty { app.getString(R.string.map) }, 14f, color, true).apply {
                 setPadding((8 * dp).toInt(), (6 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt())
                 setOnClickListener {
                     try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(target))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
@@ -100,19 +106,21 @@ class Hud(private val app: Context) {
     /** Kullanıcının seçtiği sırayla sayılar; ilk ikisi büyük yazılır. Kesirli yazım metin tanımanın kartı teklif sanmasını önler. */
     fun metrics(o: Offer, e: Evaluation, config: Config): List<Pair<String, Boolean>> {
         val u = if (config.miles) "mi" else "km"; val k = if (config.miles) OfferEvaluator.KM_PER_MILE else 1.0
-        fun span(min: Double?, km: Double?) = listOfNotNull(min?.let { "${it.toInt()}m" }, km?.let { String.format(Locale.US, "%.1f%s", it / k, u) }).joinToString(" | ")
+        val w = config.strings; val h = w.optString("u.h", "h"); val dec = w.optString("u.dec", ".")
+        fun money(v: Double, digits: Int) = Phrases.money(v, o.currency, digits, dec)
+        fun span(min: Double?, km: Double?) = listOfNotNull(min?.let { "${it.toInt()}${w.optString("u.m", "m")}" }, km?.let { String.format(Locale.US, "%.1f", it / k).replace(".", dec) + u }).joinToString(" | ")
         val list = config.hud.optJSONArray("metrics")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: listOf("netHour", "netDist", "total")
         val doubt = e.reasons.firstOrNull() == "doubt"
         return list.mapNotNull { m ->
             when (m) {
-                "netHour" -> e.netHour?.let { Phrases.money(it, o.currency, 0) + "/h" }
-                "netDist" -> e.netDist?.let { Phrases.money(it, o.currency, 2) + "/$u" }
-                "grossHour" -> e.grossHour?.let { Phrases.money(it, o.currency, 0) + "/h" }
-                "grossDist" -> e.grossDist?.let { Phrases.money(it, o.currency, 2) + "/$u" }
-                "net" -> if (doubt) null else "net " + Phrases.money(e.net, o.currency, 2)
+                "netHour" -> e.netHour?.let { money(it, 0) + "/$h" }
+                "netDist" -> e.netDist?.let { money(it, 2) + "/$u" }
+                "grossHour" -> e.grossHour?.let { money(it, 0) + "/$h" }
+                "grossDist" -> e.grossDist?.let { money(it, 2) + "/$u" }
+                "net" -> if (doubt) null else w.optString("u.net", "net") + " " + money(e.net, 2)
                 "total" -> if (o.partial) null else span(o.totalMin, o.totalKm).ifEmpty { null }
                 "pickup" -> span(o.pickupMin, o.pickupKm).ifEmpty { null }?.let { "↗ $it" }
-                "rating" -> o.rating?.let { "★" + String.format(Locale.US, "%.2f", it) }
+                "rating" -> o.rating?.let { "★" + String.format(Locale.US, "%.2f", it).replace(".", dec) }
                 else -> null
             }
         }.mapIndexed { i, s -> Pair(s, i < 2) }

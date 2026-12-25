@@ -8,6 +8,10 @@ extension Ctx on BuildContext {
   ColorScheme get c => Theme.of(this).colorScheme;
   TextTheme get t => Theme.of(this).textTheme;
   Future<T?> go<T>(Widget page) => Navigator.of(this).push<T>(MaterialPageRoute(builder: (_) => page));
+
+  /// Saat, telefonun 12 ya da 24 saatlik düzenine uyar.
+  String time(DateTime v) => MaterialLocalizations.of(this).formatTimeOfDay(TimeOfDay.fromDateTime(v), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(this));
+  String stamp(DateTime v, {DateFormat? day}) => '${(day ?? DateFormat.MMMd(locale.toString())).format(v)}, ${time(v)}';
   void toast(String m) => ScaffoldMessenger.of(this)..clearSnackBars()..showSnackBar(SnackBar(content: Text(m)));
 }
 
@@ -200,7 +204,7 @@ class OfferTile extends StatelessWidget {
               Text([platformName(o.platform), if (o.product != null && o.product != platformName(o.platform)) o.product!].join(' · '), style: context.t.bodyMedium?.copyWith(color: context.c.onSurfaceVariant)),
             ]),
             Text(sub.isEmpty ? 'offers.noDetail'.tr() : sub, style: context.t.bodyMedium),
-            Text('${DateFormat.Hm(context.locale.toString()).format(o.time)}${o.reasons.isEmpty ? '' : '  ·  ${reasonText(o.reasons.first)}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.bodySmall?.copyWith(color: context.c.onSurfaceVariant)),
+            Text('${context.time(o.time)}${o.reasons.isEmpty ? '' : '  ·  ${reasonText(o.reasons.first)}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.bodySmall?.copyWith(color: context.c.onSurfaceVariant)),
           ])),
           if (onToggle != null && selected == null) IconButton(
             tooltip: (o.taken ? 'offers.unmark' : 'offers.mark').tr(),

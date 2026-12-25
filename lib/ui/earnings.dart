@@ -112,7 +112,7 @@ class _EarningsTabState extends State<EarningsTab> {
         for (final x in _shifts.take(20)) ListTile(
           dense: true, leading: const Icon(Icons.route_outlined),
           title: Text('${num1(x.meters / (s.miles ? metersPerMile : 1000))} ${s.unit}  ·  ${duration(x.duration(now))}'),
-          subtitle: Text('${DateFormat.MMMEd(context.locale.toString()).add_Hm().format(x.start)}${x.end == null ? '' : ' – ${DateFormat.Hm(context.locale.toString()).format(x.end!)}'}'),
+          subtitle: Text('${context.stamp(x.start, day: DateFormat.MMMEd(context.locale.toString()))}${x.end == null ? '' : ' – ${context.time(x.end!)}'}'),
           trailing: const Icon(Icons.edit_outlined, size: 20), onTap: () => editShift(context, a, x),
         ),
         ListTile(leading: const Icon(Icons.add), title: Text('tax.add'.tr()), onTap: () => editShift(context, a, null)),
@@ -198,12 +198,12 @@ Future<void> editShift(BuildContext context, AppState a, Shift? x) async {
       final t = await showTimePicker(context: c, initialTime: TimeOfDay.fromDateTime(at));
       return t == null ? null : DateTime(d.year, d.month, d.day, t.hour, t.minute);
     }
-    final f = DateFormat.yMMMd(c.locale.toString()).add_Hm();
+    String f(DateTime v) => c.stamp(v, day: DateFormat.yMMMd(c.locale.toString()));
     return Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text('tax.shift'.tr(), style: c.t.titleLarge?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 12),
       TextField(controller: dist, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'earn.distance'.tr(), suffixText: a.s.unit, errorText: bad, errorMaxLines: 3)),
-      ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.from'.tr()), trailing: Text(f.format(start)), onTap: () async { final v = await pick(start); if (v != null) set(() => start = v); }),
-      ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.to'.tr()), trailing: Text(f.format(end)), onTap: () async { final v = await pick(end); if (v != null) set(() => end = v); }),
+      ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.from'.tr()), trailing: Text(f(start)), onTap: () async { final v = await pick(start); if (v != null) set(() => start = v); }),
+      ListTile(contentPadding: EdgeInsets.zero, title: Text('prof.to'.tr()), trailing: Text(f(end)), onTap: () async { final v = await pick(end); if (v != null) set(() => end = v); }),
       FilledButton(onPressed: () async {
         final v = parseNumber(dist.text);
         if (v == null || v < 0 || !end.isAfter(start)) { set(() => bad = 'tax.bad'.tr()); return; }

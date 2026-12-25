@@ -139,9 +139,9 @@ object Pipeline {
     }
 
     fun shiftNotification(): Notification = Notification.Builder(app, "shift")
-        .setSmallIcon(R.drawable.ic_stat).setContentTitle(app.getString(R.string.shift_on)).setOngoing(true)
+        .setSmallIcon(R.drawable.ic_stat).setContentTitle(s("shiftOn").ifEmpty { app.getString(R.string.shift_on) }).setOngoing(true)
         .setContentIntent(openApp())
-        .addAction(Notification.Action.Builder(null, app.getString(R.string.end_shift),
+        .addAction(Notification.Action.Builder(null, s("endShift").ifEmpty { app.getString(R.string.end_shift) },
             PendingIntent.getBroadcast(app, 1, Intent(app, StopReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
         .build()
 

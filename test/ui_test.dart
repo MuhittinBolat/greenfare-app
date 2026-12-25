@@ -136,6 +136,7 @@ void main() {
     await t.runAsync(() => c.setLocale(const Locale('es')));
     await settle(t); await settle(t);
     expect(config['strings']['v.good'], 'Buena'); expect(config['profiles'][1]['name'], 'Equilibrado'); expect(a.s.lang, 'es');
+    expect(find.text('Turno'), findsOneWidget); expect(find.text('Vardiya'), findsNothing);
   });
 
   testWidgets('erişilebilirlik onayı: reddedilince ayar açılmaz, kabul edilince açılır', (t) async {

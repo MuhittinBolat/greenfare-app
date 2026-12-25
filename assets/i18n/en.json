@@ -21,6 +21,7 @@
  "unit.m": "m",
  "unit.min": "min",
  "unit.s": "s",
+ "unit.net": "net",
  "v.good": "Good",
  "v.fair": "So-so",
  "v.bad": "Bad",
@@ -486,5 +487,8 @@
  "consentC.never.b": "It does not save or send anything that is not an offer. It does not tap buttons or accept or decline offers.",
  "consentC.off.b": "Reading stops when you end the shift or stop screen sharing from the notification bar.",
  "consentC.agree": "I agree",
- "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only the offer is saved: fare, distance, time, rating and addresses."
+ "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only the offer is saved: fare, distance, time, rating and addresses.",
+ "native.shiftOn": "Shift is on",
+ "native.endShift": "End shift",
+ "native.map": "Map"
 }
