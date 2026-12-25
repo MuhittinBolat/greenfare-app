@@ -72,3 +72,4 @@
 - [ ] Play Console'da uygulama kaydı; erişilebilirlik beyanı ve videosu, ön plan hizmeti beyanları (konum, ekran yakalama)
 - [ ] Gizlilik metninin yayımlanacağı adres ve destek e-postası
 - [ ] "GreenFare" adı için marka taraması
+- [ ] Play yükleme anahtarı (`android/key.properties`): henüz yok, şimdiki Android derlemesi deneme anahtarıyla imzalı
