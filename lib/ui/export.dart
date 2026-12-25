@@ -13,9 +13,20 @@ import 'widgets.dart';
 final _stamp = DateFormat('yyyy-MM-dd HH:mm', 'en');
 final _file = DateFormat('yyyyMMdd-HHmm', 'en');
 
+/// Dosyayı telefona kaydeder ya da başka uygulamaya gönderir; seçim kullanıcınındır.
 Future<void> _share(BuildContext context, String name, String text) async {
   final box = context.findRenderObject() as RenderBox?;
   final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size; // iPad paylaşım balonu için gerekli
+  final save = await showModalBottomSheet<bool>(context: context, showDragHandle: true, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    ListTile(leading: const Icon(Icons.save_alt), title: Text('export.save'.tr()), onTap: () => Navigator.pop(c, true)),
+    ListTile(leading: const Icon(Icons.ios_share), title: Text('export.send'.tr()), onTap: () => Navigator.pop(c, false)),
+  ])));
+  if (save == null) return;
+  if (save) {
+    final to = await FilePicker.saveFile(fileName: name, bytes: utf8.encode(text));
+    if (to != null && context.mounted) context.toast('export.saved'.tr());
+    return;
+  }
   final f = File('${(await getTemporaryDirectory()).path}/$name');
   await f.writeAsString(text);
   await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin));

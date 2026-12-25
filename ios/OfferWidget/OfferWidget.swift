@@ -8,8 +8,9 @@ struct OfferWidgets: WidgetBundle { var body: some Widget { OfferActivity() } }
 private func tint(_ v: String) -> Color {
     switch v {
     case "good": return Color(red: 0.05, green: 0.62, blue: 0.36)
-    case "fair": return Color(red: 0.88, green: 0.54, blue: 0)
+    case "fair": return Color(red: 0.76, green: 0.42, blue: 0)
     case "bad": return Color(red: 0.86, green: 0.21, blue: 0.27)
+    case "unsure": return Color(red: 0.42, green: 0.35, blue: 0.88)
     case "stopped": return Color(red: 0.86, green: 0.21, blue: 0.27)
     default: return Color(red: 0.36, green: 0.42, blue: 0.5)
     }

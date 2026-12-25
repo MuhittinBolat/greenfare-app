@@ -453,11 +453,19 @@
  "export.mileage": "Mileage log",
  "export.entries": "Expenses and income",
  "about.title": "Privacy and about",
- "about.local": "Offers, earnings and miles are stored only on this phone.",
+ "about.local": "Offers, earnings and mileage are kept only on this phone. We cannot see them.",
  "about.offline": "GreenFare has no server and sends nothing over the internet.",
  "about.readOnly": "It only reads offers. You always tap accept or decline yourself.",
  "about.notAffiliated": "GreenFare is independent. It is not connected to Uber, Lyft, DoorDash or any other company.",
  "about.estimate": "Results are estimates. Traffic, waiting and tips can change them.",
  "about.again": "Run the setup again",
- "about.licenses": "Licenses"
+ "about.licenses": "Licenses",
+ "export.save": "Save to this phone",
+ "export.send": "Send or share",
+ "export.saved": "Saved",
+ "about.privacy": "Privacy",
+ "about.reads": "During a shift you start, GreenFare reads the offer text in supported driver apps: fare, distance, time, rating and addresses. Other screens are ignored.",
+ "about.location": "Location is used only during a shift, to count miles. The total is saved, not your route.",
+ "about.backup": "If you use your phone's own backup (Google or iCloud), your records are included in it. Offer screenshots are not.",
+ "about.delete": "Delete records any time from Offers or from Data and backup. Removing the app deletes everything it saved on this phone."
 }

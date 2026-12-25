@@ -56,8 +56,9 @@ final class HudWindow: NSObject, AVPictureInPictureControllerDelegate, AVPicture
     static func color(_ v: String?) -> UIColor {
         switch v {
         case "good": return UIColor(red: 0.05, green: 0.62, blue: 0.36, alpha: 1)
-        case "fair": return UIColor(red: 0.88, green: 0.54, blue: 0, alpha: 1)
+        case "fair": return UIColor(red: 0.76, green: 0.42, blue: 0, alpha: 1)
         case "bad": return UIColor(red: 0.86, green: 0.21, blue: 0.27, alpha: 1)
+        case "unsure": return UIColor(red: 0.42, green: 0.35, blue: 0.88, alpha: 1)
         default: return UIColor(red: 0.36, green: 0.42, blue: 0.5, alpha: 1)
         }
     }

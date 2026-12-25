@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve altı. Yalnız kayıtlar ve ayarlar; görüntüler ve açık vardiya yedeğe girmez. -->
+<full-backup-content>
+    <include domain="database" path="."/>
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml"/>
+</full-backup-content>

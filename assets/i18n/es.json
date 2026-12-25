@@ -453,11 +453,19 @@
  "export.mileage": "Registro de millas",
  "export.entries": "Gastos e ingresos",
  "about.title": "Privacidad e información",
- "about.local": "Ofertas, ganancias y millas se guardan solo en este teléfono.",
+ "about.local": "Ofertas, ganancias y distancia se guardan solo en este teléfono. Nosotros no podemos verlas.",
  "about.offline": "GreenFare no tiene servidor y no envía nada por internet.",
  "about.readOnly": "Solo lee las ofertas. Tú siempre aceptas o rechazas.",
  "about.notAffiliated": "GreenFare es independiente. No está vinculada a Uber, Lyft, DoorDash ni a otra empresa.",
  "about.estimate": "Los resultados son estimaciones. El tráfico, la espera y las propinas pueden cambiarlos.",
  "about.again": "Repetir la configuración",
- "about.licenses": "Licencias"
+ "about.licenses": "Licencias",
+ "export.save": "Guardar en este teléfono",
+ "export.send": "Enviar o compartir",
+ "export.saved": "Guardado",
+ "about.privacy": "Privacidad",
+ "about.reads": "Durante un turno que usted inicia, GreenFare lee el texto de la oferta en las apps de conductor compatibles: tarifa, distancia, tiempo, calificación y direcciones. Ignora otras pantallas.",
+ "about.location": "La ubicación se usa solo durante el turno, para contar la distancia. Se guarda el total, no su ruta.",
+ "about.backup": "Si usa la copia de seguridad del teléfono (Google o iCloud), sus registros se incluyen en ella. Las capturas de ofertas no.",
+ "about.delete": "Borre registros cuando quiera desde Ofertas o desde Datos y copia. Al desinstalar la app se borra todo lo guardado en este teléfono."
 }

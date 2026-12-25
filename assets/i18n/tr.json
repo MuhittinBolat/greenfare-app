@@ -453,11 +453,19 @@
  "export.mileage": "Yol kaydı",
  "export.entries": "Gider ve gelir",
  "about.title": "Gizlilik ve hakkında",
- "about.local": "Teklif, kazanç ve yol kayıtları yalnız bu telefonda durur.",
+ "about.local": "Teklif, kazanç ve yol kayıtları yalnız bu telefonda durur. Biz göremeyiz.",
  "about.offline": "GreenFare'in sunucusu yoktur, internete hiçbir şey göndermez.",
  "about.readOnly": "Yalnız teklifi okur. Kabul ya da ret düğmesine hep siz basarsınız.",
  "about.notAffiliated": "GreenFare bağımsızdır. Uber, Lyft, DoorDash ya da başka bir şirketle bağlantısı yoktur.",
  "about.estimate": "Sonuçlar tahmindir. Trafik, bekleme ve bahşiş değiştirebilir.",
  "about.again": "Kurulumu yeniden aç",
- "about.licenses": "Lisanslar"
+ "about.licenses": "Lisanslar",
+ "export.save": "Bu telefona kaydet",
+ "export.send": "Gönder ya da paylaş",
+ "export.saved": "Kaydedildi",
+ "about.privacy": "Gizlilik",
+ "about.reads": "GreenFare, sizin başlattığınız vardiya boyunca desteklenen sürücü uygulamalarındaki teklif metnini okur: ücret, mesafe, süre, puan ve adres. Diğer ekranları dikkate almaz.",
+ "about.location": "Konum yalnız vardiyada, yolu ölçmek için kullanılır. Toplam yol kaydedilir, geçtiğiniz yerler kaydedilmez.",
+ "about.backup": "Telefonunuzun kendi yedeği (Google ya da iCloud) açıksa kayıtlarınız o yedeğe girer. Teklif ekran görüntüleri girmez.",
+ "about.delete": "Kayıtları istediğiniz an Teklifler ekranından ya da Veriler ve yedek bölümünden silebilirsiniz. Uygulamayı kaldırınca bu telefondaki her şey silinir."
 }

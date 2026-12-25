@@ -45,6 +45,7 @@ object Pipeline {
     /** Kart açılınca, kaydı isteyen kullanıcı için ekran görüntüsü alan işlev (erişilebilirlik yolunda). */
     @Volatile var screenshot: ((id: String) -> Unit)? = null
     private var readerLost = false
+    private var misses = 0
     private var hudShownAt = 0L
     private var evaluated: Pair<Offer, Evaluation>? = null
 
@@ -117,7 +118,9 @@ object Pipeline {
         override fun run() {
             if (!active) return
             val alive = if (usesCapture) CaptureService.running else OfferReaderService.running
-            if (!alive && !readerLost) alertStopped()
+            // Tek kopma sayılmaz: Android erişilebilirlik hizmetini kısa süre ayırıp geri bağlayabilir.
+            misses = if (alive) 0 else misses + 1
+            if (misses >= 2 && !readerLost) alertStopped()
             if (alive && readerLost) { readerLost = false; app.getSystemService(NotificationManager::class.java).cancel(ALERT_ID) }
             handler.postDelayed(this, WATCH_MS)
         }
@@ -200,5 +203,5 @@ object Pipeline {
     const val SHIFT_ID = 1
     const val ALERT_ID = 2
     const val CAPTURE_ID = 3
-    private const val WATCH_MS = 15_000L
+    private const val WATCH_MS = 6_000L
 }

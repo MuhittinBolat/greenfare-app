@@ -59,7 +59,7 @@ class Hud(private val app: Context) {
         val scale = config.hud.optDouble("scale", 1.0).toFloat()
         val dp = app.resources.displayMetrics.density * scale
         val night = app.resources.configuration.uiMode and 0x30 == 0x20
-        val color = Color.parseColor(when (e.verdict) { "good" -> "#0E9F5B"; "fair" -> "#E08A00"; "bad" -> "#DC3545"; else -> "#5B6B7F" })
+        val color = Color.parseColor(when (e.verdict) { "good" -> "#0B9F5B"; "fair" -> "#C26A00"; "bad" -> "#D9363E"; else -> "#6A5AE0" })
         val ink = if (night) Color.WHITE else Color.parseColor("#10202F")
         fun text(s: String, size: Float, c: Int, bold: Boolean = false) = TextView(ctx).apply {
             text = s; textSize = size * scale; setTextColor(c); maxLines = 1

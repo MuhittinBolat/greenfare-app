@@ -202,7 +202,8 @@ class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
   @override
   Widget build(BuildContext context) => Page(title: 'about.title'.tr(), children: [
-    Section(children: [for (final (i, k) in [(Icons.phone_iphone, 'about.local'), (Icons.wifi_off, 'about.offline'), (Icons.pan_tool_outlined, 'about.readOnly'), (Icons.handshake_outlined, 'about.notAffiliated'), (Icons.calculate_outlined, 'about.estimate')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
+    Section(title: 'about.privacy'.tr(), children: [for (final (i, k) in [(Icons.visibility_outlined, 'about.reads'), (Icons.location_on_outlined, 'about.location'), (Icons.phone_iphone, 'about.local'), (Icons.wifi_off, 'about.offline'), (Icons.cloud_outlined, 'about.backup'), (Icons.delete_outline, 'about.delete')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
+    Section(children: [for (final (i, k) in [(Icons.pan_tool_outlined, 'about.readOnly'), (Icons.handshake_outlined, 'about.notAffiliated'), (Icons.calculate_outlined, 'about.estimate')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
     Section(children: [
       ListTile(leading: const Icon(Icons.replay), title: Text('about.again'.tr()), onTap: () { Navigator.of(context).popUntil((r) => r.isFirst); context.read<AppState>().update((s) => s.onboarded = false); }),
       ListTile(leading: const Icon(Icons.description_outlined), title: Text('about.licenses'.tr()), onTap: () => showLicensePage(context: context, applicationName: 'GreenFare', applicationVersion: '1.0.0')),
