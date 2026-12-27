@@ -66,7 +66,7 @@
 - [ ] Bir tam vardiyada pil ve ısınma
 - [ ] Samsung ve Xiaomi'nin arka plan kısıtları; Android 11–14
 
-## App Store yayını (27 Aralık 2026'da hazırlandı, sayfalar yayında, uygulama henüz yüklenmedi)
+## App Store yayını (27 Aralık 2026'da hazırlandı, sayfalar yayında, ilk yapı Apple’a yüklendi, incelemeye gönderilmedi)
 
 - [x] Mağaza metinleri ve inceleme notu: `tool/store/listing.json` (ad, alt başlık, açıklama, anahtar sözcükler, ABD, ücretsiz)
 - [x] Yedi görsel, 1320 × 2868: `tool/store/apple/en-US` — yeniden üretmek için `TZ=Asia/Tokyo flutter test tool/store/shots_test.dart`, sonra `swift tool/store/flatten.swift tool/store/apple/en-US/*.png`
@@ -74,9 +74,10 @@
 - [x] Uygulama içinde gizlilik ve yardım bağlantıları (`siteUrl`), iki pakette de Apple gizlilik beyan dosyası
 - [x] Sayfalar yayında: <https://muhittinbolat.github.io/greenfare/> (`site/` klasörünün kopyası)
 - [x] Paket kimliklerinin kaydı (`com.onaysoft.greenfare`, `.broadcast`, `.widget`)
-- [ ] App Store Connect'te yeni uygulama kaydı: Apple yalnız sitesinden, hesap sahibine açtırıyor
+- [x] App Store Connect'te uygulama kaydı (sahibi açtı)
 - [x] Mağaza paketi derleniyor ve imzalanıyor: `tool/store/release-ios.sh`
-- [ ] Yükleme, TestFlight, incelemeye gönderme
+- [x] TestFlight yüklemesi: 1.0.0, yapı 2612270502 (27 Aralık 2026), iç test grubu "GreenFare Test"
+- [ ] Birkaç gün TestFlight denemesi, sonra incelemeye gönderme
 
 ## Yayından önce sahibin yapacakları
 
