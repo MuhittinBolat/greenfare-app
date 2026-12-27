@@ -472,6 +472,8 @@
  "export.send": "Gönder ya da paylaş",
  "export.saved": "Kaydedildi",
  "about.privacy": "Gizlilik",
+ "about.policy": "Gizlilik politikası",
+ "about.help": "Yardım ve iletişim",
  "about.reads": "GreenFare, sizin başlattığınız vardiya boyunca desteklenen sürücü uygulamalarındaki teklif metnini okur: ücret, mesafe, süre, puan ve adres. Diğer ekranları dikkate almaz.",
  "about.location": "Konum yalnız vardiyada, yolu ölçmek için kullanılır. Toplam yol kaydedilir, geçtiğiniz yerler kaydedilmez.",
  "about.backup": "Telefonunuzun kendi yedeği (Google ya da iCloud) açıksa kayıtlarınız o yedeğe girer. Teklif ekran görüntüleri girmez.",
@@ -494,7 +496,7 @@
  "consentC.never.b": "Teklif olmayan hiçbir şeyi kaydetmez ve göndermez. Düğmeye basmaz, teklif kabul ya da reddetmez.",
  "consentC.off.b": "Vardiyayı bitirince ya da bildirim çubuğundan ekran paylaşımını durdurunca okuma biter.",
  "consentC.agree": "Kabul ediyorum",
- "about.readsScreen": "Sizin başlattığınız vardiya boyunca sürücü uygulamalarının tekliflerini bulmak için bütün ekrana bu telefonda bakılır. Yalnız teklif kaydedilir: ücret, mesafe, süre, puan ve adres.",
+ "about.readsScreen": "Sizin başlattığınız vardiya boyunca sürücü uygulamalarının tekliflerini bulmak için bütün ekrana bu telefonda bakılır. Yalnız teklifler kaydedilir: ücret, mesafe, süre, puan, adres ve teklif gelince ekranda duran yazı.",
  "native.shiftOn": "Vardiya açık",
  "native.endShift": "Vardiyayı bitir",
  "native.map": "Harita"

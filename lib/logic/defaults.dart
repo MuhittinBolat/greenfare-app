@@ -103,6 +103,9 @@ String reasonText(String code) {
 }
 
 String money(double? v, String currency, {int digits = 2}) => v == null ? '–' : '${v < 0 ? '-' : ''}$currency${NumberFormat.decimalPatternDigits(decimalDigits: digits).format(v.abs())}';
+/// Gizlilik ve yardım sayfaları (`site/`). Mağaza kayıtlarındaki adresle aynı olmalı.
+const siteUrl = 'https://muhittinbolat.github.io/greenfare/';
+
 String percent(double v) => NumberFormat.percentPattern().format(v / 100);
 String platformName(String p) => p == 'other' ? 'app.other'.tr() : platformNames[p] ?? p;
 

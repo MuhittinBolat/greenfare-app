@@ -472,6 +472,8 @@
  "export.send": "Enviar o compartir",
  "export.saved": "Guardado",
  "about.privacy": "Privacidad",
+ "about.policy": "Política de privacidad",
+ "about.help": "Ayuda y contacto",
  "about.reads": "Durante un turno que tú inicias, GreenFare lee el texto de la oferta en las apps de conductor compatibles: pago, distancia, tiempo, calificación y direcciones. Ignora otras pantallas.",
  "about.location": "La ubicación se usa solo durante el turno, para contar la distancia. Se guarda el total, no tu ruta.",
  "about.backup": "Si usas la copia de seguridad de tu teléfono (Google o iCloud), tus registros se incluyen en ella. Las capturas de ofertas no.",
@@ -494,7 +496,7 @@
  "consentC.never.b": "No guarda ni envía nada que no sea una oferta. No toca botones ni acepta o rechaza ofertas.",
  "consentC.off.b": "La lectura termina al acabar el turno o al detener la captura desde la barra de notificaciones.",
  "consentC.agree": "Acepto",
- "about.readsScreen": "Durante un turno que tú inicias, se mira toda la pantalla en este teléfono para hallar ofertas de apps de conductor. Solo se guarda la oferta: pago, distancia, tiempo, calificación y direcciones.",
+ "about.readsScreen": "Durante un turno que tú inicias, se mira toda la pantalla en este teléfono para hallar ofertas de apps de conductor. Solo se guardan las ofertas: pago, distancia, tiempo, calificación, direcciones y el texto que había en pantalla con la oferta.",
  "native.shiftOn": "Turno activo",
  "native.endShift": "Terminar turno",
  "native.map": "Mapa"

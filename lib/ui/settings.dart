@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' hide Page;
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../data/models.dart';
 import '../logic/defaults.dart';
@@ -211,6 +212,8 @@ class AboutPage extends StatelessWidget {
     Section(children: [for (final (i, k) in [(Icons.pan_tool_outlined, 'about.readOnly'), (Icons.handshake_outlined, 'about.notAffiliated'), (Icons.calculate_outlined, 'about.estimate')]) ListTile(leading: Icon(i), title: Text(k.tr()))]),
     Section(children: [
       ListTile(leading: const Icon(Icons.replay), title: Text('about.again'.tr()), onTap: () { Navigator.of(context).popUntil((r) => r.isFirst); context.read<AppState>().update((s) => s.onboarded = false); }),
+      for (final (i, k, page) in [(Icons.privacy_tip_outlined, 'about.policy', 'privacy.html'), (Icons.mail_outline, 'about.help', '')])
+        ListTile(leading: Icon(i), title: Text(k.tr()), trailing: const Icon(Icons.open_in_new, size: 20), onTap: () async { try { await launchUrl(Uri.parse('$siteUrl$page'), mode: LaunchMode.externalApplication); } catch (_) {} }),
       ListTile(leading: const Icon(Icons.description_outlined), title: Text('about.licenses'.tr()), onTap: () => showLicensePage(context: context, applicationName: 'GreenFare', applicationVersion: '1.0.0')),
     ]),
     ]);

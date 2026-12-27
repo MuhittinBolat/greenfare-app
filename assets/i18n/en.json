@@ -472,6 +472,8 @@
  "export.send": "Send or share",
  "export.saved": "Saved",
  "about.privacy": "Privacy",
+ "about.policy": "Privacy policy",
+ "about.help": "Help and contact",
  "about.reads": "During a shift you start, GreenFare reads the offer text in supported driver apps: fare, distance, time, rating and addresses. Other screens are ignored.",
  "about.location": "Location is used only during a shift, to count miles. The total is saved, not your route.",
  "about.backup": "If you use your phone's own backup (Google or iCloud), your records are included in it. Offer screenshots are not.",
@@ -494,7 +496,7 @@
  "consentC.never.b": "It does not save or send anything that is not an offer. It does not tap buttons or accept or decline offers.",
  "consentC.off.b": "Reading stops when you end the shift or stop screen sharing from the notification bar.",
  "consentC.agree": "I agree",
- "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only the offer is saved: fare, distance, time, rating and addresses.",
+ "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only offers are saved: fare, distance, time, rating, addresses and the text that was on the screen with the offer.",
  "native.shiftOn": "Shift is on",
  "native.endShift": "End shift",
  "native.map": "Map"

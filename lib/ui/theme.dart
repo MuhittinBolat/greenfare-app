@@ -24,11 +24,12 @@ ThemeData theme(Brightness b) {
     onPrimary: light ? Colors.white : const Color(0xFF00210F),
   );
   final t = ThemeData(colorScheme: c, useMaterial3: true, scaffoldBackgroundColor: c.surface);
+  final f = t.textTheme.bodyMedium?.fontFamily;
   return t.copyWith(
-    appBarTheme: AppBarTheme(backgroundColor: c.surface, surfaceTintColor: Colors.transparent, centerTitle: false, titleTextStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.onSurface)),
+    appBarTheme: AppBarTheme(backgroundColor: c.surface, surfaceTintColor: Colors.transparent, centerTitle: false, titleTextStyle: TextStyle(fontFamily: f, fontSize: 22, fontWeight: FontWeight.w700, color: c.onSurface)),
     cardTheme: CardThemeData(color: c.surfaceContainerLow, elevation: 0, margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: c.outlineVariant))),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), side: BorderSide(color: c.outline), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), textStyle: TextStyle(fontFamily: f, fontSize: 16, fontWeight: FontWeight.w700))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), side: BorderSide(color: c.outline), textStyle: TextStyle(fontFamily: f, fontSize: 16, fontWeight: FontWeight.w600))),
     inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: c.surfaceContainerLow, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.outlineVariant))),
     navigationBarTheme: NavigationBarThemeData(backgroundColor: c.surfaceContainerLow, indicatorColor: c.primary.withValues(alpha: .16), elevation: 0),
     chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), side: BorderSide(color: c.outlineVariant), backgroundColor: c.surfaceContainerLow, selectedColor: c.primary.withValues(alpha: .16), showCheckmark: false),

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */; };
 		0942113065C13C43D4B3B2B9 /* MileMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC5292275122868AEF6704 /* MileMeter.swift */; };
 		0BA39FFB5D2F9F5DA1332057 /* HudWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631029D3D8B2CE72D2F33B72 /* HudWindow.swift */; };
 		0BA39FFB5D2F9F5DA1332A01 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631029D3D8B2CE72D2F33A02 /* Sound.swift */; };
@@ -112,6 +113,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0E32B60B0CBD511DA02744E6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		1043A57E3CA8C2A5D7E685F4 /* fair.wav */ = {isa = PBXFileReference; includeInIndex = 1; name = fair.wav; path = ../../engine/shared/fair.wav; sourceTree = "<group>"; };
 		1084FF4854027A8326A5632C /* Extension.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Extension.xcconfig; path = Flutter/Extension.xcconfig; sourceTree = "<group>"; };
@@ -196,6 +198,7 @@
 		00134C287D7E4413B8BA34DF /* Broadcast */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */,
 				31567B9C822BF24CADDCF03D /* SampleHandler.swift */,
 				A1C67A89EA9E6DEF435F8DAD /* Info.plist */,
 				5226D79F11A307676E0B54E5 /* Broadcast.entitlements */,
@@ -483,6 +486,7 @@
 				57525F41D21A44F591EF6D03 /* fair.wav in Resources */,
 				F33DCC0096940C1D010B5DC8 /* stop.wav in Resources */,
 				ABDAB8589F366044539E8821 /* silence.wav in Resources */,
+				A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

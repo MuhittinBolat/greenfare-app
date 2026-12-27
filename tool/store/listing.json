@@ -1,0 +1,24 @@
+{
+  "bundleId": "com.onaysoft.greenfare",
+  "sku": "greenfare-ios",
+  "primaryLocale": "en-US",
+  "name": "GreenFare: Trip Pay Check",
+  "nameFallbacks": ["GreenFare Trip Profit", "GreenFare for Drivers"],
+  "subtitle": "Know what each offer pays",
+  "category": {"primary": "BUSINESS", "secondary": "FINANCE"},
+  "price": "free",
+  "countries": ["USA"],
+  "copyright": "2026 OnaySoft",
+  "privacyUrl": "https://muhittinbolat.github.io/greenfare/privacy.html",
+  "supportUrl": "https://muhittinbolat.github.io/greenfare/",
+  "promotional": "Green, yellow or red in about a second. GreenFare works out your real pay per hour and per mile after car costs. No account, no ads, no server.",
+  "keywords": "driver,rideshare,gig,delivery,mileage,tracker,earnings,profit,fare,calculator,tax,log,expense,income",
+  "description": "A $25 trip can be a great one or a bad one. GreenFare tells you which while the offer is still on your screen.\n\nWhen an offer appears, GreenFare reads the fare, time and distance, takes out your car costs and shows a small green, yellow or red card with your real pay per hour and per mile. A short sound tells you the answer without looking.\n\nWHAT YOU GET\n• Real pay per hour and per mile, including the drive to pickup\n• Your own targets: lowest fare, longest pickup, lowest rider rating, places you avoid or prefer\n• Gas, hybrid and electric cars, with upkeep, wear and monthly bills\n• A history of offers you can filter by app, day and result\n• Earnings by day, week, month and year\n• Miles counted during your shift for your tax log, with CSV export\n• English, Spanish and Turkish\n\nHOW IT WORKS\nStart a shift and tap Start Broadcast. While it is on, your iPhone looks at the screen to find offers and keeps the answer in a small window you can resize and move. iPhone ends this when you lock the screen, so start it again when you unlock.\n\nPRIVATE BY DESIGN\nNo account, no ads, no server. The screen is read on your iPhone. It is not recorded and not sent anywhere. Offers and earnings stay on your phone.\n\nYOU STAY IN CONTROL\nGreenFare only reads. It never taps, accepts or declines for you.\n\nGOOD TO KNOW\nMade for US drivers and tested with Uber and Lyft offers. It also looks for offers from Empower, Uber Eats, DoorDash and other driver apps, but their screens change often and some may not be read correctly. Results are estimates: traffic, waiting and tips can change them. Screen reading and location use battery, so keep a charger in the car.\n\nGreenFare is independent and not affiliated with Uber, Lyft, Empower, DoorDash or any other company. Names are used only to say which offers the app can read.",
+  "review": {
+    "signInRequired": false,
+    "notes": "GreenFare has no account and no server. You do not need a driver account to test it.\n\nQUICK TEST (no screen reading)\n1. Open the app and go through the setup. The last step, \"Try it\", has two buttons, \"Good sample offer\" and \"Bad sample offer\". They send a sample through the same steps as a real offer. You can repeat the setup from Settings > Privacy and about > Run the setup again.\n\nFULL TEST (on a real iPhone)\n1. Tap Start shift, then Start Broadcast in the system window.\n2. Leave the app. A small Picture in Picture window stays on screen with a green dot.\n3. Open https://muhittinbolat.github.io/greenfare/sample.html in Safari. It shows a made-up trip offer. In a second or two the window turns green, yellow or red and shows pay per hour and per mile.\n4. Go back to GreenFare. The offer is in the Offers tab. Tap End shift to finish.\n\nWHY IT NEEDS EACH FEATURE\n- Broadcast Upload Extension: the driver starts it for each shift. Frames are read in memory with Apple's Vision text recognition and thrown away. Nothing is recorded or sent over the network.\n- Picture in Picture and background audio: the answer has to be visible and audible while the driver's navigation or driver app is in front. The window is drawn live and changes with each offer.\n- Location, during a shift only: counts the miles for the driver's tax log. Only the total is kept. It can be turned off.\n\nThe app only reads. It does not tap, accept, decline or control any other app."
+  },
+  "privacyLabel": "DATA_NOT_COLLECTED",
+  "ageRating": "4+",
+  "whatsNew": ""
+}

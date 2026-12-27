@@ -1,6 +1,6 @@
 # GreenFare Privacy Policy
 
-Effective: on first release · Contact: *(support address to be added by the publisher)*
+Effective: December 27, 2026 · Contact: info@onaysoft.com
 
 **In short:** GreenFare has no account, no server and no ads. What it reads stays on your phone.
 

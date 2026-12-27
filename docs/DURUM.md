@@ -66,10 +66,19 @@
 - [ ] Bir tam vardiyada pil ve ısınma
 - [ ] Samsung ve Xiaomi'nin arka plan kısıtları; Android 11–14
 
+## App Store yayını (27 Aralık 2026'da hazırlandı, henüz hiçbir şey yüklenmedi)
+
+- [x] Mağaza metinleri ve inceleme notu: `tool/store/listing.json` (ad, alt başlık, açıklama, anahtar sözcükler, ABD, ücretsiz)
+- [x] Yedi görsel, 1320 × 2868: `tool/store/apple/en-US` — yeniden üretmek için `TZ=Asia/Tokyo flutter test tool/store/shots_test.dart`, sonra `swift tool/store/flatten.swift tool/store/apple/en-US/*.png`
+- [x] Yardım, gizlilik ve örnek teklif sayfaları: `site/` (gizlilik sayfası `docs/PRIVACY.md`'den `tool/store/privacy_page.py` ile üretilir)
+- [x] Uygulama içinde gizlilik ve yardım bağlantıları (`siteUrl`), iki pakette de Apple gizlilik beyan dosyası
+- [ ] Sayfaların yayımlanması (`siteUrl` adresi buna göre kesinleşir)
+- [ ] Paket kimliklerinin kaydı (`com.onaysoft.greenfare`, `.broadcast`, `.widget`)
+- [ ] App Store Connect'te yeni uygulama kaydı: Apple yalnız sitesinden, hesap sahibine açtırıyor
+- [ ] Yükleme, TestFlight, incelemeye gönderme
+
 ## Yayından önce sahibin yapacakları
 
-- [ ] App Store Connect'te yeni uygulama kaydı (`com.onaysoft.greenfare`)
 - [ ] Play Console'da uygulama kaydı; erişilebilirlik beyanı ve videosu, ön plan hizmeti beyanları (konum, ekran yakalama)
-- [ ] Gizlilik metninin yayımlanacağı adres ve destek e-postası
 - [ ] "GreenFare" adı için marka taraması
 - [ ] Play yükleme anahtarı (`android/key.properties`): henüz yok, şimdiki Android derlemesi deneme anahtarıyla imzalı
