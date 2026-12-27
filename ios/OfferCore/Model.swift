@@ -32,6 +32,8 @@ public struct Offer: Equatable {
     public var partial = false
     /// Karta ait bütün metin: istenmeyen/istenen bölge kelimeleri burada aranır.
     public var cardText = ""
+    /// Geçmişe yazılan metin: yalnız teklif kartı. Ekranın geri kalanı (mesajlar, harita) saklanmaz.
+    public var ownText = ""
 
     public var completeness: Int {
         var n = 0

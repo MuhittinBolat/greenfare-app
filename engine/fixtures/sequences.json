@@ -616,5 +616,95 @@
     "event": "update"
    }
   ]
+ },
+ {
+  "name": "Yolu yanlış okunan aynı kart ikinci teklif sayılmaz",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "15 min • 6.3 mi",
+     "A St",
+     "72 mins • 42.5 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 600,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "★ 4.93",
+     "15 min • 6.3 mi",
+     "A St",
+     "33 mins • 17.0 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": "update"
+   },
+   {
+    "t": 1200,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "★ 4.93",
+     "15 min • 6.3 mi",
+     "A St",
+     "33 mins • 17.0 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   }
+  ]
+ },
+ {
+  "name": "Aynı eksiksizlikte farklı yol, iki kez okununca düzelir",
+  "steps": [
+   {
+    "t": 0,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "15 min • 6.3 mi",
+     "A St",
+     "72 mins • 42.5 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": "new"
+   },
+   {
+    "t": 600,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "15 min • 6.3 mi",
+     "A St",
+     "33 mins • 17.0 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": null
+   },
+   {
+    "t": 1200,
+    "lines": [
+     "UberX",
+     "$16.97",
+     "15 min • 6.3 mi",
+     "A St",
+     "33 mins • 17.0 mi",
+     "B St",
+     "Accept"
+    ],
+    "event": "update"
+   }
+  ]
  }
 ]

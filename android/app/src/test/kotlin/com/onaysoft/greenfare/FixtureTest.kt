@@ -22,6 +22,7 @@ class FixtureTest {
             assertNotNull("$name: teklif okunamadı", o); o!!
             val x = c.getJSONObject("expect")
             for (k in x.keys()) {
+                if (k == "hides") { assertTrue("$name · kart dışı yazı saklandı: ${o.ownText}", x.getString(k) !in o.ownText); continue }
                 val got: Any? = when (k) {
                     "platform" -> o.platform; "product" -> o.product; "kind" -> o.kind; "currency" -> o.currency
                     "pickup" -> o.pickup; "drop" -> o.drop; "multiStop" -> o.multiStop; "tipIncluded" -> o.tipIncluded

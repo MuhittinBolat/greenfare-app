@@ -6,7 +6,7 @@ public final class OfferParser {
     struct Tag { let re: NSRegularExpression; let platform: String; let kind: String }
     private var re: [String: NSRegularExpression] = [:]
     private let products: [Tag], hints: [Tag]
-    private let packages: [String: String]
+    private let packages: [String: String], labels: [String: String]
     private let deliveryPlatforms: Set<String>
     private let leg: NSRegularExpression, legRev: NSRegularExpression
 
@@ -21,6 +21,7 @@ public final class OfferParser {
         }
         products = tags("products"); hints = tags("hints")
         packages = o["packages"] as? [String: String] ?? [:]
+        labels = o["labels"] as? [String: String] ?? [:]
         deliveryPlatforms = Set(o["deliveryPlatforms"] as? [String] ?? [])
         guard let du = o["duration"] as? String, let di = o["distance"] as? String,
               let s1 = o["legSeparator"] as? String, let s2 = o["legSeparatorReversed"] as? String,
@@ -58,6 +59,8 @@ public final class OfferParser {
     private static let rxMile = try! NSRegularExpression(pattern: "(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])", options: [.caseInsensitive])
     /// Metre kesirli yazılmaz: "17.2 m", sonu okunamamış "17.2 mi"dir.
     private static let rxCutMile = try! NSRegularExpression(pattern: "(?<![\\d.,$€£])(\\d{1,3}[.,]\\d{1,2})\\s*m(?![\\p{L}\\d])", options: [.caseInsensitive])
+    /// Baştaki ince "1" okunamaz ya da harf sanılır: "hr 7 min", "l hr 7 min" → "1 hr 7 min".
+    private static let rxCutHour = try! NSRegularExpression(pattern: "^[^\\p{L}\\d]*(?:[il|]\\s*)?hr\\s+(?=\\d{1,2}\\s*min)", options: [.caseInsensitive])
     private static let rxJunk = try! NSRegularExpression(pattern: "^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
     private static let rxSpace = try! NSRegularExpression(pattern: "\\s+")
 
@@ -66,7 +69,7 @@ public final class OfferParser {
         func rep(_ r: NSRegularExpression, _ w: String) {
             t = r.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: w)
         }
-        rep(rxDollar, "\\$"); rep(rxMile, "$1 mi"); rep(rxCutMile, "$1 mi"); rep(rxJunk, ""); rep(rxSpace, " ")
+        rep(rxDollar, "\\$"); rep(rxMile, "$1 mi"); rep(rxCutMile, "$1 mi"); rep(rxCutHour, "1 hr "); rep(rxJunk, ""); rep(rxSpace, " ")
         return t.trimmingCharacters(in: .whitespaces)
     }
 
@@ -95,7 +98,7 @@ public final class OfferParser {
         return out
     }
 
-    struct Leg { var min: Double; var km: Double; var role: String; var line: Int }
+    struct Leg { var min: Double; var km: Double; var role: String; var line: Int; var paren: Bool }
 
     private func minutes(_ h: String?, _ m1: String?, _ m2: String?) -> Double {
         (Double(h ?? "") ?? 0) * 60 + (Double(m1 ?? m2 ?? "") ?? 0)
@@ -110,11 +113,18 @@ public final class OfferParser {
     }
 
     private func findLeg(_ s: String) -> (Double, Double)? {
-        if let m = groups(leg, s), let d = km(m.g[4], m.g[5]) { return (minutes(m.g[1], m.g[2], m.g[3]), d) }
-        if let m = groups(legRev, s), let d = km(m.g[1], m.g[2]) { return (minutes(m.g[3], m.g[4], m.g[5]), d) }
+        /// "2.6 mi"nin noktası okunamazsa "26 mi" olur; bu süreye sığmayan yol onda birine iner.
+        func fit(_ t: Double, _ n: String?, _ d: Double) -> (Double, Double) {
+            (t, (n ?? "").count >= 2 && (n ?? "").allSatisfy(\.isNumber) && t > 0 && d / t * 60 > 145 ? d / 10 : d)
+        }
+        if let m = groups(leg, s), let d = km(m.g[4], m.g[5]) { return fit(minutes(m.g[1], m.g[2], m.g[3]), m.g[4], d) }
+        if let m = groups(legRev, s), let d = km(m.g[1], m.g[2]) { return fit(minutes(m.g[3], m.g[4], m.g[5]), m.g[1], d) }
         // Empower ikinci yolu "+48 min • 14.3 mi" diye yazar.
         return s.contains("+") ? findLeg(s.replacingOccurrences(of: "+", with: " ")) : nil
     }
+
+    /// Uber bildirimi yolu "9 min (3.1 mi)", kartlar "9 min • 3.1 mi" diye yazar. İkisi aynı ekrandaysa iki ayrı teklif vardır.
+    private func paren(_ s: String) -> Bool { groups(leg, s).map { ($0.g[0] ?? "").contains("(") } ?? false }
 
     private func money(_ s: String) -> (value: Double, currency: String)? {
         func check(_ r: NSRange, _ num: String?, _ cur: String?) -> (Double, String)? {
@@ -126,6 +136,13 @@ public final class OfferParser {
         if let m = groups(re["money"]!, s) { return check(m.range, m.g[2], m.g[1]) }
         if let m = groups(re["moneySuffix"]!, s) { return check(m.range, m.g[1], m.g[2]) }
         return nil
+    }
+
+    /// Ürün adı her karede biraz farklı okunur: "ii UberX", "uberx" → "UberX".
+    private func label(_ s: String) -> String {
+        let t = groups(try! NSRegularExpression(pattern: "^[il&+]{1,3}\\s"), s).map { (s as NSString).substring(from: $0.range.length) } ?? s
+        let k = t.lowercased().filter { !$0.isWhitespace }
+        return labels[k] ?? (k.contains("rydayriderequest") ? "Everyday Ride Request" : t)
     }
 
     // MARK: Ana iş
@@ -149,12 +166,23 @@ public final class OfferParser {
     /// `source`: Android'de ön plandaki uygulamanın paket adı; bilinmiyorsa nil. `minuteOfDay`: "Deliver by 6:45 PM" için.
     public func parse(_ raw: [TextLine], source: String? = nil, minuteOfDay: Int = 0) -> Offer? {
         let lines = merge(raw.map { TextLine(Self.normalize($0.text), height: $0.height) }.filter { !$0.text.isEmpty })
+        if lines.contains(where: { has("notOffer", $0.text) }) { return nil }
+        // Uber'in üstten inen bildirimi Empower kartının üstüne gelebilir: iki kart ayrı okunur, önce üstteki (yeni) olan.
+        if let h = lines.lastIndex(where: { has("cardHeader", $0.text) }), h > 0 {
+            if let o = read(Array(lines[..<h]), source, minuteOfDay), o.tripKm != nil { return o }
+            return read(Array(lines[h...]), source, minuteOfDay)
+        }
+        return read(lines, source, minuteOfDay)
+    }
+
+    private func read(_ lines: [TextLine], _ source: String?, _ minuteOfDay: Int) -> Offer? {
         let hasAction = lines.contains { has("action", $0.text) }
 
         let legs: [Leg?] = lines.enumerated().map { i, l in
-            guard !has("legIgnore", l.text), let (m, d) = findLeg(l.text) else { return nil }
+            // "17 min - 12 mi" ve altında "Arrive by 12:08 AM": alttaki yol tarifidir.
+            guard !has("legIgnore", l.text), let (m, d) = findLeg(l.text), i + 1 == lines.count || !has("arrival", lines[i + 1].text) else { return nil }
             let role = has("legTotal", l.text) ? "total" : has("legPickup", l.text) ? "pickup" : has("legTrip", l.text) ? "trip" : ""
-            return Leg(min: m, km: d, role: role, line: i)
+            return Leg(min: m, km: d, role: role, line: i, paren: paren(l.text))
         }
 
         let fares = lines.indices.compactMap { i in money(lines[i].text).map { (i, $0.value, $0.currency, lines[i].height) } }
@@ -169,16 +197,24 @@ public final class OfferParser {
         }
         var pick = fares.firstIndex { f in legs[f.0...].contains { $0 != nil } } ?? 0
         let tallest = fares.map(\.3).max() ?? 0
-        if tallest > 0 {
-            if fares[pick].3 < tallest * 0.95 { pick = fares.firstIndex { $0.3 >= tallest * 0.95 } ?? pick }
-        } else if let firstLeg = legs.firstIndex(where: { $0 != nil }), let near = fares.lastIndex(where: { $0.0 <= firstLeg }), near > pick {
-            pick = near   // Yazı boyu bilinmiyorsa ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir.
+        if let button = fares.firstIndex(where: { has("action", lines[$0.0].text) }) {
+            pick = button   // "Accept $30.60": tutar düğmenin üstünde yazıyor.
+        } else if let firstLeg = legs.firstIndex(where: { $0 != nil }), let near = fares.lastIndex(where: { $0.0 <= firstLeg }) {
+            // Ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir. Kartın içinde birden çok tutar varsa ücret en iri yazılandır.
+            pick = near
+            for k in fares.indices where fares[k].0 < fares[near].0 && fares[k].0 >= fares[near].0 - 3 && fares[k].3 > fares[pick].3 * 1.05 { pick = k }
+        } else if tallest > 0, fares[pick].3 < tallest * 0.95 {
+            pick = fares.firstIndex { $0.3 >= tallest * 0.95 } ?? pick
         }
         let (start, fare, currency, _) = fares[pick]
-        let end = blockEnd(pick)
+        var end = blockEnd(pick)
         var block = start..<end
         if legs[block].allSatisfy({ $0 == nil }) { block = 0..<lines.count }   // Grubhub: mesafe ücretten önce yazılır.
-        let cardLegs = legs[block].compactMap { $0 }
+        var cardLegs = legs[block].compactMap { $0 }
+        if cardLegs.first?.paren == true { cardLegs.removeAll { !$0.paren } }
+        // Kart, son yoldan sonraki kabul düğmesinde biter; altındaki harita ve başka uygulamanın yazıları karta karışmaz.
+        let after = max(cardLegs.last?.line ?? 0, start)
+        if let button = (after..<block.upperBound).first(where: { has("action", lines[$0].text) }) { block = block.lowerBound..<(button + 1); end = max(button + 1, start + 1) }
 
         var o = Offer()
         o.fare = fare; o.currency = currency
@@ -187,8 +223,9 @@ public final class OfferParser {
 
         // Uygulama ve ürün
         var tag: Tag?
-        let near = lines[(block.lowerBound < start ? 0 : max(0, start - 4))..<end]
-        for l in near { if let t = products.first(where: { groups($0.re, l.text) != nil }) { tag = t; o.product = l.text; break } }
+        // Küçük harfli "lyft", ekranda duran Lyft balonudur; kartın kendi adı değildir.
+        let near = lines.indices[(block.lowerBound < start ? 0 : max(0, start - 4))..<end].filter { $0 >= start || lines[$0].text != "lyft" }.map { lines[$0] }
+        for l in near { if let t = products.first(where: { groups($0.re, l.text) != nil }) { tag = t; o.product = label(l.text); break } }
         let whole = near.map(\.text).joined(separator: "\n")
         let hint = hints.first { groups($0.re, whole) != nil }
         if let pkg = source.flatMap({ packages[$0] }) {
@@ -198,6 +235,17 @@ public final class OfferParser {
             o.platform = tag?.platform ?? hint?.platform ?? "other"
         }
         o.kind = tag?.kind ?? (hint?.platform == o.platform ? hint?.kind : nil) ?? (deliveryPlatforms.contains(o.platform) ? "delivery" : "ride")
+
+        // Uber, Lyft ve Empower yolculuk kartında hep iki yol yazar: müşteriye gidiş ve yolculuk. Hiçbiri yoksa kart henüz yerine oturmamıştır.
+        if o.kind == "ride", ["uber", "lyft", "empower"].contains(o.platform) {
+            if cardLegs.isEmpty { return nil }
+            if o.platform == "uber" { cardLegs = Array(cardLegs.prefix(2)) }
+        }
+        if let last = cardLegs.last?.line, !lines[block].contains(where: { has("action", $0.text) }) { block = block.lowerBound..<min(block.upperBound, max(last + (cardLegs[0].paren ? 2 : 5), start + 1)) }
+        let first = lines.indices.first { $0 >= max(0, start - 4) && $0 < start && label(lines[$0].text) == o.product } ?? start
+        // Ücret düğmedeyse kart ilk yolun birkaç satır üstünde başlar; ekranın tepesinden değil.
+        let top = block.lowerBound < start ? max(block.lowerBound, (cardLegs.first?.line ?? start - 6) - 4) : first
+        o.ownText = lines[top..<block.upperBound].map(\.text).joined(separator: "\n")
 
         // Süre ve mesafe
         if let t = cardLegs.first(where: { $0.role == "total" }) {
@@ -210,6 +258,8 @@ public final class OfferParser {
             o.totalMin = o.pickupMin! + o.tripMin!; o.totalKm = o.pickupKm! + o.tripKm!
         } else if let l = cardLegs.first {
             if l.role == "pickup" { o.pickupMin = l.min; o.pickupKm = l.km }
+            // Lyft'in bildirimi yalnız yolculuğu yazar; aynı ekranda tam okunan başka teklif varsa o gösterilir.
+            if l.role == "trip", o.kind == "ride", end < lines.count, let other = read(Array(lines[(l.line + 1)...]), source, minuteOfDay), !other.partial { return other }
             o.partial = l.role == "pickup" || o.kind == "ride"   // Yolculuk kartında iki yol yazar; biri okunamadıysa hesap eksiktir.
             o.totalMin = l.min; o.totalKm = l.km
         } else {

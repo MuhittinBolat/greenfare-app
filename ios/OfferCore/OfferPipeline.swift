@@ -33,7 +33,7 @@ public final class OfferPipeline {
         case .new(let id), .update(let id):
             guard let o = tracker.currentOffer else { return nil }
             let e = OfferEvaluator.evaluate(o, config: config, weekday: weekday, minute: minute)
-            var m = OfferRecord.json(id: id, ts: now, offer: o, eval: e, miles: config.miles, source: source, text: lines.map(\.text).joined(separator: "\n"))
+            var m = OfferRecord.json(id: id, ts: now, offer: o, eval: e, miles: config.miles, source: source, text: o.ownText)
             if case .new = ev { m["type"] = "offer" } else { m["type"] = "update" }
             m["card"] = Phrases.card(o, e, config)
             // Kart açılırken eksik okunan teklifin kararı sonradan değişebilir; sürücü yalnız ilk sözü duymuş olmasın.

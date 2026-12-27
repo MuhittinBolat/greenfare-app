@@ -29,6 +29,7 @@ final class FixtureTests: XCTestCase {
                 case "multiStop": got = o.multiStop
                 case "tipIncluded": got = o.tipIncluded
                 case "partial": got = o.partial
+                case "hides": XCTAssertFalse(o.ownText.contains(v as! String), "\(name) · kart dışı yazı saklandı: \(o.ownText)"); continue
                 case "fare": got = o.fare
                 case "rating": got = o.rating
                 case "pickupMin": got = o.pickupMin

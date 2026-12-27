@@ -18,7 +18,7 @@ sealed class TrackerEvent {
 
 /** Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler. */
 class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toString() }) {
-    private class Seen(var offer: Offer, val id: String, val first: Long, var last: Long, val onTripBefore: Boolean, var accepted: Boolean = false, var newFare: Double = 0.0)
+    private class Seen(var offer: Offer, val id: String, val first: Long, var last: Long, val onTripBefore: Boolean, var accepted: Boolean = false, var newFare: Double = 0.0, var newKm: Double? = null)
 
     private var current: Seen? = null
     private val recent = ArrayList<Seen>()
@@ -56,6 +56,14 @@ class OfferTracker(private val makeId: () -> String = { UUID.randomUUID().toStri
         current?.let { c ->
             // Süre ve mesafe birebir aynıysa aynı yolculuktur. Değişen ücret kart açılırken hemen, sonrasında iki kez üst üste okununca kabul edilir.
             val trip = o.totalMin != null && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            // Aynı uygulama, aynı ücret, ara vermeden: yolu yanlış okunan aynı karttır. Düzgün okunan yazılır, yeni teklif sayılmaz.
+            if (!same(c.offer, o) && abs(o.fare - c.offer.fare) < 0.005 && o.platform == c.offer.platform) {
+                c.last = now
+                val sure = o.completeness > c.offer.completeness || (o.completeness == c.offer.completeness && o.totalKm == c.newKm)
+                c.newKm = o.totalKm
+                if (sure) c.offer = o
+                return if (sure) TrackerEvent.Update(c.id) else null
+            }
             if (same(c.offer, o) || trip) {
                 c.last = now
                 val other = abs(o.fare - c.offer.fare) >= 0.005

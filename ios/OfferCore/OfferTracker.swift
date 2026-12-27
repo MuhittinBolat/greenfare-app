@@ -13,7 +13,7 @@ public enum TrackerEvent: Equatable {
 
 /// Kareler arasında aynı teklifi tek teklif olarak izler; titreme, çift kayıt ve hayalet uyarıyı önler.
 public final class OfferTracker {
-    struct Seen { var offer: Offer; let id: String; let first: Int64; var last: Int64; var onTripBefore: Bool; var accepted = false; var newFare = 0.0 }
+    struct Seen { var offer: Offer; let id: String; let first: Int64; var last: Int64; var onTripBefore: Bool; var accepted = false; var newFare = 0.0; var newKm: Double? }
     private(set) var current: Seen?
     private var recent: [Seen] = []
     private var lastCue: Int64 = -1_000_000
@@ -52,6 +52,16 @@ public final class OfferTracker {
         if var c = current {
             // Süre ve mesafe birebir aynıysa aynı yolculuktur. Değişen ücret kart açılırken hemen, sonrasında iki kez üst üste okununca kabul edilir.
             let trip = o.totalMin != nil && o.totalMin == c.offer.totalMin && o.totalKm == c.offer.totalKm
+            // Aynı uygulama, aynı ücret, ara vermeden: yolu yanlış okunan aynı karttır. Düzgün okunan yazılır, yeni teklif sayılmaz.
+            let reread = !same(c.offer, o) && abs(o.fare - c.offer.fare) < 0.005 && o.platform == c.offer.platform
+            if reread {
+                c.last = now
+                let sure = o.completeness > c.offer.completeness || (o.completeness == c.offer.completeness && o.totalKm == c.newKm)
+                c.newKm = o.totalKm
+                if sure { c.offer = o }
+                current = c
+                return sure ? .update(c.id) : nil
+            }
             if same(c.offer, o) || trip {
                 c.last = now
                 let other = abs(o.fare - c.offer.fare) >= 0.005

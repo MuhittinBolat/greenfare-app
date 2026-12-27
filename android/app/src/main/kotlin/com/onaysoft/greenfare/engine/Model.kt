@@ -31,6 +31,8 @@ data class Offer(
     var partial: Boolean = false,
     /** Karta ait bütün metin: istenmeyen/istenen bölge kelimeleri burada aranır. */
     var cardText: String = "",
+    /** Geçmişe yazılan metin: yalnız teklif kartı. Ekranın geri kalanı (mesajlar, harita) saklanmaz. */
+    var ownText: String = "",
 ) {
     val completeness: Int
         get() = (if (totalMin != null) 2 else 0) + (if (totalKm != null) 2 else 0) + (if (!partial) 1 else 0) +

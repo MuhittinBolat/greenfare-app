@@ -12,13 +12,14 @@ import kotlin.math.min
  */
 class OfferParser(patterns: String) {
     private class Tag(val re: Pattern, val platform: String, val kind: String)
-    private class Leg(val min: Double, val km: Double, val role: String, val line: Int)
+    private class Leg(val min: Double, val km: Double, val role: String, val line: Int, val paren: Boolean)
     private class Fare(val line: Int, val value: Double, val currency: String, val height: Double)
 
     private val re = HashMap<String, Pattern>()
     private val products: List<Tag>
     private val hints: List<Tag>
     private val packages = HashMap<String, String>()
+    private val labels = HashMap<String, String>()
     private val deliveryPlatforms: Set<String>
     private val leg: Pattern
     private val legRev: Pattern
@@ -30,6 +31,8 @@ class OfferParser(patterns: String) {
         products = tags("products"); hints = tags("hints")
         val p = o.getJSONObject("packages")
         for (k in p.keys()) packages[k] = p.getString(k)
+        val n = o.getJSONObject("labels")
+        for (k in n.keys()) labels[k] = n.getString(k)
         deliveryPlatforms = o.getJSONArray("deliveryPlatforms").strings().toSet()
         val du = o.getString("duration"); val di = o.getString("distance")
         leg = rx(du + o.getString("legSeparator") + di)
@@ -75,10 +78,22 @@ class OfferParser(patterns: String) {
     }
 
     private fun findLeg(s: String): Pair<Double, Double>? {
-        find(leg, s)?.let { m -> km(m.group(4), m.group(5))?.let { return Pair(minutes(m.group(1), m.group(2), m.group(3)), it) } }
-        find(legRev, s)?.let { m -> km(m.group(1), m.group(2))?.let { return Pair(minutes(m.group(3), m.group(4), m.group(5)), it) } }
+        // "2.6 mi"nin noktası okunamazsa "26 mi" olur; bu süreye sığmayan yol onda birine iner.
+        fun fit(t: Double, n: String?, d: Double) = Pair(t, if ((n ?: "").length >= 2 && n!!.all { it.isDigit() } && t > 0 && d / t * 60 > 145) d / 10 else d)
+        find(leg, s)?.let { m -> km(m.group(4), m.group(5))?.let { return fit(minutes(m.group(1), m.group(2), m.group(3)), m.group(4), it) } }
+        find(legRev, s)?.let { m -> km(m.group(1), m.group(2))?.let { return fit(minutes(m.group(3), m.group(4), m.group(5)), m.group(1), it) } }
         // Empower ikinci yolu "+48 min • 14.3 mi" diye yazar.
         return if ('+' in s) findLeg(s.replace('+', ' ')) else null
+    }
+
+    /** Uber bildirimi yolu "9 min (3.1 mi)", kartlar "9 min • 3.1 mi" diye yazar. İkisi aynı ekrandaysa iki ayrı teklif vardır. */
+    private fun paren(s: String): Boolean = find(leg, s)?.group()?.contains('(') ?: false
+
+    /** Ürün adı her karede biraz farklı okunur: "ii UberX", "uberx" → "UberX". */
+    private fun label(s: String): String {
+        val t = rxPrefix.matcher(s).replaceFirst("")
+        val k = t.lowercase().filter { !it.isWhitespace() }
+        return labels[k] ?: if ("rydayriderequest" in k) "Everyday Ride Request" else t
     }
 
     private fun money(s: String): Pair<Double, String>? {
@@ -114,13 +129,26 @@ class OfferParser(patterns: String) {
     /** `source`: ön plandaki uygulamanın paket adı; bilinmiyorsa null. `minuteOfDay`: "Deliver by 6:45 PM" için. */
     fun parse(raw: List<TextLine>, source: String? = null, minuteOfDay: Int = 0): Offer? {
         val lines = merge(raw.map { TextLine(normalize(it.text), it.height) }.filter { it.text.isNotEmpty() })
+        if (lines.any { has("notOffer", it.text) }) return null
+        // Uber'in üstten inen bildirimi Empower kartının üstüne gelebilir: iki kart ayrı okunur, önce üstteki (yeni) olan.
+        val h = lines.indexOfLast { has("cardHeader", it.text) }
+        if (h > 0) {
+            read(lines.subList(0, h), source, minuteOfDay)?.let { if (it.tripKm != null) return it }
+            return read(lines.subList(h, lines.size), source, minuteOfDay)
+        }
+        return read(lines, source, minuteOfDay)
+    }
+
+    private fun read(lines: List<TextLine>, source: String?, minuteOfDay: Int): Offer? {
         val hasAction = lines.any { has("action", it.text) }
 
         val legs: List<Leg?> = lines.mapIndexed { i, l ->
             if (has("legIgnore", l.text)) return@mapIndexed null
             val (m, d) = findLeg(l.text) ?: return@mapIndexed null
+            // "17 min - 12 mi" ve altında "Arrive by 12:08 AM": alttaki yol tarifidir.
+            if (i + 1 < lines.size && has("arrival", lines[i + 1].text)) return@mapIndexed null
             val role = if (has("legTotal", l.text)) "total" else if (has("legPickup", l.text)) "pickup" else if (has("legTrip", l.text)) "trip" else ""
-            Leg(m, d, role, i)
+            Leg(m, d, role, i, paren(l.text))
         }
 
         val fares = lines.mapIndexedNotNull { i, l -> money(l.text)?.let { Fare(i, it.first, it.second, l.height) } }
@@ -136,18 +164,27 @@ class OfferParser(patterns: String) {
         }
         var pick = max(0, fares.indexOfFirst { anyLeg(it.line, lines.size) })
         val tallest = fares.maxOf { it.height }
-        if (tallest > 0) {
-            if (fares[pick].height < tallest * 0.95) pick = fares.indexOfFirst { it.height >= tallest * 0.95 }
-        } else {
-            // Yazı boyu bilinmiyorsa ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir.
-            val firstLeg = legs.indexOfFirst { it != null }
-            if (firstLeg >= 0) fares.indexOfLast { it.line <= firstLeg }.let { if (it > pick) pick = it }
+        val firstLeg = legs.indexOfFirst { it != null }
+        val button = fares.indexOfFirst { has("action", lines[it.line].text) }
+        val above = if (firstLeg >= 0) fares.indexOfLast { it.line <= firstLeg } else -1
+        if (button >= 0) {
+            pick = button   // "Accept $30.60": tutar düğmenin üstünde yazıyor.
+        } else if (above >= 0) {
+            // Ücret, ilk yolun hemen üstündeki tutardır; daha yukarıdaki günlük kazanç rozetidir. Kartın içinde birden çok tutar varsa ücret en iri yazılandır.
+            pick = above
+            for (k in fares.indices) if (fares[k].line < fares[above].line && fares[k].line >= fares[above].line - 3 && fares[k].height > fares[pick].height * 1.05) pick = k
+        } else if (tallest > 0 && fares[pick].height < tallest * 0.95) {
+            pick = fares.indexOfFirst { it.height >= tallest * 0.95 }
         }
         val f = fares[pick]
-        val end = blockEnd(pick)
+        var end = blockEnd(pick)
         var from = f.line; var to = end
         if (!anyLeg(from, to)) { from = 0; to = lines.size }   // Grubhub: mesafe ücretten önce yazılır.
-        val cardLegs = legs.subList(from, to).filterNotNull()
+        var cardLegs = legs.subList(from, to).filterNotNull()
+        if (cardLegs.firstOrNull()?.paren == true) cardLegs = cardLegs.filter { it.paren }
+        // Kart, son yoldan sonraki kabul düğmesinde biter; altındaki harita ve başka uygulamanın yazıları karta karışmaz.
+        val after = max(cardLegs.lastOrNull()?.line ?: 0, f.line)
+        (after until to).firstOrNull { has("action", lines[it].text) }?.let { to = it + 1; end = max(it + 1, f.line + 1) }
         val block = lines.subList(from, to)
 
         val o = Offer(fare = f.value, currency = f.currency)
@@ -156,10 +193,11 @@ class OfferParser(patterns: String) {
 
         // Uygulama ve ürün
         var tag: Tag? = null
-        val near = lines.subList(if (from < f.line) 0 else max(0, f.line - 4), end)
+        // Küçük harfli "lyft", ekranda duran Lyft balonudur; kartın kendi adı değildir.
+        val near = ((if (from < f.line) 0 else max(0, f.line - 4)) until end).filter { it >= f.line || lines[it].text != "lyft" }.map { lines[it] }
         for (l in near) {
             val t = products.firstOrNull { find(it.re, l.text) != null } ?: continue
-            tag = t; o.product = l.text
+            tag = t; o.product = label(l.text)
             break
         }
         val whole = near.joinToString("\n") { it.text }
@@ -174,6 +212,17 @@ class OfferParser(patterns: String) {
         o.kind = tag?.kind ?: (if (hint?.platform == o.platform) hint?.kind else null)
             ?: if (o.platform in deliveryPlatforms) "delivery" else "ride"
 
+        // Uber, Lyft ve Empower yolculuk kartında hep iki yol yazar: müşteriye gidiş ve yolculuk. Hiçbiri yoksa kart henüz yerine oturmamıştır.
+        if (o.kind == "ride" && o.platform in setOf("uber", "lyft", "empower")) {
+            if (cardLegs.isEmpty()) return null
+            if (o.platform == "uber") cardLegs = cardLegs.take(2)
+        }
+        cardLegs.lastOrNull()?.let { l -> if (block.none { has("action", it.text) }) to = min(to, max(l.line + (if (cardLegs[0].paren) 2 else 5), f.line + 1)) }
+        val first = (max(0, f.line - 4) until f.line).firstOrNull { label(lines[it].text) == o.product } ?: f.line
+        // Ücret düğmedeyse kart ilk yolun birkaç satır üstünde başlar; ekranın tepesinden değil.
+        val top = if (from < f.line) max(from, (cardLegs.firstOrNull()?.line ?: (f.line - 6)) - 4) else first
+        o.ownText = lines.subList(top, to).joinToString("\n") { it.text }
+
         // Süre ve mesafe
         val total = cardLegs.firstOrNull { it.role == "total" }
         if (total != null) {
@@ -187,6 +236,8 @@ class OfferParser(patterns: String) {
         } else if (cardLegs.size == 1) {
             val l = cardLegs[0]
             if (l.role == "pickup") { o.pickupMin = l.min; o.pickupKm = l.km }
+            // Lyft'in bildirimi yalnız yolculuğu yazar; aynı ekranda tam okunan başka teklif varsa o gösterilir.
+            if (l.role == "trip" && o.kind == "ride" && end < lines.size) read(lines.subList(l.line + 1, lines.size), source, minuteOfDay)?.let { if (!it.partial) return it }
             o.partial = l.role == "pickup" || o.kind == "ride"   // Yolculuk kartında iki yol yazar; biri okunamadıysa hesap eksiktir.
             o.totalMin = l.min; o.totalKm = l.km
         } else {
@@ -268,6 +319,9 @@ class OfferParser(patterns: String) {
         private val rxMile = rx("(\\d)\\s*(?:ml|rni|mı|m1)(?![a-z])")
         /** Metre kesirli yazılmaz: "17.2 m", sonu okunamamış "17.2 mi"dir. */
         private val rxCutMile = rx("(?<![\\d.,$€£])(\\d{1,3}[.,]\\d{1,2})\\s*m(?![\\p{L}\\d])")
+        /** Baştaki ince "1" okunamaz ya da harf sanılır: "hr 7 min", "l hr 7 min" → "1 hr 7 min". */
+        private val rxCutHour = rx("^[^\\p{L}\\d]*(?:[il|]\\s*)?hr\\s+(?=\\d{1,2}\\s*min)")
+        private val rxPrefix = Pattern.compile("^[il&+]{1,3}\\s")
         private val rxJunk = Pattern.compile("^[^\\p{L}\\p{N}$£€₺₹+\\-−★⭐☆*(]+")
         private val rxSpace = Pattern.compile("\\s+")
 
@@ -277,6 +331,7 @@ class OfferParser(patterns: String) {
             var t = rxDollar.matcher(sb).replaceAll("\\$")
             t = rxMile.matcher(t).replaceAll("$1 mi")
             t = rxCutMile.matcher(t).replaceAll("$1 mi")
+            t = rxCutHour.matcher(t).replaceAll("1 hr ")
             t = rxJunk.matcher(t).replaceAll("")
             return rxSpace.matcher(t).replaceAll(" ").trim()
         }

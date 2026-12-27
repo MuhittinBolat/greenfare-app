@@ -496,7 +496,7 @@
  "consentC.never.b": "No guarda ni envía nada que no sea una oferta. No toca botones ni acepta o rechaza ofertas.",
  "consentC.off.b": "La lectura termina al acabar el turno o al detener la captura desde la barra de notificaciones.",
  "consentC.agree": "Acepto",
- "about.readsScreen": "Durante un turno que tú inicias, se mira toda la pantalla en este teléfono para hallar ofertas de apps de conductor. Solo se guardan las ofertas: pago, distancia, tiempo, calificación, direcciones y el texto que había en pantalla con la oferta.",
+ "about.readsScreen": "Durante un turno que tú inicias, se mira toda la pantalla en este teléfono para hallar ofertas de apps de conductor. Solo se guardan las ofertas: pago, distancia, tiempo, calificación, direcciones y el texto de la tarjeta de la oferta.",
  "native.shiftOn": "Turno activo",
  "native.endShift": "Terminar turno",
  "native.map": "Mapa"

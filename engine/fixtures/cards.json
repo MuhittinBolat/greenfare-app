@@ -1213,5 +1213,470 @@
   "source": null,
   "minuteOfDay": 0,
   "heights": null
+ },
+ {
+  "name": "Gerçek: Uber bildirimi yol tarifinin üstünde",
+  "lines": [
+   "UberX",
+   "$9.74",
+   "1 9 min (3.1 mi)",
+   "15 mins (5.9 mi)",
+   "Oak Blvd, Springfield",
+   "Clear Lake",
+   "Old Town",
+   "Navigate",
+   "17 min - 12 mi",
+   "Arrive by 12:08 AM"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 9.74,
+   "pickupMin": 9,
+   "totalMin": 24,
+   "totalMi": 9.0,
+   "hides": "Navigate"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Uber bildirimi Empower kartının üstünde",
+  "lines": [
+   "UberX",
+   "$25.46",
+   "20 min (8.4 mi)",
+   "37 mins (27.7 mi)",
+   "Glen Cir & Brook Blvd",
+   "Old Town",
+   "Google Maps",
+   "9 min",
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave,",
+   "9 min • 3.4 mi",
+   "Springfield, FL 30001",
+   "Drop-off",
+   "200 Elm St,",
+   "+22 min • 14.5 mi",
+   "Springfield, FL 30002",
+   "$3.00 suggested",
+   "Accept $22.64",
+   "surge applied"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 25.46,
+   "totalMin": 57,
+   "totalMi": 36.1
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Empower, üstte harita ve Lyft balonu",
+  "lines": [
+   "lyft",
+   "7:03",
+   "18 min",
+   "5.5 mi",
+   "X Decline",
+   "Google Maps",
+   "+22 min",
+   "9",
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave,",
+   "9 min • 3.4 mi",
+   "Springfield, FL 30001",
+   "Drop-off",
+   "200 Elm St,",
+   "+22 min • 14.5 mi",
+   "Springfield, FL 30002",
+   "$3.00 suggested",
+   "Accept $22.64",
+   "surge applied"
+  ],
+  "expect": {
+   "platform": "empower",
+   "product": "Everyday Ride Request",
+   "fare": 22.64,
+   "totalMin": 31,
+   "totalMi": 17.9,
+   "pickup": "100 Pine Ave, Springfield, FL 30001",
+   "drop": "200 Elm St, Springfield, FL 30002",
+   "hides": "lyft"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Empower duraklı, üç yol",
+  "lines": [
+   "X Decline",
+   "+6 min",
+   "+13 min",
+   "Everyday Ride Request",
+   "Pick-up",
+   "100 Pine Ave,",
+   "7 min • 2.4 mi",
+   "Springfield, FL 30001",
+   "300 Birch St,",
+   "+13 min • 5.5 mi",
+   "FL 30003",
+   "Drop-off",
+   "200 Elm St,",
+   "+6 min • 1.7 mi",
+   "FL 30002",
+   "Accept $15.71"
+  ],
+  "expect": {
+   "platform": "empower",
+   "fare": 15.71,
+   "pickupMin": 7,
+   "totalMin": 26,
+   "totalMi": 9.6
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Empower kartı kayarken yarım okunmuş",
+  "lines": [
+   "lyft",
+   "7 min",
+   "Everyday Ride Reques",
+   "Pick-up",
+   "100 Pine Ave, 7 r",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St,",
+   "+11 n",
+   "FL 30002",
+   "Accept $9.80"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Eşleştirme teklifi, baştaki simge harf sanılmış",
+  "lines": [
+   "lyft",
+   "72",
+   "Old Town",
+   "ii UberX",
+   "$8.23",
+   "16 min • 6.3 mi",
+   "Main St & 1st Ave, Springfield",
+   "4.68",
+   "& Teen",
+   "Verified",
+   "16 mins • 6.2 mi",
+   "Oak St & 2nd Ave, Springfield",
+   "Match"
+  ],
+  "expect": {
+   "platform": "uber",
+   "product": "UberX",
+   "fare": 8.23,
+   "rating": 4.68,
+   "totalMin": 32,
+   "totalMi": 12.5
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Günlük kazanç rozeti Lyft kartının üstünde",
+  "lines": [
+   "Uber",
+   "$218",
+   "LIVE",
+   "Old Town",
+   "Heights",
+   "Lake Park",
+   "Harbor",
+   "Shores",
+   "$6.01 Incl. $1 bonus",
+   "$32.78/hr est. rate for this ride",
+   "4 min • 1.2 mi",
+   "Main St & Oak, Springfield",
+   "7 min ￾ 2 mi",
+   "Main St & Elm, Springfield",
+   "Ride has 1 stop",
+   "Sam",
+   "• Lyft",
+   "• 4.9",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "lyft",
+   "fare": 6.01,
+   "totalMin": 11,
+   "totalMi": 3.2
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": [
+   12,
+   30,
+   12,
+   10,
+   10,
+   10,
+   10,
+   10,
+   26,
+   12,
+   14,
+   14,
+   14,
+   14,
+   12,
+   12,
+   12,
+   12,
+   18
+  ]
+ },
+ {
+  "name": "Gerçek: 1.1 mi'nin noktası okunmamış",
+  "lines": [
+   "$4.98 Incl. $1 bonus",
+   "$27.16/hr est. rate for this ride",
+   "4 min • 11 mi",
+   "Central Park, Springfield",
+   "7 min ￾ 2.6 mi",
+   "Fulton & Green, Springfield",
+   "Rider is usually ready at pickup",
+   "• Lyft",
+   "• 5.0",
+   "Request match"
+  ],
+  "expect": {
+   "platform": "lyft",
+   "fare": 4.98,
+   "totalMin": 11,
+   "totalMi": 3.7
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: 1 saatin 1'i okunmamış",
+  "lines": [
+   "uber",
+   "$45.17",
+   "6 min • 5.8 mi",
+   "Main St & Oak, Springfield",
+   "4.93",
+   "hr 7 min • 53.6 mi",
+   "Pine Dr & Elm St, Shelbyville",
+   "Long trip (45+ min)",
+   "Match"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 45.17,
+   "pickupMin": 6,
+   "totalMin": 73,
+   "totalMi": 59.4
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Lyft bildirimi ile Uber teklifi aynı ekranda",
+  "lines": [
+   "$6.00",
+   "5 min • 1.6 mi total trip",
+   "$32.72/hr est. rate for this ride",
+   "lyft",
+   "1ST ST",
+   "Health",
+   "Rehabilitation",
+   "UberX",
+   "$9.92",
+   "4 min • 1.3 mi",
+   "Main Ave, Springfield",
+   "4.91",
+   "Verified",
+   "16 mins • 8.2 mi",
+   "Oak St & Elm Ct, Springfield",
+   "Match"
+  ],
+  "expect": {
+   "platform": "uber",
+   "product": "UberX",
+   "fare": 9.92,
+   "totalMin": 20,
+   "totalMi": 9.5
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Lyft bildirimi tek başına, müşteriye gidiş yazmıyor",
+  "lines": [
+   "$6.00",
+   "5 min • 1.6 mi total trip",
+   "$32.72/hr est. rate for this ride",
+   "lyft",
+   "Accept"
+  ],
+  "expect": {
+   "platform": "lyft",
+   "fare": 6.0,
+   "partial": true
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Yol satırının başı tutar sanılmış",
+  "lines": [
+   "UberX",
+   "$4.56 mn",
+   "$10 min • 4.7 mi",
+   "Main St & Oak, Springfield",
+   "4.92",
+   "Verified",
+   "5 mins • 0.9 mi",
+   "Elm St, Springfield",
+   "Match",
+   "You're online"
+  ],
+  "expect": {
+   "platform": "uber",
+   "fare": 4.56,
+   "totalMin": 15,
+   "totalMi": 5.6
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Sohbetteki teklif fotoğrafı",
+  "lines": [
+   "last seen today at 11:14 PM",
+   "see you there",
+   "UberX",
+   "$110.67",
+   "* 4.97",
+   "7 min (2.6 mi)",
+   "2 hr 8 min (135.5 mi)",
+   "Oak Blvd, Springfield",
+   "I'm interested"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Kabul edilmiş yolculuk",
+  "lines": [
+   "Matched to trip",
+   "UberX Priority",
+   "$91.35",
+   "* 4.72",
+   "3 min (0.3 mi)",
+   "55 mins (41.6 mi)",
+   "Oak Blvd, Springfield",
+   "Start navigation"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Boştaki harita, bekleme tahminleri",
+  "lines": [
+   "$65.97 ~",
+   "58",
+   "TODAY",
+   "^ 1-4 min",
+   "1-3 min",
+   "HEIGHTS EAST",
+   "1-8 min",
+   "Match",
+   "You're online"
+  ],
+  "expect": null,
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Gerçek: Empower başlığı bozuk, üstte ekranın geri kalanı",
+  "lines": [
+   "Hello from a chat",
+   "Old Town",
+   "Everyday Ride Requestam",
+   "River",
+   "Google Maps",
+   "100 Pine Ave,",
+   "6 min • 2.7 mi",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St,",
+   "+6 min • 1.8 mi",
+   "Using Suggested Rates",
+   "Accept $7.00",
+   "Stop Driving"
+  ],
+  "expect": {
+   "platform": "empower",
+   "product": "Everyday Ride Request",
+   "fare": 7.0,
+   "totalMin": 12,
+   "totalMi": 4.5,
+   "hides": "chat"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
+ },
+ {
+  "name": "Ücret düğmede, başlık okunmamış: ekranın üstü saklanmaz",
+  "lines": [
+   "Hello from a chat",
+   "Old Town",
+   "River",
+   "Google Maps",
+   "X Decline",
+   "N",
+   "100 Pine Ave,",
+   "6 min • 2.7 mi",
+   "FL 30001",
+   "Drop-off",
+   "200 Elm St,",
+   "+6 min • 1.8 mi",
+   "FL 30002",
+   "Using Suggested Rates",
+   "Accept $7.00"
+  ],
+  "expect": {
+   "platform": "empower",
+   "fare": 7.0,
+   "totalMin": 12,
+   "totalMi": 4.5,
+   "hides": "chat"
+  },
+  "source": null,
+  "minuteOfDay": 0,
+  "heights": null
  }
 ]

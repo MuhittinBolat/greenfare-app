@@ -496,7 +496,7 @@
  "consentC.never.b": "It does not save or send anything that is not an offer. It does not tap buttons or accept or decline offers.",
  "consentC.off.b": "Reading stops when you end the shift or stop screen sharing from the notification bar.",
  "consentC.agree": "I agree",
- "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only offers are saved: fare, distance, time, rating, addresses and the text that was on the screen with the offer.",
+ "about.readsScreen": "During a shift you start, the whole screen is looked at on this phone to find offers from driver apps. Only offers are saved: fare, distance, time, rating, addresses and the text of the offer card.",
  "native.shiftOn": "Shift is on",
  "native.endShift": "End shift",
  "native.map": "Map"
