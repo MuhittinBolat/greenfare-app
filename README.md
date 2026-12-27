@@ -3,7 +3,7 @@
 Sürücüye gelen teklifin araba masrafı düşülünce değip değmediğini bir saniyede söyler: yeşil, sarı ya da kırmızı.
 Hesap ve sunucu yoktur, hiçbir şey telefondan çıkmaz. Yalnız okur; sürücü yerine kabul ya da ret yapmaz.
 
-- Araştırma, özellik listesi ve kararlar: [docs/PLAYBOOK.md](docs/PLAYBOOK.md)
+- Yardım ve gizlilik sayfaları: <https://muhittinbolat.github.io/greenfare/>
 - Neyin bittiği, neyin gerçek telefonda deneneceği: [docs/DURUM.md](docs/DURUM.md)
 
 ## Yapı

@@ -2,12 +2,12 @@
 # GreenFare iOS sürümünü derler ve imzalar; --upload verilirse TestFlight'a yükler. App Store incelemesine göndermez.
 #   tool/store/release-ios.sh            yalnız paket (build/ios/ipa)
 #   tool/store/release-ios.sh --upload   paket + TestFlight
-# App Store Connect anahtarı depoda değildir: ~/.appstoreconnect/asc.env ve private_keys (sahibin 27 Aralık 2026 onayıyla GreenFare için de kullanılır).
+# App Store Connect anahtarı depoda değildir. ASC_ENV, ASC_KEY_ID ve ASC_ISSUER_ID değerlerini veren dosyayı gösterir; .p8 dosyası ~/.appstoreconnect/private_keys içindedir.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 [ -z "$(git status --porcelain)" ] || { echo "Kaydedilmemiş değişiklik var; önce commit."; exit 1; }
 # shellcheck source=/dev/null
-. "$HOME/.appstoreconnect/asc.env"
+. "${ASC_ENV:?App Store Connect ayar dosyasının yolunu ASC_ENV ile verin}"
 BUILD=$(date +%y%m%d%H%M)
 AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 rm -rf build/ios/ipa build/ios/archive

@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Yalnız bu bilgisayarda duran iç belge (fiyat planı, rakip notları)
+/docs/PLAYBOOK.md
